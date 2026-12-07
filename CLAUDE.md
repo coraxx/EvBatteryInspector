@@ -57,6 +57,7 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
   `Logs/Aufnahmen/` are JSON lines (`.jsonl`, or raw-deflate compressed `.jsonl.zlib`).
 - Releases: `RELEASING.md`. A tag `v<version>` builds the signed APK (GitHub Actions) and the
   TestFlight build (Xcode Cloud, `iOS/ci_scripts/`); versionName and MARKETING_VERSION must match it.
+  Versions are year.month.number (`2026.12.0`, `2026.12.1`, `2027.1.0`); versionCode just counts up.
 - iOS: `xcodebuild -project iOS/EVBatteryInspector.xcodeproj -scheme EVBatteryInspector
   -destination 'generic/platform=iOS Simulator' build`
 - Android: `cd Android && ./gradlew assembleDebug`

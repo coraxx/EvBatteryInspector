@@ -6,20 +6,29 @@ Both apps are released together under one version number. Pushing a tag `v<versi
   (`.github/workflows/android-release.yml`, GitHub Actions).
 - **iOS:** an archive uploaded to TestFlight (Xcode Cloud, checks in `iOS/ci_scripts/`).
 
+## Version numbers
+
+Calendar versions, like Home Assistant: **year.month.number**, the number counting the releases in
+that month from 0. So `2026.12.0`, a second release in December `2026.12.1`, then `2027.1.0`.
+No leading zeros (`2027.1.0`, not `2027.01.0`): the App Store reads each part as a number and only
+accepts a version higher than the last one.
+
+Android's `versionCode` is a separate counter that only goes up by one per release (32, 33, …);
+users don't see it. The iOS build number is set by Xcode Cloud.
+
 ## A release
 
-1. Raise the version:
-   - Android, `Android/app/build.gradle.kts`: `versionName` (e.g. `1.9`) and `versionCode` (+1;
-     Android only installs an update with a higher one).
-   - iOS, in Xcode under the target's General tab: Version (`MARKETING_VERSION`), the same as
-     `versionName`. Xcode Cloud sets the build number itself.
+1. Raise the version, the same on both platforms:
+   - Android, `Android/app/build.gradle.kts`: `versionName` (e.g. `2027.1.0`) and `versionCode`
+     (+1; Android only installs an update with a higher one).
+   - iOS, in Xcode under the target's General tab: Version (`MARKETING_VERSION`).
 2. Run the checks (`Tools/replay/run.sh`, `cd Android && ./gradlew testDebugUnitTest`), commit and
    push to `main`.
 3. Tag the commit and push the tag:
 
    ```bash
-   git tag v1.9
-   git push origin v1.9
+   git tag v2027.1.0
+   git push origin v2027.1.0
    ```
 
 4. Watch the run under Actions on GitHub and in App Store Connect under Xcode Cloud. Internal
@@ -29,9 +38,9 @@ Both builds stop when the tag does not match the version in the app. To fix a wr
 (and the GitHub release, if one was published) and tag again:
 
 ```bash
-git tag -d v1.9
-git push origin :refs/tags/v1.9
-gh release delete v1.9 --yes
+git tag -d v2027.1.0
+git push origin :refs/tags/v2027.1.0
+gh release delete v2027.1.0 --yes
 ```
 
 ## One-time setup: Android release key

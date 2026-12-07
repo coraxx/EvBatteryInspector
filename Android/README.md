@@ -15,7 +15,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```
 
 Die APK liegt dann unter `app/build/outputs/apk/release/`, benannt nach Version und Build,
-z. B. `EVBatteryInspector-1.8-30-release.apk`. Lokal ist sie mit dem Debug-Schlüssel signiert
+z. B. `EVBatteryInspector-2026.12.0-32-release.apk`. Lokal ist sie mit dem Debug-Schlüssel signiert
 und kann zum Testen verschickt und installiert werden (auf dem Handy „Installation aus unbekannten
 Quellen“ für die App erlauben, mit der die Datei geöffnet wird). Updates müssen vom selben Mac
 gebaut sein, sonst lehnt Android sie wegen der anderen Signatur ab.

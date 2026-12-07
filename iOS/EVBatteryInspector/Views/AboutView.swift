@@ -60,7 +60,7 @@ struct AboutView: View {
         }
     }
 
-    /// Marketing version and build number from the bundle, e.g. "1.8 (29)".
+    /// Marketing version and build number from the bundle, e.g. "2026.12.0 (33)".
     private var appVersion: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"

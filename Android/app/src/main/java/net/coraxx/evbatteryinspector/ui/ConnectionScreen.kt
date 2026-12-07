@@ -458,7 +458,7 @@ private fun BleRow(name: String, address: String, rssi: Int?, chosen: Boolean, e
     }
 }
 
-/** Version name and build number, e.g. "1.8 (30)". */
+/** Version name and build number, e.g. "2026.12.0 (32)". */
 fun appVersion(context: android.content.Context): String = try {
     val info = context.packageManager.getPackageInfo(context.packageName, 0)
     "${info.versionName} (${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(info)})"

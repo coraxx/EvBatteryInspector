@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Xcode Cloud runs this before every xcodebuild action (see RELEASING.md).
 # Before an archive it stops the release when
-#  - the tag does not match the app version (MARKETING_VERSION), e.g. tag v1.9 for version 1.9, or
+#  - the tag does not match the app version (MARKETING_VERSION), e.g. tag v2026.12.0 for version 2026.12.0, or
 #  - the vehicle files, reports or charge analysis no longer match their expected results.
 # Xcode Cloud sets the build number itself (App Store Connect > Xcode Cloud > Settings > Build Number).
 set -e

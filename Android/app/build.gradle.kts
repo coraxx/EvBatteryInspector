@@ -16,8 +16,8 @@ android {
         applicationId = "net.coraxx.evbatteryinspector"
         minSdk = 26
         targetSdk = 37
-        versionCode = 31
-        versionName = "1.8"
+        versionCode = 32
+        versionName = "2026.12.0"
     }
 
     // Releases on GitHub are signed with the release key, which .github/workflows/android-release.yml
@@ -65,7 +65,7 @@ android {
     }
 }
 
-// APKs are named after the app and version, e.g. EVBatteryInspector-1.8-30-release.apk, so a
+// APKs are named after the app and version, e.g. EVBatteryInspector-2026.12.0-32-release.apk, so a
 // file sent around says what it is. Raise versionCode and versionName above for each release.
 base {
     archivesName = "EVBatteryInspector-${android.defaultConfig.versionName}-${android.defaultConfig.versionCode}"
