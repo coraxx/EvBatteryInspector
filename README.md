@@ -1,0 +1,74 @@
+# EV Battery Inspector
+
+A free, open-source app for iPhone and Android that reads the high-voltage battery of an electric
+car through an OBD-II adapter: every cell voltage, temperature sensor, state of health, capacity,
+current and charge level, live and as recordings over time.
+
+- **Free, no ads, no account, no tracking.** The app collects no data. See [PRIVACY.md](PRIVACY.md).
+- **Open source** under the [MIT licence](LICENSE).
+- **iOS** (with CarPlay) in [`iOS/`](iOS), **Android** in [`Android/`](Android). Both apps
+  share the same vehicle support, screens and file formats.
+
+## Supported vehicles
+
+| Platform | Models | Status |
+|---|---|---|
+| Stellantis Smart Car | Citroën ë-C3 / ë-C3 Aircross, Opel Frontera, Fiat Grande Panda | Tested on a real car |
+| VW group MEB | VW ID.3/4/5/7/Buzz, Škoda Enyaq/Elroq, Cupra Born/Tavascan, Audi Q4 e-tron | From community data, untested |
+| Stellantis e-CMP | Peugeot e-208/e-2008, Opel Corsa-e/Mokka-e, DS 3 E-Tense, Citroën ë-C4 | From community data, untested |
+| Tesla | Model 3 / Y (needs an adapter cable for the centre console) | From community data, untested |
+
+**Your car is missing or shows wrong values?** That is exactly where help is needed: see
+[Contributing](#contributing). You do not need to know how to program.
+
+## Adapters
+
+- **iPhone:** OBDLink MX+ (Bluetooth, MFi), Bluetooth LE adapters (OBDLink CX, Veepeak BLE,
+  vLinker and similar), and Wi-Fi ELM327 adapters.
+- **Android:** classic Bluetooth (OBDLink MX+, ELM327 clones), Bluetooth LE and Wi-Fi.
+
+Cheap ELM327 clones often cannot handle the long multi-frame answers that cell voltages need.
+An adapter with an STN chip (OBDLink) is the safe choice.
+
+## Trying it without a car
+
+Both apps have a demo mode that simulates each supported platform, so the screens can be used
+and tested without an adapter.
+
+## Building
+
+- **iOS:** open `iOS/EVBatteryInspector.xcodeproj` in Xcode and run. Set your own team under
+  Signing & Capabilities. The CarPlay entitlement only works with a team that Apple has granted it to;
+  remove `CarPlay.entitlements` from the target to build without it.
+- **Android:** open `Android/` in Android Studio and run, or see [Android/README.md](Android/README.md).
+
+## Repository layout
+
+| Folder | Content |
+|---|---|
+| `iOS/` | SwiftUI app with CarPlay |
+| `Android/` | Kotlin / Jetpack Compose app |
+| `Logs/` | Anonymised OBD logs and recordings from real cars and the demo mode, used for testing |
+| `Tools/` | Helper scripts, e.g. `anonymize-logs.py` |
+| `Design/` | App icon source |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short:
+
+- **Car owners:** a built-in way to send an anonymised diagnostic report from the app is being
+  built. Until then, [open an issue](https://github.com/coraxx/EvBatteryInspector/issues/new) with your car's make, model, year and battery size.
+- **Developers:** pull requests for either platform are welcome. A change on one platform will
+  be ported to the other.
+
+## Support the project
+
+The app is and stays free. The best support is a report for your car, a pull request or a star
+on GitHub. A donation option will follow here.
+
+## Credits
+
+Vehicle data for some platforms comes from other open projects. See [NOTICE.md](NOTICE.md).
+
+Not affiliated with any vehicle or adapter maker. Reading diagnostic data is at your own risk;
+the app only reads and never writes settings to the car.

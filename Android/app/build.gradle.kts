@@ -1,0 +1,52 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "net.coraxx.evbatteryinspector"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "net.coraxx.evbatteryinspector"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 31
+        versionName = "1.8"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            // Private use: the release APK is signed with the debug key so it can simply be sent.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// APKs are named after the app and version, e.g. EVBatteryInspector-1.8-30-release.apk, so a
+// file sent around says what it is. Raise versionCode and versionName above for each release.
+base {
+    archivesName = "EVBatteryInspector-${android.defaultConfig.versionName}-${android.defaultConfig.versionCode}"
+}
+
+dependencies {
+    val bom = platform("androidx.compose:compose-bom:2026.09.00")
+    implementation(bom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.activity:activity-compose:1.12.4")
+    implementation("androidx.core:core-ktx:1.19.0")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}

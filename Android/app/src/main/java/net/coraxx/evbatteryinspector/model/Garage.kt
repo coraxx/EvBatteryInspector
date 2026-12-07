@@ -1,0 +1,343 @@
+package net.coraxx.evbatteryinspector.model
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.roundToLong
+import kotlin.math.sin
+
+/** One car, recognised by its VIN. */
+data class Vehicle(val id: String, val name: String, val profileID: String, val isDemo: Boolean, val added: Long) {
+    fun toJson(): JSONObject = JSONObject().put("id", id).put("name", name).put("profileID", profileID)
+        .put("isDemo", isDemo).put("added", isoDate(added))
+
+    companion object {
+        fun fromJson(o: JSONObject) = Vehicle(
+            o.getString("id"), o.getString("name"), o.getString("profileID"), o.getBoolean("isDemo"),
+            parseIsoDate(o.getString("added")) ?: 0,
+        )
+    }
+}
+
+enum class PointKind(val raw: String) { Drive("drive"), Charge("charge"), Parked("parked") }
+
+/**
+ * What one connection left behind for the long-term view: the state of the battery at that
+ * time and, if the car moved or charged meanwhile, what that cost or brought.
+ */
+data class LogPoint(
+    val id: String,               // same as the recording it came from
+    val date: Long,
+    val duration: Double,         // seconds
+    val kind: PointKind,
+    val odometerKm: Double? = null,
+    val soh: Double? = null,
+    val sohResistance: Double? = null,
+    val capacityKWh: Double? = null,
+    val cycles: Double? = null,
+    val cellDeltaMV: Double? = null,   // average over the session
+    val tempC: Double? = null,         // average of all battery sensors over the session
+    val aux12V: Double? = null,
+    val software: String? = null,
+    val socStart: Double? = null,
+    val socEnd: Double? = null,
+    val kmDriven: Double? = null,
+    /** Energy taken out of the battery, negative when it gained energy. */
+    val energyKWh: Double? = null,
+    val maxChargeKW: Double? = null,
+) {
+    /** Only for trips long enough that the whole-kilometre odometer does not spoil the figure. */
+    val consumption: Double?
+        get() {
+            val km = kmDriven ?: return null
+            val e = energyKWh ?: return null
+            return if (kind == PointKind.Drive && km >= 5 && e > 0) e / km * 100 else null
+        }
+
+    val hasContent: Boolean get() = soh != null || capacityKWh != null || odometerKm != null
+
+    fun toJson(): JSONObject = JSONObject().put("id", id).put("date", isoDate(date)).put("duration", duration)
+        .put("kind", kind.raw).putOpt("odometerKm", odometerKm).putOpt("soh", soh).putOpt("sohResistance", sohResistance)
+        .putOpt("capacityKWh", capacityKWh).putOpt("cycles", cycles).putOpt("cellDeltaMV", cellDeltaMV)
+        .putOpt("tempC", tempC).putOpt("aux12V", aux12V).putOpt("software", software)
+        .putOpt("socStart", socStart).putOpt("socEnd", socEnd).putOpt("kmDriven", kmDriven)
+        .putOpt("energyKWh", energyKWh).putOpt("maxChargeKW", maxChargeKW)
+
+    companion object {
+        fun fromJson(o: JSONObject) = LogPoint(
+            id = o.getString("id"), date = parseIsoDate(o.getString("date")) ?: 0, duration = o.getDouble("duration"),
+            kind = PointKind.entries.firstOrNull { it.raw == o.getString("kind") } ?: PointKind.Parked,
+            odometerKm = o.double("odometerKm"), soh = o.double("soh"), sohResistance = o.double("sohResistance"),
+            capacityKWh = o.double("capacityKWh"), cycles = o.double("cycles"), cellDeltaMV = o.double("cellDeltaMV"),
+            tempC = o.double("tempC"), aux12V = o.double("aux12V"), software = o.string("software"),
+            socStart = o.double("socStart"), socEnd = o.double("socEnd"), kmDriven = o.double("kmDriven"),
+            energyKWh = o.double("energyKWh"), maxChargeKW = o.double("maxChargeKW"),
+        )
+    }
+}
+
+/** Collects one session as it happens (or as a recording is read back) and turns it into a point. */
+class SessionSummary {
+    var samples = 0
+        private set
+    private var first: BatterySnapshot? = null
+    private var last: BatterySnapshot? = null
+    private var odoStart: Double? = null
+    private var energyStart: Double? = null
+    private var socStart: Double? = null
+    private var integratedKWh = 0.0
+    private var integrated = false
+    private var deltaSum = 0.0
+    private var deltaCount = 0.0
+    private var calmDeltaSum = 0.0
+    private var calmDeltaCount = 0.0
+    private var tempSum = 0.0
+    private var tempCount = 0.0
+    private var maxChargeKW: Double? = null
+    private var previousPower: Pair<Long, Double>? = null
+
+    fun add(s: BatterySnapshot) {
+        samples++
+        if (first == null) first = s
+        last = s
+        if (odoStart == null) odoStart = s.odometerKm
+        if (energyStart == null) energyStart = s.energyRemainingKWh
+        if (socStart == null) socStart = s.socDisplay ?: s.soc
+        s.cellDeltaMV?.let { d ->
+            deltaSum += d
+            deltaCount++
+            // Load pulls the cells apart; only near rest is the spread comparable between days.
+            val a = s.current
+            if (a != null && abs(a) < 15) {
+                calmDeltaSum += d
+                calmDeltaCount++
+            }
+        }
+        if (s.temperatures.isNotEmpty()) {
+            tempSum += s.temperatures.average()
+            tempCount++
+        } else {
+            val lo = s.tempMin
+            val hi = s.tempMax
+            if (lo != null && hi != null) {
+                tempSum += (lo + hi) / 2
+                tempCount++
+            }
+        }
+        s.powerKW?.let { p ->
+            if (p < 0) maxChargeKW = max(maxChargeKW ?: 0.0, -p)
+            // Longer silences are not bridged; nobody knows what the car did meanwhile.
+            previousPower?.let { (time, before) ->
+                val dt = (s.timestamp - time) / 1000.0
+                if (dt > 0 && dt < 30) {
+                    integratedKWh += (p + before) / 2 * dt / 3600
+                    integrated = true
+                }
+            }
+            previousPower = s.timestamp to p
+        }
+    }
+
+    fun point(id: String): LogPoint? {
+        val first = first ?: return null
+        val last = last ?: return null
+        fun number(group: String, label: String): Double? {
+            val text = last.extras.firstOrNull { it.group == group && it.label == label }?.value ?: return null
+            return text.takeWhile { it.isDigit() }.toDoubleOrNull()
+        }
+        val socEnd = last.socDisplay ?: last.soc
+        val start = odoStart
+        val now = last.odometerKm
+        val km = if (start != null && now != null) now - start else null
+        // The battery's own energy counter beats adding up power from a poll every second or
+        // slower, which misses most of what happens while driving.
+        val energyStart = energyStart
+        val energyEnd = last.energyRemainingKWh
+        val energy = if (energyStart != null && energyEnd != null) energyStart - energyEnd else if (integrated) integratedKWh else null
+        val gained = (energy ?: 0.0) < -0.1 || ((socEnd ?: 0.0) - (socStart ?: 0.0)) >= 0.5
+        val kind = if ((km ?: 0.0) >= 1) PointKind.Drive else if (gained) PointKind.Charge else PointKind.Parked
+
+        return LogPoint(
+            id = id, date = first.timestamp, duration = (last.timestamp - first.timestamp) / 1000.0, kind = kind,
+            odometerKm = last.odometerKm, soh = if (last.sohIsEstimate) null else last.soh,
+            sohResistance = number("Batterie", "SOH (Innenwiderstand)"),
+            capacityKWh = last.capacityKWh, cycles = number("Batterie", "Vollzyklen"),
+            cellDeltaMV = if (calmDeltaCount > 0) calmDeltaSum / calmDeltaCount else if (deltaCount > 0) deltaSum / deltaCount else null,
+            tempC = if (tempCount > 0) tempSum / tempCount else null,
+            aux12V = last.aux12V,
+            software = last.extras.firstOrNull { it.label == "Software Fahrzeugsteuerung" }?.value,
+            socStart = socStart, socEnd = socEnd,
+            kmDriven = km?.takeIf { it >= 1 },
+            energyKWh = energy, maxChargeKW = if (kind == PointKind.Charge) maxChargeKW else null,
+        )
+    }
+}
+
+/** Keeps one file per car with its points, independent of the recordings. */
+class GarageStore(base: File) {
+    private data class CarFile(val vehicle: Vehicle, val points: List<LogPoint>, val removed: List<String>)
+
+    var vehicles by mutableStateOf(listOf<Vehicle>())
+        private set
+    /** Bumped on every change, so screens that read points redraw. */
+    var revision by mutableIntStateOf(0)
+        private set
+    private val files = mutableMapOf<String, CarFile>()
+    private val folder = File(base, "Fahrzeuge").apply { mkdirs() }
+
+    init {
+        for (f in folder.listFiles() ?: emptyArray()) {
+            if (f.extension != "json") continue
+            try {
+                val o = JSONObject(f.readText())
+                val pts = o.getJSONArray("points")
+                val file = CarFile(
+                    Vehicle.fromJson(o.getJSONObject("vehicle")),
+                    (0 until pts.length()).map { LogPoint.fromJson(pts.getJSONObject(it)) },
+                    o.getJSONArray("removed").strings(),
+                )
+                files[file.vehicle.id] = file
+            } catch (_: Exception) {
+            }
+        }
+        refresh()
+    }
+
+    private fun refresh() {
+        vehicles = files.values.map { it.vehicle }.sortedByDescending { it.added }
+        revision++
+    }
+
+    private fun write(vin: String) {
+        val file = files[vin] ?: return
+        val o = JSONObject()
+            .put("vehicle", file.vehicle.toJson())
+            .put("points", JSONArray().also { a -> file.points.forEach { a.put(it.toJson()) } })
+            .put("removed", JSONArray(file.removed))
+        try { writeAtomic(File(folder, "$vin.json"), o.toString().toByteArray()) } catch (_: Exception) {}
+    }
+
+    fun points(vin: String): List<LogPoint> = files[vin]?.points ?: emptyList()
+
+    /** Adds the point or replaces the earlier state of the same session. */
+    fun record(point: LogPoint, vin: String, profile: ProfileInfo, demo: Boolean) {
+        if (vin.isEmpty() || !point.hasContent) return
+        val existing = files[vin]
+        var file = existing ?: CarFile(
+            Vehicle(vin, profile.name, profile.id, demo, System.currentTimeMillis()),
+            if (demo) demoHistory(point) else emptyList(), emptyList(),
+        )
+        if (point.id in file.removed) return
+        val i = file.points.indexOfFirst { it.id == point.id }
+        file = if (i >= 0) {
+            file.copy(points = file.points.toMutableList().also { it[i] = point })
+        } else {
+            file.copy(points = (file.points + point).sortedBy { it.date })
+        }
+        files[vin] = file
+        refresh()
+        write(vin)
+    }
+
+    fun rename(vin: String, name: String) {
+        val trimmed = name.trim()
+        val file = files[vin] ?: return
+        if (trimmed.isEmpty()) return
+        files[vin] = file.copy(vehicle = file.vehicle.copy(name = trimmed))
+        refresh()
+        write(vin)
+    }
+
+    fun remove(point: LogPoint, vin: String) {
+        val file = files[vin] ?: return
+        files[vin] = file.copy(points = file.points.filter { it.id != point.id }, removed = file.removed + point.id)
+        refresh()
+        write(vin)
+    }
+
+    fun delete(vehicle: Vehicle) {
+        files.remove(vehicle.id)
+        File(folder, vehicle.id + ".json").delete()
+        refresh()
+    }
+
+    /** Reads recordings made before this view existed. Each one is only looked at once. */
+    fun importRecordings(store: RecordingStore, profileFor: (String) -> ProfileInfo) {
+        for (meta in store.recordings) {
+            // Demo sessions are left out: their car gets an invented past when it first connects.
+            val vin = meta.vin
+            if (meta.isDemo || vin.isNullOrEmpty()) continue
+            val file = files[vin]
+            if (file != null && (meta.id in file.removed || file.points.any { it.id == meta.id })) continue
+            val summary = SessionSummary()
+            store.load(meta).forEach { summary.add(it) }
+            if (summary.samples < 3) continue
+            val point = summary.point(meta.id) ?: continue
+            record(point, vin, profileFor(meta.profileID), meta.isDemo)
+        }
+    }
+
+    fun exportCSV(vehicle: Vehicle, cache: File): File? {
+        val text = StringBuilder(
+            "Datum;Art;km-Stand;SOH %;SOH Innenwiderstand %;Kapazität kWh;Vollzyklen;Zell-Delta mV;Akkutemperatur °C;12 V;" +
+                "SOC Start %;SOC Ende %;Strecke km;Energie kWh;Verbrauch kWh/100 km;Ladeleistung max. kW;Software\n")
+        for (p in points(vehicle.id)) {
+            text.append(listOf(isoDate(p.date), p.kind.raw, plain(p.odometerKm, 0), plain(p.soh, 1), plain(p.sohResistance, 0),
+                plain(p.capacityKWh, 2), plain(p.cycles, 0), plain(p.cellDeltaMV, 1), plain(p.tempC, 1), plain(p.aux12V, 2),
+                plain(p.socStart, 1), plain(p.socEnd, 1), plain(p.kmDriven, 0), plain(p.energyKWh, 2), plain(p.consumption, 1),
+                plain(p.maxChargeKW, 1), p.software ?: "").joinToString(";")).append("\n")
+        }
+        val file = File(cache, "verlauf-${vehicle.id}.csv")
+        return try { file.writeText(text.toString()); file } catch (_: Exception) { null }
+    }
+
+    companion object {
+        /**
+         * An invented past for the demo car, so the charts have something to show.
+         * It ends where the demo car stands now, whatever its size.
+         */
+        private fun demoHistory(now: LogPoint): List<LogPoint> {
+            val count = 30
+            val end = now.date
+            val capacity = now.capacityKWh ?: 35.4
+            val sohNow = now.soh ?: 95.0
+            val kmNow = max(2000.0, now.odometerKm ?: 21_480.0)
+            val delta = now.cellDeltaMV ?: 12.0
+            return (0 until count).map { i ->
+                val progress = i.toDouble() / (count - 1)
+                val date = end - ((1 - progress) * 420 * 86400 * 1000).toLong() - 3_600_000
+                val day = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault()).dayOfYear
+                val season = cos((day - 200.0) / 365 * 2 * PI)
+                val temp = 13 + 11 * season + sin(i * 2.3) * 2.5
+                val wobble = sin(i * 1.7) * 0.12
+                val charging = i % 5 == 3
+                val km = (18 + (i * 37) % 55).toDouble()
+                val perKm = 14.2 + max(0.0, 20 - temp) * 0.34 + sin(i * 3.1) * 0.7
+                LogPoint(
+                    id = "demo-$i", date = date, duration = if (charging) 5400.0 else km * 75,
+                    kind = if (charging) PointKind.Charge else PointKind.Drive,
+                    odometerKm = (300 + progress * (kmNow - 450)).roundToLong().toDouble(),
+                    soh = (sohNow + 2.2 - progress * 2.2).roundToLong().toDouble(), sohResistance = 100.0,
+                    capacityKWh = capacity * (1.03 - progress * 0.03 + (temp - 13) * 0.001 + wobble / 36),
+                    cycles = (2 + progress * 93).roundToLong().toDouble(),
+                    cellDeltaMV = delta * (0.55 + progress * 0.4 + abs(sin(i * 1.3)) * 0.12), tempC = temp, aux12V = 14.6,
+                    software = "CB_014_IFX3E2H_8.12.00",
+                    socStart = if (charging) 32.0 else 78.0, socEnd = if (charging) 80.0 else 78 - km * perKm / capacity,
+                    kmDriven = if (charging) null else km, energyKWh = if (charging) -17.3 else km * perKm / 100,
+                    maxChargeKW = if (charging) 9.4 else null,
+                )
+            }
+        }
+    }
+}

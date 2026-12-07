@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ start screen: the battery logo from the app icon on the app's background, like the iOS launch screen. -->
+    <style name="Theme.Inspector" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B0D11</item>
+        <item name="android:statusBarColor">#0B0D11</item>
+        <item name="android:navigationBarColor">#0B0D11</item>
+        <item name="android:windowSplashScreenBackground">#0B0D11</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+    </style>
+</resources>

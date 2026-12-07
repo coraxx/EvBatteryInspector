@@ -1,0 +1,249 @@
+import Foundation
+
+enum SimulatedCar {
+    case stellantis(cells: Int, temps: Int, lfp: Bool)
+    case meb
+    case tesla
+}
+
+/// A pretend dongle plugged into a pretend car. It answers the same text protocol as the
+/// real adapter, so demo mode runs through the real parsing and decoding code.
+@MainActor
+final class SimulatedTransport: OBDTransport {
+    var onData: ((String) -> Void)?
+    private(set) var isOpen = false
+    private let car: SimulatedCar
+    private let started = Date()
+    private let offsets: [Double]
+    private var stream: Task<Void, Never>?
+
+    init(car: SimulatedCar) {
+        self.car = car
+        var generator = SystemRandomNumberGenerator()
+        var values = (0..<120).map { _ in Double.random(in: -0.003...0.003, using: &generator) }
+        values[36] = -0.019     // one weak cell so the heatmap has something to show
+        values[71] = 0.008
+        offsets = values
+    }
+
+    func open() async throws { isOpen = true }
+
+    func close() {
+        isOpen = false
+        stream?.cancel()
+    }
+
+    func write(_ text: String) {
+        let command = text.replacingOccurrences(of: " ", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        if stream != nil {
+            stream?.cancel()
+            stream = nil
+            respond("STOPPED\r\r>")
+            return
+        }
+        guard !command.isEmpty else { return }
+        if command == "STM" {
+            startStream()
+        } else {
+            respond(answer(command))
+        }
+    }
+
+    private func respond(_ text: String) {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 6_000_000)
+            guard let self, self.isOpen else { return }
+            self.onData?(text)
+        }
+    }
+
+    private func answer(_ command: String) -> String {
+        if command == "ATZ" { return "\r\rELM327 v1.4b (Demo)\r\r>" }
+        if command.hasPrefix("AT") || command.hasPrefix("ST") { return "OK\r\r>" }
+        if command.hasPrefix("22"), command.count == 6, let did = UInt16(command.dropFirst(2), radix: 16) {
+            if let data = data(for: did) {
+                return frame([0x62, UInt8(did >> 8), UInt8(did & 0xFF)] + data)
+            }
+            return "7F2231\r\r>"
+        }
+        return "NO DATA\r\r>"
+    }
+
+    /// Formats a payload the way the adapter prints single and multi-frame answers.
+    private func frame(_ payload: [UInt8]) -> String {
+        if payload.count <= 7 { return payload.hex + "\r\r>" }
+        var out = String(format: "%03X\r", payload.count)
+        var index = 0
+        var line = 0
+        while index < payload.count {
+            let size = line == 0 ? 6 : 7
+            let chunk = Array(payload[index..<min(index + size, payload.count)])
+            out += String(format: "%X:", line % 16) + chunk.hex + "\r"
+            index += size
+            line += 1
+        }
+        return out + "\r>"
+    }
+
+    // MARK: - Pretend battery
+
+    private var elapsed: Double { Date().timeIntervalSince(started) }
+    private var soc: Double { min(99, 61.5 + elapsed * 0.01) }
+    private var amps: Double { -62 + sin(elapsed / 4) * 3 }      // negative = charging
+
+    private func cellVolts(_ index: Int, lfp: Bool) -> Double {
+        let base = lfp ? 3.325 + (soc - 50) * 0.0006 : 3.47 + soc * 0.0068
+        return base + offsets[index % offsets.count] + sin(elapsed / 3 + Double(index)) * 0.0006
+    }
+
+    private func temp(_ index: Int, of count: Int) -> Double {
+        26.5 + 4.5 * sin(Double(index) / Double(max(count, 1)) * .pi) + sin(elapsed / 9 + Double(index)) * 0.3
+    }
+
+    private func be16(_ v: Double) -> [UInt8] {
+        let n = UInt16(max(0, min(65535, v.rounded())))
+        return [UInt8(n >> 8), UInt8(n & 0xFF)]
+    }
+
+    private func be32(_ v: Double) -> [UInt8] {
+        let n = UInt32(max(0, v.rounded()))
+        return [UInt8(n >> 24), UInt8(n >> 16 & 0xFF), UInt8(n >> 8 & 0xFF), UInt8(n & 0xFF)]
+    }
+
+    private func data(for did: UInt16) -> [UInt8]? {
+        switch car {
+        case .stellantis(let cells, let temps, let lfp):
+            let volts = (0..<cells).map { cellVolts($0, lfp: lfp) }
+            if lfp {
+                // The ë-C3: identifiers and scalings as in SmartCarProfile, values near the real car's.
+                let display = 1.0811 * soc - 7.8
+                switch did {
+                case 0xF190: return Array("VR7DEMO0000000001".utf8)
+                case 0xF180: return [0x01] + Array("CB_014_IFX3E2H_8.12.00   ".utf8)
+                case 0xF18B: return [0x19, 0x04, 0x1A]
+                case 0xD440: return volts.flatMap { be16($0 * 1000) }
+                case 0xD442: return (0..<temps).map { UInt8(temp($0, of: temps) + 40) }
+                case 0xD498: return be16(soc * 10)
+                case 0xD50C: return be16(soc * 10 - 2)
+                case 0xD50D: return be16(soc * 10 + 1)
+                case 0xD40A: return be16(volts.reduce(0, +) * 10)
+                case 0xD511: return be16(display / 100 * 1107)
+                case 0xD409: return [95]
+                case 0xD483: return [100]
+                case 0xDA81: return be16(96)
+                case 0xDA76: return be16(247)
+                case 0xD4F0: return be16(1107)
+                case 0xD423: return [0x00, 0x53, 0xE8]
+                case 0xD422: return be16(max(0, min(130, amps * 1.2)) * 100)
+                case 0xD410: return be16(1513)
+                case 0xD4D8: return be16(3691)
+                case 0xD44C: return be16(display * 81.92)
+                case 0xD552: return be16(amps < 0 ? 65536 + amps * 10 : amps * 10)   // signed, negative = charging
+                case 0xD78A: return be16(1513)
+                case 0xD48D: return be16(1110)
+                case 0xD48C: return be16(10765)
+                case 0xD51B: return be16(8986)
+                case 0xD562: return be16(2901)
+                case 0xD563, 0xD564: return be16(2891)
+                case 0xD40B: return be16(731)
+                case 0xD40C: return be16(742)
+                default: return nil
+                }
+            }
+            switch did {
+            case 0xF190: return Array("VR3DEMO0000000002".utf8)
+            case 0xD49C: return be32(23_480 * 1024)
+            case 0xD815: return be16(volts.reduce(0, +) * 16)
+            case 0xD816: return be32((amps + 1200) * 64)
+            case 0xD410: return be16(soc * 512)
+            case 0xD810: return be16((soc * 0.94 + 4) * 512)
+            case 0xD440: return volts.flatMap { be16($0 * 1000) } + [UInt8](repeating: 0, count: 24)
+            case 0xD442: return (0..<temps).map { UInt8(temp($0, of: temps) + 40) }
+            case 0xD4B5: return (0..<cells).map { 97.5 + offsets[$0] * 300 }.flatMap { be16($0 * 16) }
+            case 0xD860: return [0x00] + be16(91.8 * 16)
+            case 0xD865: return be16(soc / 100 * 41.2 * 64)
+            case 0xD822: return be16(14_380)
+            case 0xD42E: return be32(6_412 * 16) + be32(5_987 * 16) + be32(0)
+            case 0xD871: return be32((-48.0 + 500) * 128)
+            case 0xD873: return be32((83.0 + 500) * 128)
+            case 0xD87B, 0xD87C: return be32(60_000)
+            case 0xD416: return be32(1_284)
+            default: return nil
+            }
+        case .meb:
+            let cells = 96
+            switch did {
+            case 0xF190: return Array("TMBDEMO0000000003".utf8)
+            case 0x295A: return [0x00, 0x2E, 0xE0]
+            case 0x028C: return [UInt8(soc * 2.5)]
+            case 0x1E3B: return be16((0..<cells).map { cellVolts($0, lfp: false) }.reduce(0, +) * 4)
+            case 0x1E3D: return be32(amps * 100 + 150_000)
+            case 0x1E40...0x1EAB:
+                let n = Int(did - 0x1E40)
+                return n < cells ? be16((cellVolts(n, lfp: false) - 1) * 1000) : [0x0F, 0xFE]
+            case 0x1EAE...0x1EBD: return be16((temp(Int(did - 0x1EAE), of: 24) + 40) * 8)
+            case 0x7425...0x742C: return be16((temp(Int(did - 0x7425) + 16, of: 24) + 40) * 8)
+            case 0x189D: return be16(23.5 * 64) + be16(21.0 * 64)
+            case 0x1E1B: return be16(310 * 5)
+            case 0x1E1C: return be16(640 * 5)
+            case 0x1E32: return [UInt8](repeating: 0, count: 8) + be32(9_840 * 8583.07) + be32(9_310 * 8583.07)
+            case 0x7448: return [6]
+            case 0x2AB2: return be16(76.4 * 1000 / 50) + [0x04, 0x00]
+            case 0x2AF7: return be16((14.2 - 4) * 1000)
+            default: return nil
+            }
+        case .tesla:
+            return nil
+        }
+    }
+
+    // MARK: - Pretend Tesla broadcast
+
+    private func canLine(_ id: Int, _ fields: [(start: Int, length: Int, value: Double)]) -> String {
+        var raw: UInt64 = 0
+        for field in fields {
+            let mask = (UInt64(1) << UInt64(field.length)) - 1
+            let value = UInt64(bitPattern: Int64(field.value.rounded())) & mask
+            raw |= value << UInt64(field.start)
+        }
+        let bytes = (0..<8).map { UInt8(raw >> UInt64(8 * $0) & 0xFF) }
+        return String(format: "%03X", id) + bytes.hex + "\r"
+    }
+
+    private func startStream() {
+        stream = Task { @MainActor [weak self] in
+            var tick = 0
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 8_000_000)
+                guard let self, !Task.isCancelled, self.isOpen else { return }
+                self.onData?(self.teslaLine(tick))
+                tick += 1
+            }
+        }
+    }
+
+    private func teslaLine(_ tick: Int) -> String {
+        let cells = 96
+        let slot = tick % 42
+        if slot < 32 {
+            return canLine(0x401, [(0, 8, Double(slot))] + (0..<3).map {
+                (16 + 16 * $0, 16, cellVolts(slot * 3 + $0, lfp: false) / 0.0001)
+            })
+        }
+        let pack = (0..<cells).map { cellVolts($0, lfp: false) }.reduce(0, +)
+        switch slot {
+        case 32: return canLine(0x132, [(0, 16, pack / 0.01), (16, 16, amps / 0.1)])
+        case 33: return canLine(0x292, [(0, 10, (soc - 1) * 10), (10, 10, soc * 10), (20, 10, (soc + 1) * 10),
+                                        (30, 10, (soc + 0.4) * 10), (40, 10, 787)])
+        case 34: return canLine(0x352, [(0, 11, 731), (11, 11, soc / 100 * 731)])
+        case 35: return canLine(0x332, [(0, 2, 0), (16, 8, (31.5 + 40) / 0.5), (24, 8, (27.0 + 40) / 0.5)])
+        case 36: return canLine(0x312, [(44, 9, (27.0 + 25) / 0.25), (53, 9, (31.5 + 25) / 0.25)])
+        case 37: return canLine(0x3D2, [(0, 32, 18_420_000), (32, 32, 19_105_000)])
+        case 38: return canLine(0x261, [(0, 2, 1), (32, 12, 14.1 / 0.00544368)])
+        case 39: return canLine(0x212, [(19, 10, 420)])
+        case 40: return canLine(0x252, [(0, 16, 85 / 0.01), (16, 16, 320 / 0.013)])
+        default: return canLine(0x332, [(0, 2, 1), (2, 12, 4.05 / 0.002), (16, 12, 4.03 / 0.002)])
+        }
+    }
+}

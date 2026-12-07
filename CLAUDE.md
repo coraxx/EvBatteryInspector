@@ -1,0 +1,33 @@
+# Notes for Claude
+
+EV Battery Inspector: iOS (SwiftUI + CarPlay, `iOS/`) and Android (Kotlin + Compose, `Android/`)
+apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
+
+## Rules
+
+- **Both platforms stay feature-equal.** A change on one side (vehicle profile, decoding, screen,
+  file format) is mirrored on the other. When a pull request touches only one platform, port it
+  in a follow-up pull request and link the two.
+- **Vehicle profiles** exist in both `iOS/EVBatteryInspector/Vehicles/*.swift` and
+  `Android/.../vehicles/*.kt`, with the same identifiers, scalings and comments. The header of
+  each Swift profile documents what is confirmed on a real car and what is not; keep that table
+  current.
+- **Read only.** `ELMClient` whitelists reading services (`ELMClient.swift`, `ElmClient.kt`).
+  Never widen it to writing, resetting or security-access services.
+- **No network, no tracking.** The apps talk only to the OBD adapter.
+- **No personal data in the repository.** Logs under `Logs/` must go through
+  `Tools/anonymize-logs.py` first (masks the last 6 characters of every VIN). Never commit full
+  VINs, names, locations, Bluetooth addresses or Bluetooth captures (`.pklg`).
+- **Sources.** Only use identifiers and scalings from a real car log or from sources whose licence
+  allows it; record them in `NOTICE.md`. Do not mention or use data taken from closed commercial
+  apps.
+- **Strings** shown to users are short; longer explanations belong behind an info button.
+
+## Testing
+
+- Demo mode simulates every platform (`SimulatedTransport.swift` / `.kt`).
+- Real logs in `Logs/obd-log-*.txt` show every request and answer; recordings in
+  `Logs/Aufnahmen/` are JSON lines (`.jsonl`, or raw-deflate compressed `.jsonl.zlib`).
+- iOS: `xcodebuild -project iOS/EVBatteryInspector.xcodeproj -scheme EVBatteryInspector
+  -destination 'generic/platform=iOS Simulator' build`
+- Android: `cd Android && ./gradlew assembleDebug`

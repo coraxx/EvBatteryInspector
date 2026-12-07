@@ -1,0 +1,327 @@
+package net.coraxx.evbatteryinspector.model
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.util.zip.Deflater
+import java.util.zip.Inflater
+import kotlin.math.max
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
+
+/** What the list of recordings shows without opening the data file. */
+data class RecordingMeta(
+    val id: String,
+    val profileID: String,
+    val profileName: String,
+    val isDemo: Boolean,
+    var vin: String? = null,
+    var odometerKm: Double? = null,
+    var start: Long,
+    var end: Long,
+    var samples: Int = 0,
+    var socStart: Double? = null,
+    var socEnd: Double? = null,
+    var cellCount: Int = 0,
+    var maxDeltaMV: Double? = null,
+    /** Driven during the recording; null in old files until worked out. */
+    var distanceKm: Double? = null,
+) {
+    val durationSeconds: Double get() = (end - start) / 1000.0
+
+    fun toJson(): JSONObject = JSONObject()
+        .put("id", id).put("profileID", profileID).put("profileName", profileName).put("isDemo", isDemo)
+        .putOpt("vin", vin).putOpt("odometerKm", odometerKm)
+        .put("start", isoDate(start)).put("end", isoDate(end)).put("samples", samples)
+        .putOpt("socStart", socStart).putOpt("socEnd", socEnd).put("cellCount", cellCount)
+        .putOpt("maxDeltaMV", maxDeltaMV).putOpt("distanceKm", distanceKm)
+
+    companion object {
+        fun fromJson(o: JSONObject): RecordingMeta? = try {
+            RecordingMeta(
+                id = o.getString("id"), profileID = o.getString("profileID"), profileName = o.getString("profileName"),
+                isDemo = o.getBoolean("isDemo"), vin = o.string("vin"), odometerKm = o.double("odometerKm"),
+                start = parseIsoDate(o.getString("start")) ?: return null,
+                end = parseIsoDate(o.getString("end")) ?: return null,
+                samples = o.getInt("samples"), socStart = o.double("socStart"), socEnd = o.double("socEnd"),
+                cellCount = o.getInt("cellCount"), maxDeltaMV = o.double("maxDeltaMV"),
+                distanceKm = o.double("distanceKm"),
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+}
+
+/** One stored moment, in the same line format as the iOS app. */
+object RecordedSample {
+    private fun r(value: Double?): Double? = value?.let { (it * 1000).roundToLong() / 1000.0 }
+
+    fun encode(s: BatterySnapshot, start: Long, extras: List<Metric>?, odometer: Double?): String {
+        val o = JSONObject()
+        o.put("t", ((s.timestamp - start) / 100.0).roundToLong() / 10.0)       // seconds since the start
+        o.put("v", s.cellVoltages.map { (it * 10_000).roundToInt() }.toJson())  // 0.1 mV
+        o.put("c", s.temperatures.map { (it * 10).roundToInt() }.toJson())      // 0.1 °C
+        if (s.cellHealth.isNotEmpty()) o.put("h", s.cellHealth.map { (it * 10).roundToInt() }.toJson())
+        o.putOpt("soc", r(s.soc)).putOpt("socD", r(s.socDisplay)).putOpt("soh", r(s.soh))
+        if (s.sohIsEstimate) o.put("sohEst", true)
+        o.putOpt("pv", r(s.packVoltage)).putOpt("cur", r(s.current)).putOpt("en", r(s.energyRemainingKWh))
+            .putOpt("cap", r(s.capacityKWh)).putOpt("a12", r(s.aux12V))
+            .putOpt("tmin", r(s.reportedTempMin)).putOpt("tmax", r(s.reportedTempMax))
+            .putOpt("odo", odometer).putOpt("spd", s.speedKmh?.let { (it * 10).roundToLong() / 10.0 })
+        if (extras != null) {
+            o.put("x", JSONArray().also { a -> extras.forEach { a.put(JSONArray(listOf(it.group, it.label, it.value))) } })
+        }
+        return o.toString()
+    }
+
+    /** Rebuilds the full picture; extras carry over from the moment before. */
+    fun decode(line: String, previous: BatterySnapshot, start: Long, meta: RecordingMeta): BatterySnapshot? = try {
+        val o = JSONObject(line)
+        BatterySnapshot(
+            timestamp = start + (o.getDouble("t") * 1000).roundToLong(),
+            cellVoltages = o.getJSONArray("v").ints().map { it / 10_000.0 },
+            temperatures = o.getJSONArray("c").ints().map { it / 10.0 },
+            cellHealth = o.optJSONArray("h")?.ints()?.map { it / 10.0 } ?: emptyList(),
+            soc = o.double("soc"), socDisplay = o.double("socD"), soh = o.double("soh"),
+            sohIsEstimate = o.optBoolean("sohEst", false),
+            packVoltage = o.double("pv"), current = o.double("cur"), energyRemainingKWh = o.double("en"),
+            capacityKWh = o.double("cap"), aux12V = o.double("a12"),
+            reportedTempMin = o.double("tmin"), reportedTempMax = o.double("tmax"),
+            vin = meta.vin,
+            // Older recordings only kept the last reading for the whole session.
+            odometerKm = o.double("odo") ?: previous.odometerKm ?: meta.odometerKm,
+            speedKmh = o.double("spd"),
+            extras = o.optJSONArray("x")?.let { x ->
+                (0 until x.length()).mapNotNull { i ->
+                    val a = x.getJSONArray(i).strings()
+                    if (a.size == 3) Metric(a[0], a[1], a[2]) else null
+                }
+            } ?: previous.extras,
+        )
+    } catch (_: Exception) {
+        null
+    }
+}
+
+/** Keeps the recordings folder: one small description file and one data file per session. */
+class RecordingStore(base: File) {
+    var recordings by mutableStateOf(listOf<RecordingMeta>())
+        private set
+    val folder = File(base, "Aufnahmen").apply { mkdirs() }
+
+    init {
+        reload()
+    }
+
+    fun metaFile(id: String) = File(folder, "$id.meta.json")
+    fun liveFile(id: String) = File(folder, "$id.jsonl")
+    /** Raw DEFLATE, the same as Apple's "zlib" compression, so files move between both apps. */
+    fun packedFile(id: String) = File(folder, "$id.jsonl.zlib")
+
+    fun reload() {
+        recordings = (folder.listFiles() ?: emptyArray())
+            .filter { it.name.endsWith(".meta.json") }
+            .mapNotNull { f -> try { RecordingMeta.fromJson(JSONObject(f.readText())) } catch (_: Exception) { null } }
+            .sortedByDescending { it.start }
+        fillInDistances()
+    }
+
+    /**
+     * Recordings from before the distance was stored get it worked out once from their data.
+     * A recording still being written is left alone; the recorder keeps its own count.
+     */
+    private fun fillInDistances() {
+        for (meta in recordings) {
+            if (meta.distanceKm != null || !packedFile(meta.id).exists()) continue
+            save(meta.copy(distanceKm = drivenDistances(load(meta)).lastOrNull() ?: 0.0))
+        }
+    }
+
+    fun save(meta: RecordingMeta) {
+        val copy = meta.copy()
+        writeAtomic(metaFile(copy.id), copy.toJson().toString().toByteArray())
+        val i = recordings.indexOfFirst { it.id == copy.id }
+        recordings = if (i >= 0) recordings.toMutableList().also { it[i] = copy } else listOf(copy) + recordings
+    }
+
+    fun delete(meta: RecordingMeta) {
+        listOf(metaFile(meta.id), liveFile(meta.id), packedFile(meta.id)).forEach { it.delete() }
+        recordings = recordings.filter { it.id != meta.id }
+    }
+
+    /** Shrinks a finished recording; the plain file is kept only while it is being written. */
+    fun pack(id: String) {
+        val plain = try { liveFile(id).readBytes() } catch (_: Exception) { return }
+        val deflater = Deflater(Deflater.DEFAULT_COMPRESSION, true)
+        deflater.setInput(plain)
+        deflater.finish()
+        val out = ByteArrayOutputStream()
+        val chunk = ByteArray(16 * 1024)
+        while (!deflater.finished()) out.write(chunk, 0, deflater.deflate(chunk))
+        deflater.end()
+        try {
+            writeAtomic(packedFile(id), out.toByteArray())
+            liveFile(id).delete()
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun rawData(id: String): ByteArray? {
+        liveFile(id).takeIf { it.exists() }?.let { return it.readBytes() }
+        val packed = packedFile(id).takeIf { it.exists() }?.readBytes() ?: return null
+        return try {
+            // Raw inflate wants one extra byte at the end.
+            val inflater = Inflater(true)
+            inflater.setInput(packed + byteArrayOf(0))
+            val out = ByteArrayOutputStream()
+            val chunk = ByteArray(64 * 1024)
+            while (!inflater.finished()) {
+                val n = inflater.inflate(chunk)
+                if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) break
+                out.write(chunk, 0, n)
+            }
+            inflater.end()
+            out.toByteArray()
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun load(meta: RecordingMeta): List<BatterySnapshot> {
+        val data = rawData(meta.id) ?: return emptyList()
+        val result = mutableListOf<BatterySnapshot>()
+        var previous = BatterySnapshot()
+        for (line in String(data, Charsets.UTF_8).split('\n')) {
+            if (line.isBlank()) continue
+            val s = RecordedSample.decode(line, previous, meta.start, meta) ?: continue
+            previous = s
+            result.add(s)
+        }
+        return result
+    }
+
+    /** A plain-text copy for sharing: the description on the first line, then one line per moment. */
+    fun exportFile(meta: RecordingMeta, cache: File): File? {
+        val data = rawData(meta.id) ?: return null
+        val file = File(cache, meta.id + ".jsonl")
+        return try {
+            file.writeBytes(meta.toJson().toString().toByteArray() + "\n".toByteArray() + data)
+            file
+        } catch (_: Exception) {
+            null
+        }
+    }
+}
+
+fun writeAtomic(file: File, bytes: ByteArray) {
+    val tmp = File(file.parentFile, file.name + ".tmp")
+    tmp.writeBytes(bytes)
+    if (!tmp.renameTo(file)) {
+        file.writeBytes(bytes)
+        tmp.delete()
+    }
+}
+
+/**
+ * Kilometres since the start for each moment, added up from the speed. Recordings without speed
+ * fall back to the odometer, which on the ë-C3 only moves when a drive ends.
+ */
+fun drivenDistances(snapshots: List<BatterySnapshot>): List<Double> {
+    val first = snapshots.firstOrNull() ?: return emptyList()
+    if (snapshots.any { (it.speedKmh ?: 0.0) > 0 }) {
+        var km = 0.0
+        val result = mutableListOf(0.0)
+        for ((a, b) in snapshots.zipWithNext()) {
+            val dt = (b.timestamp - a.timestamp) / 1000.0
+            val va = a.speedKmh
+            val vb = b.speedKmh
+            // A long gap means the car stopped answering; nothing is guessed across it.
+            if (dt > 0 && dt < 30 && va != null && vb != null) km += (va + vb) / 2 * dt / 3600
+            result.add(km)
+        }
+        return result
+    }
+    val start = first.odometerKm
+    return snapshots.map { s ->
+        val now = s.odometerKm
+        if (start == null || now == null) 0.0 else max(0.0, now - start)
+    }
+}
+
+/** Writes the running session to disk, one line per poll. */
+class Recorder(private val store: RecordingStore, info: ProfileInfo, demo: Boolean) {
+    private val now = System.currentTimeMillis()
+    private var meta = RecordingMeta(
+        id = "rec-${info.id}-${fileStamp(now)}", profileID = info.id, profileName = info.name, isDemo = demo,
+        start = now, end = now, distanceKm = 0.0,
+    )
+    private var out: FileOutputStream? = null
+    private var lastExtras: List<Metric> = emptyList()
+    private var lastOdometer: Double? = null
+    private var lastMoment: Pair<Long, Double>? = null   // time, speed
+
+    val id: String get() = meta.id
+
+    fun append(s: BatterySnapshot) {
+        if (out == null) {
+            // The file only appears once the car has actually delivered something.
+            meta.start = s.timestamp
+            out = try { FileOutputStream(store.liveFile(meta.id), true) } catch (_: Exception) { null }
+        }
+        val extras = if (s.extras == lastExtras && meta.samples > 0) null else s.extras
+        lastExtras = s.extras
+        val odometer = if (s.odometerKm == lastOdometer) null else s.odometerKm
+        lastOdometer = s.odometerKm
+        try {
+            out?.write((RecordedSample.encode(s, meta.start, extras, odometer) + "\n").toByteArray())
+        } catch (_: Exception) {
+        }
+
+        val soc = s.socDisplay ?: s.soc
+        meta.samples += 1
+        meta.end = s.timestamp
+        meta.vin = s.vin ?: meta.vin
+        meta.odometerKm = s.odometerKm ?: meta.odometerKm
+        meta.socStart = meta.socStart ?: soc
+        meta.socEnd = soc ?: meta.socEnd
+        meta.cellCount = max(meta.cellCount, s.cellVoltages.size)
+        s.cellDeltaMV?.let { meta.maxDeltaMV = max(meta.maxDeltaMV ?: 0.0, it) }
+        // Same rule as drivenDistances(), so the list and the playback agree.
+        val v = s.speedKmh
+        if (v != null) {
+            lastMoment?.let { (time, speed) ->
+                val dt = (s.timestamp - time) / 1000.0
+                if (dt > 0 && dt < 30) meta.distanceKm = (meta.distanceKm ?: 0.0) + (speed + v) / 2 * dt / 3600
+            }
+            lastMoment = s.timestamp to v
+        } else {
+            lastMoment = null
+        }
+        if (meta.samples == 1 || meta.samples % 20 == 0) store.save(meta)
+    }
+
+    /** Writes the description so far, for when Android may stop the app without warning. */
+    fun checkpoint() {
+        if (meta.samples > 0) store.save(meta)
+        try { out?.fd?.sync() } catch (_: Exception) {}
+    }
+
+    fun finish() {
+        try { out?.close() } catch (_: Exception) {}
+        out = null
+        if (meta.samples == 0) return
+        if (meta.samples < 3) {
+            store.delete(meta)
+        } else {
+            store.save(meta)
+            store.pack(meta.id)
+        }
+    }
+}

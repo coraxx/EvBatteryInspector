@@ -1,0 +1,278 @@
+import Foundation
+import Observation
+
+/// One car, recognised by its VIN.
+struct Vehicle: Codable, Identifiable, Hashable {
+    var id: String              // VIN
+    var name: String
+    var profileID: String
+    var isDemo: Bool
+    var added: Date
+}
+
+/// What one connection left behind for the long-term view: the state of the battery at that
+/// time and, if the car moved or charged meanwhile, what that cost or brought.
+struct LogPoint: Codable, Identifiable, Hashable {
+    enum Kind: String, Codable {
+        case drive, charge, parked
+    }
+
+    var id: String              // same as the recording it came from
+    var date: Date
+    var duration: TimeInterval
+    var kind: Kind
+
+    var odometerKm: Double?
+    var soh: Double?
+    var sohResistance: Double?
+    var capacityKWh: Double?
+    var cycles: Double?
+    var cellDeltaMV: Double?    // average over the session
+    var tempC: Double?          // average of all battery sensors over the session
+    var aux12V: Double?
+    var software: String?
+
+    var socStart: Double?
+    var socEnd: Double?
+    var kmDriven: Double?
+    /// Energy taken out of the battery, negative when it gained energy.
+    var energyKWh: Double?
+    var maxChargeKW: Double?
+
+    /// Only for trips long enough that the whole-kilometre odometer does not spoil the figure.
+    var consumption: Double? {
+        guard kind == .drive, let km = kmDriven, km >= 5, let e = energyKWh, e > 0 else { return nil }
+        return e / km * 100
+    }
+
+    var hasContent: Bool { soh != nil || capacityKWh != nil || odometerKm != nil }
+}
+
+/// Collects one session as it happens (or as a recording is read back) and turns it into a point.
+struct SessionSummary {
+    private(set) var samples = 0
+    private var first: BatterySnapshot?
+    private var last: BatterySnapshot?
+    private var odoStart: Double?
+    private var energyStart: Double?
+    private var socStart: Double?
+    private var integratedKWh = 0.0
+    private var integrated = false
+    private var deltaSum = 0.0, deltaCount = 0.0
+    private var calmDeltaSum = 0.0, calmDeltaCount = 0.0
+    private var tempSum = 0.0, tempCount = 0.0
+    private var maxChargeKW: Double?
+    private var previousPower: (Date, Double)?
+
+    mutating func add(_ s: BatterySnapshot) {
+        samples += 1
+        if first == nil { first = s }
+        last = s
+        if odoStart == nil { odoStart = s.odometerKm }
+        if energyStart == nil { energyStart = s.energyRemainingKWh }
+        if socStart == nil { socStart = s.socDisplay ?? s.soc }
+        if let d = s.cellDeltaMV {
+            deltaSum += d
+            deltaCount += 1
+            // Load pulls the cells apart; only near rest is the spread comparable between days.
+            if let a = s.current, abs(a) < 15 {
+                calmDeltaSum += d
+                calmDeltaCount += 1
+            }
+        }
+        if !s.temperatures.isEmpty {
+            tempSum += s.temperatures.reduce(0, +) / Double(s.temperatures.count)
+            tempCount += 1
+        } else if let lo = s.tempMin, let hi = s.tempMax {
+            tempSum += (lo + hi) / 2
+            tempCount += 1
+        }
+        if let p = s.powerKW {
+            if p < 0 { maxChargeKW = max(maxChargeKW ?? 0, -p) }
+            // Longer silences are not bridged; nobody knows what the car did meanwhile.
+            if let (time, before) = previousPower {
+                let dt = s.timestamp.timeIntervalSince(time)
+                if dt > 0, dt < 30 {
+                    integratedKWh += (p + before) / 2 * dt / 3600
+                    integrated = true
+                }
+            }
+            previousPower = (s.timestamp, p)
+        }
+    }
+
+    func point(id: String) -> LogPoint? {
+        guard let first, let last else { return nil }
+        func number(_ group: String, _ label: String) -> Double? {
+            guard let text = last.extras.first(where: { $0.group == group && $0.label == label })?.value else { return nil }
+            return Double(text.prefix { $0.isNumber })
+        }
+        let socEnd = last.socDisplay ?? last.soc
+        let km = odoStart.flatMap { start in last.odometerKm.map { $0 - start } }
+        // The battery's own energy counter beats adding up power from a poll every second or
+        // slower, which misses most of what happens while driving.
+        var energy: Double?
+        if let start = energyStart, let end = last.energyRemainingKWh {
+            energy = start - end
+        } else if integrated {
+            energy = integratedKWh
+        }
+        let gained = (energy ?? 0) < -0.1 || ((socEnd ?? 0) - (socStart ?? 0)) >= 0.5
+        let kind: LogPoint.Kind = (km ?? 0) >= 1 ? .drive : gained ? .charge : .parked
+
+        return LogPoint(
+            id: id, date: first.timestamp, duration: last.timestamp.timeIntervalSince(first.timestamp), kind: kind,
+            odometerKm: last.odometerKm, soh: last.sohIsEstimate ? nil : last.soh,
+            sohResistance: number("Batterie", "SOH (Innenwiderstand)"),
+            capacityKWh: last.capacityKWh, cycles: number("Batterie", "Vollzyklen"),
+            cellDeltaMV: calmDeltaCount > 0 ? calmDeltaSum / calmDeltaCount : deltaCount > 0 ? deltaSum / deltaCount : nil,
+            tempC: tempCount > 0 ? tempSum / tempCount : nil,
+            aux12V: last.aux12V,
+            software: last.extras.first { $0.label == "Software Fahrzeugsteuerung" }?.value,
+            socStart: socStart, socEnd: socEnd,
+            kmDriven: km.flatMap { $0 >= 1 ? $0 : nil },
+            energyKWh: energy, maxChargeKW: kind == .charge ? maxChargeKW : nil)
+    }
+}
+
+/// Keeps one file per car with its points, independent of the recordings.
+@MainActor
+@Observable
+final class GarageStore {
+    private struct CarFile: Codable {
+        var vehicle: Vehicle
+        var points: [LogPoint]
+        /// Points the user removed; they must not come back from their recording.
+        var removed: [String]
+    }
+
+    private(set) var vehicles: [Vehicle] = []
+    private var files: [String: CarFile] = [:]
+    @ObservationIgnored private let folder: URL
+
+    init() {
+        folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Fahrzeuge", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        for url in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        where url.pathExtension == "json" {
+            if let file = try? decoder.decode(CarFile.self, from: Data(contentsOf: url)) { files[file.vehicle.id] = file }
+        }
+        refresh()
+    }
+
+    private func refresh() {
+        vehicles = files.values.map(\.vehicle).sorted { $0.added > $1.added }
+    }
+
+    private func write(_ vin: String) {
+        guard let file = files[vin] else { return }
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(file) {
+            try? data.write(to: folder.appendingPathComponent(vin + ".json"), options: .atomic)
+        }
+    }
+
+    func points(_ vin: String) -> [LogPoint] { files[vin]?.points ?? [] }
+
+    /// Adds the point or replaces the earlier state of the same session.
+    func record(_ point: LogPoint, vin: String, profile: ProfileInfo, demo: Bool) {
+        guard !vin.isEmpty, point.hasContent else { return }
+        var file = files[vin] ?? CarFile(
+            vehicle: Vehicle(id: vin, name: profile.name, profileID: profile.id, isDemo: demo, added: Date()),
+            points: demo ? Self.demoHistory(leadingTo: point) : [], removed: [])
+        guard !file.removed.contains(point.id) else { return }
+        if let i = file.points.firstIndex(where: { $0.id == point.id }) {
+            file.points[i] = point
+        } else {
+            file.points.append(point)
+            file.points.sort { $0.date < $1.date }
+        }
+        let isNew = files[vin] == nil
+        files[vin] = file
+        if isNew { refresh() }
+        write(vin)
+    }
+
+    func rename(_ vin: String, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty, files[vin] != nil else { return }
+        files[vin]?.vehicle.name = trimmed
+        refresh()
+        write(vin)
+    }
+
+    func remove(_ point: LogPoint, vin: String) {
+        files[vin]?.points.removeAll { $0.id == point.id }
+        files[vin]?.removed.append(point.id)
+        write(vin)
+    }
+
+    func delete(_ vehicle: Vehicle) {
+        files[vehicle.id] = nil
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent(vehicle.id + ".json"))
+        refresh()
+    }
+
+    /// Reads recordings made before this view existed. Each one is only looked at once.
+    func importRecordings(from store: RecordingStore) {
+        for meta in store.recordings {
+            // Demo sessions are left out: their car gets an invented past when it first connects.
+            guard !meta.isDemo, let vin = meta.vin, !vin.isEmpty else { continue }
+            if let file = files[vin], file.removed.contains(meta.id) || file.points.contains(where: { $0.id == meta.id }) { continue }
+            var summary = SessionSummary()
+            for snapshot in store.load(meta) { summary.add(snapshot) }
+            guard summary.samples >= 3, let point = summary.point(id: meta.id) else { continue }
+            record(point, vin: vin, profile: ProfileInfo.find(meta.profileID), demo: meta.isDemo)
+        }
+    }
+
+    func exportCSV(_ vehicle: Vehicle) -> URL? {
+        func n(_ v: Double?, _ digits: Int) -> String { v.map { String(format: "%.\(digits)f", $0) } ?? "" }
+        var text = "Datum;Art;km-Stand;SOH %;SOH Innenwiderstand %;Kapazität kWh;Vollzyklen;Zell-Delta mV;Akkutemperatur °C;12 V;"
+            + "SOC Start %;SOC Ende %;Strecke km;Energie kWh;Verbrauch kWh/100 km;Ladeleistung max. kW;Software\n"
+        for p in points(vehicle.id) {
+            text += [p.date.formatted(.iso8601), p.kind.rawValue, n(p.odometerKm, 0), n(p.soh, 1), n(p.sohResistance, 0),
+                     n(p.capacityKWh, 2), n(p.cycles, 0), n(p.cellDeltaMV, 1), n(p.tempC, 1), n(p.aux12V, 2),
+                     n(p.socStart, 1), n(p.socEnd, 1), n(p.kmDriven, 0), n(p.energyKWh, 2), n(p.consumption, 1),
+                     n(p.maxChargeKW, 1), p.software ?? ""].joined(separator: ";") + "\n"
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("verlauf-\(vehicle.id).csv")
+        return (try? text.write(to: url, atomically: true, encoding: .utf8)) == nil ? nil : url
+    }
+
+    /// An invented past for the demo car, so the charts have something to show.
+    /// It ends where the demo car stands now, whatever its size.
+    private static func demoHistory(leadingTo now: LogPoint) -> [LogPoint] {
+        let count = 30
+        let end = now.date
+        let capacity = now.capacityKWh ?? 35.4
+        let sohNow = now.soh ?? 95
+        let kmNow = max(2000, now.odometerKm ?? 21_480)
+        let delta = now.cellDeltaMV ?? 12
+        return (0..<count).map { i in
+            let progress = Double(i) / Double(count - 1)
+            let date = end.addingTimeInterval(-(1 - progress) * 420 * 86400 - 3600)
+            let season = cos((Double(Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 1) - 200) / 365 * 2 * .pi)
+            let temp = 13 + 11 * season + sin(Double(i) * 2.3) * 2.5
+            let wobble = sin(Double(i) * 1.7) * 0.12
+            let charging = i % 5 == 3
+            let km = (18 + Double((i * 37) % 55)).rounded()
+            let perKm = 14.2 + max(0, 20 - temp) * 0.34 + sin(Double(i) * 3.1) * 0.7
+            return LogPoint(
+                id: "demo-\(i)", date: date, duration: charging ? 5400 : km * 75, kind: charging ? .charge : .drive,
+                odometerKm: (300 + progress * (kmNow - 450)).rounded(),
+                soh: (sohNow + 2.2 - progress * 2.2).rounded(), sohResistance: 100,
+                capacityKWh: capacity * (1.03 - progress * 0.03 + (temp - 13) * 0.001 + wobble / 36),
+                cycles: (2 + progress * 93).rounded(),
+                cellDeltaMV: delta * (0.55 + progress * 0.4 + abs(sin(Double(i) * 1.3)) * 0.12), tempC: temp, aux12V: 14.6,
+                software: "CB_014_IFX3E2H_8.12.00",
+                socStart: charging ? 32 : 78, socEnd: charging ? 80 : 78 - km * perKm / capacity,
+                kmDriven: charging ? nil : km, energyKWh: charging ? -17.3 : km * perKm / 100,
+                maxChargeKW: charging ? 9.4 : nil)
+        }
+    }
+}

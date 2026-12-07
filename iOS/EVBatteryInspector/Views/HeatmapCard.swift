@@ -1,0 +1,292 @@
+import SwiftUI
+
+enum HeatmapMode: String, CaseIterable, Identifiable {
+    case voltage = "Spannung"
+    case temperature = "Temperatur"
+    case health = "Zellgesundheit"
+    var id: String { rawValue }
+}
+
+/// The grid of all cells (or temperature sensors), coloured by how far each one is from the rest.
+struct HeatmapCard: View {
+    let snapshot: BatterySnapshot
+    /// Fixed colour ranges for playback; the live view leaves this nil and follows each reading.
+    var pins: HeatmapPins? = nil
+    @State private var mode: HeatmapMode = .voltage
+    @State private var selected: Int?
+    /// Voltage cells show their distance from the median in mV instead of their own voltage.
+    @AppStorage("heatmapShowsDelta") private var showsDelta = false
+
+    private var modes: [HeatmapMode] {
+        var list: [HeatmapMode] = []
+        if !snapshot.cellVoltages.isEmpty { list.append(.voltage) }
+        if !snapshot.temperatures.isEmpty { list.append(.temperature) }
+        if !snapshot.cellHealth.isEmpty { list.append(.health) }
+        return list
+    }
+
+    private var activeMode: HeatmapMode { modes.contains(mode) ? mode : (modes.first ?? .voltage) }
+
+    private var values: [Double] {
+        switch activeMode {
+        case .voltage: snapshot.cellVoltages
+        case .temperature: snapshot.temperatures
+        case .health: snapshot.cellHealth
+        }
+    }
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text(activeMode == .temperature ? "\(values.count) Temperaturfühler" : "\(values.count) Zellen")
+                        .font(.headline)
+                    Spacer()
+                    if activeMode == .voltage, !values.isEmpty {
+                        Picker("Zellwerte", selection: $showsDelta) {
+                            Text("mV").tag(false)
+                            Text("Δ Median").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 140)
+                    }
+                }
+                if modes.count > 1 {
+                    Picker("Ansicht", selection: $mode) {
+                        ForEach(modes) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: mode) { selected = nil }
+                }
+                if values.isEmpty {
+                    Text("Dieses Fahrzeug liefert hierzu keine Einzelwerte.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                } else {
+                    grid
+                    legend
+                    if let i = selected, i < values.count { selection(i) }
+                }
+            }
+        }
+    }
+
+    // MARK: - Grid
+
+    /// The reference all deviations refer to: the median, so one odd cell does not shift it.
+    private var median: Double { values.median ?? 0 }
+
+    private var grid: some View {
+        let scale = HeatmapScale(values: values, mode: activeMode, pins: pins)
+        let median = median
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: values.count > 40 ? 9 : 6)
+        return LazyVGrid(columns: columns, spacing: 4) {
+            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                Button {
+                    selected = selected == index ? nil : index
+                } label: {
+                    VStack(spacing: 0) {
+                        Text("\(index + 1)").font(.system(size: 8, weight: .medium)).opacity(0.65)
+                        Text(short(value, median: median)).font(.system(size: 10, weight: .semibold, design: .rounded)).monospacedDigit()
+                            .minimumScaleFactor(0.7).lineLimit(1)
+                    }
+                    .foregroundStyle(scale.textColor(value))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 34)
+                    .background(scale.color(value), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .overlay {
+                        if selected == index {
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white, lineWidth: 2)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(activeMode == .temperature ? "Fühler" : "Zelle") \(index + 1), \(long(value))")
+            }
+        }
+    }
+
+    private var legend: some View {
+        let scale = HeatmapScale(values: values, mode: activeMode, pins: pins)
+        return VStack(spacing: 4) {
+            LinearGradient(colors: scale.gradient, startPoint: .leading, endPoint: .trailing)
+                .frame(height: 6)
+                .clipShape(Capsule())
+            HStack {
+                // In playback the voltage span is fixed and only the median moves with the charge,
+                // so the ends are given as the fixed distance from the median.
+                let relative = pins != nil && activeMode == .voltage
+                let span = (scale.upper - scale.middle) * 1000
+                Text(relative ? "−" + fmt(span, 0, "mV") : long(scale.lower))
+                Spacer()
+                if activeMode == .voltage { Text("Median \(long(scale.middle))") }
+                Spacer()
+                Text(relative ? "+" + fmt(span, 0, "mV") : long(scale.upper))
+            }
+            .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+            if pins != nil {
+                Text("Farbskala fest über die ganze Aufnahme")
+                    .font(.caption2).foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+        }
+    }
+
+    private func selection(_ index: Int) -> some View {
+        let value = values[index]
+        let median = median
+        let deviation: String = switch activeMode {
+        case .voltage: fmt((value - median) * 1000, 0, "mV")
+        case .temperature: fmt(value - median, 1, "°C")
+        case .health: fmt(value - median, 1, "%")
+        }
+        return HStack {
+            Text("\(activeMode == .temperature ? "Fühler" : "Zelle") \(index + 1)").font(.subheadline.weight(.semibold))
+            Spacer()
+            Text(long(value)).font(.subheadline).monospacedDigit()
+            Text("\(value >= median ? "+" : "")\(deviation) zum Median").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Theme.neutral.opacity(0.35), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func short(_ value: Double, median: Double) -> String {
+        switch activeMode {
+        case .voltage where showsDelta:
+            // Whole millivolts with a sign; the minus is the typographic one, as in the legend.
+            let mv = Int(((value - median) * 1000).rounded())
+            return mv > 0 ? "+\(mv)" : mv < 0 ? "−\(-mv)" : "0"
+        case .voltage: return String(format: "%.0f", value * 1000)
+        case .temperature: return String(format: "%.0f°", value)
+        case .health: return String(format: "%.0f", value)
+        }
+    }
+
+    private func long(_ value: Double) -> String {
+        switch activeMode {
+        case .voltage: fmt(value, 3, "V")
+        case .temperature: fmt(value, 1, "°C")
+        case .health: fmt(value, 1, "%")
+        }
+    }
+}
+
+/// Colour ranges taken from a whole recording, so that playback colours do not jump around.
+struct HeatmapPins {
+    var voltageSpan: Double?                // largest distance of a cell from the median, V
+    var temperature: ClosedRange<Double>?
+    var health: ClosedRange<Double>?
+
+    init(_ snapshots: [BatterySnapshot]) {
+        var span = 0.0, tLo = Double.infinity, tHi = -Double.infinity, hLo = Double.infinity, hHi = -Double.infinity
+        for s in snapshots {
+            if let median = s.cellMedian, let lo = s.cellMin, let hi = s.cellMax { span = max(span, hi - median, median - lo) }
+            for t in s.temperatures { tLo = min(tLo, t); tHi = max(tHi, t) }
+            for h in s.cellHealth { hLo = min(hLo, h); hHi = max(hHi, h) }
+        }
+        voltageSpan = span > 0 ? span : nil
+        temperature = tLo <= tHi ? tLo...tHi : nil
+        health = hLo <= hHi ? hLo...hHi : nil
+    }
+}
+
+/// Maps values to colours. Voltage is shown as distance from the median (blue below,
+/// orange above). Temperature and health use one fixed palette over a wide range, and the
+/// card shows the part of it around the current values: 8 and 10 °C are then both cool
+/// colours, just slightly different, while 10 and 40 °C look clearly cold and hot.
+/// CarPlay uses the same scale, so cells look alike on the phone and in the car.
+struct HeatmapScale {
+    let mode: HeatmapMode
+    let lower: Double
+    let middle: Double
+    let upper: Double
+
+    /// Palette stops in °C. Green is the comfortable range for the battery.
+    private static let temperatureStops: [(Double, Color)] = [
+        (-10, Color(red: 0.32, green: 0.30, blue: 0.95)),
+        (5, Theme.low),
+        (15, Theme.cool),
+        (25, Theme.accent),
+        (35, Color(red: 0.95, green: 0.82, blue: 0.25)),
+        (45, Theme.high),
+        (55, Theme.hot),
+    ]
+    /// Palette stops in % cell health.
+    private static let healthStops: [(Double, Color)] = [
+        (70, Theme.hot),
+        (85, Theme.high),
+        (100, Theme.accent),
+    ]
+
+    init(values: [Double], mode: HeatmapMode, pins: HeatmapPins? = nil) {
+        self.mode = mode
+        let lo = values.min() ?? 0
+        let hi = values.max() ?? 1
+        let median = values.median ?? 0
+        func window(_ range: ClosedRange<Double>, minimum: Double) -> (Double, Double) {
+            let pad = max(0, minimum - (range.upperBound - range.lowerBound)) / 2
+            return (range.lowerBound - pad, range.upperBound + pad)
+        }
+        switch mode {
+        case .voltage:
+            // At least ±10 mV so that measurement noise does not look like a fault.
+            let span = max(pins?.voltageSpan ?? 0, hi - median, median - lo, 0.010)
+            lower = median - span
+            upper = median + span
+            middle = median
+        case .temperature:
+            (lower, upper) = window(pins?.temperature ?? lo...hi, minimum: 10)
+            middle = (lower + upper) / 2
+        case .health:
+            (lower, upper) = window(pins?.health ?? lo...hi, minimum: 6)
+            middle = (lower + upper) / 2
+        }
+    }
+
+    var gradient: [Color] {
+        switch mode {
+        case .voltage: [Theme.low, Theme.neutral, Theme.high]
+        default: (0...8).map { color(lower + (upper - lower) * Double($0) / 8) }
+        }
+    }
+
+    /// White on dark cells, near-black on light ones (green, yellow), whichever contrasts more.
+    func textColor(_ value: Double) -> Color {
+        let c = color(value).resolve(in: EnvironmentValues())
+        // The resolved components are gamma-encoded sRGB; luminance needs them linear.
+        func linear(_ v: Float) -> Double {
+            let v = Double(v)
+            return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        }
+        let luminance = 0.2126 * linear(c.red) + 0.7152 * linear(c.green) + 0.0722 * linear(c.blue)
+        // Contrast is even at about 0.18; a little above that keeps white on the mid blues and
+        // the red, and only the clearly light colours (green, yellow, orange) get dark text.
+        return luminance > 0.3 ? Color(white: 0.08) : .white
+    }
+
+    func color(_ value: Double) -> Color {
+        switch mode {
+        case .voltage:
+            let t = upper > lower ? min(1, max(0, (value - lower) / (upper - lower))) : 0.5
+            return t < 0.5 ? Theme.low.mix(with: Theme.neutral, by: t * 2) : Theme.neutral.mix(with: Theme.high, by: (t - 0.5) * 2)
+        case .temperature:
+            return Self.temperatureColor(value)
+        case .health:
+            return Self.palette(Self.healthStops, value)
+        }
+    }
+
+    /// The fixed temperature palette on its own, for single values such as a thermometer.
+    static func temperatureColor(_ value: Double) -> Color {
+        palette(temperatureStops, value)
+    }
+
+    private static func palette(_ stops: [(Double, Color)], _ value: Double) -> Color {
+        guard let first = stops.first, let last = stops.last else { return Theme.neutral }
+        if value <= first.0 { return first.1 }
+        for (a, b) in zip(stops, stops.dropFirst()) where value <= b.0 {
+            return a.1.mix(with: b.1, by: (value - a.0) / (b.0 - a.0))
+        }
+        return last.1
+    }
+}

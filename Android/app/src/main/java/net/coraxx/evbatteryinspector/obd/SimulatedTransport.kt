@@ -1,0 +1,255 @@
+package net.coraxx.evbatteryinspector.obd
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import net.coraxx.evbatteryinspector.model.hex
+import kotlin.math.PI
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToLong
+import kotlin.math.sin
+import kotlin.random.Random
+
+sealed class SimulatedCar {
+    data class Stellantis(val cells: Int, val temps: Int, val lfp: Boolean) : SimulatedCar()
+    object Meb : SimulatedCar()
+    object Tesla : SimulatedCar()
+}
+
+/**
+ * A pretend dongle plugged into a pretend car. It answers the same text protocol as the real
+ * adapter, so demo mode runs through the real parsing and decoding code.
+ */
+class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
+    override var onData: ((String) -> Unit)? = null
+    override var isOpen = false
+        private set
+    private val started = System.currentTimeMillis()
+    private val offsets = DoubleArray(120) { Random.nextDouble(-0.003, 0.003) }.also {
+        it[36] = -0.019     // one weak cell so the heatmap has something to show
+        it[71] = 0.008
+    }
+    private val scope = CoroutineScope(Dispatchers.Main.immediate)
+    private var stream: Job? = null
+
+    override suspend fun open() {
+        isOpen = true
+    }
+
+    override fun close() {
+        isOpen = false
+        stream?.cancel()
+    }
+
+    override fun write(text: String) {
+        val command = text.replace(" ", "").trim().uppercase()
+        if (stream != null) {
+            stream?.cancel()
+            stream = null
+            respond("STOPPED\r\r>")
+            return
+        }
+        if (command.isEmpty()) return
+        if (command == "STM") startStream() else respond(answer(command))
+    }
+
+    private fun respond(text: String) {
+        scope.launch {
+            delay(6)
+            if (isOpen) onData?.invoke(text)
+        }
+    }
+
+    private fun answer(command: String): String {
+        if (command == "ATZ") return "\r\rELM327 v1.4b (Demo)\r\r>"
+        if (command.startsWith("AT") || command.startsWith("ST")) return "OK\r\r>"
+        if (command.startsWith("22") && command.length == 6) {
+            val did = command.substring(2).toIntOrNull(16)
+            if (did != null) {
+                val data = data(did) ?: return "7F2231\r\r>"
+                return frame(intArrayOf(0x62, did shr 8, did and 0xFF) + data)
+            }
+        }
+        return "NO DATA\r\r>"
+    }
+
+    /** Formats a payload the way the adapter prints single and multi-frame answers. */
+    private fun frame(payload: IntArray): String {
+        if (payload.size <= 7) return payload.hex + "\r\r>"
+        val out = StringBuilder(String.format("%03X\r", payload.size))
+        var index = 0
+        var line = 0
+        while (index < payload.size) {
+            val size = if (line == 0) 6 else 7
+            val chunk = payload.copyOfRange(index, min(index + size, payload.size))
+            out.append(String.format("%X:", line % 16)).append(chunk.hex).append("\r")
+            index += size
+            line++
+        }
+        return out.append("\r>").toString()
+    }
+
+    // Pretend battery
+
+    private val elapsed: Double get() = (System.currentTimeMillis() - started) / 1000.0
+    private val soc: Double get() = min(99.0, 61.5 + elapsed * 0.01)
+    private val amps: Double get() = -62 + sin(elapsed / 4) * 3      // negative = charging
+
+    private fun cellVolts(index: Int, lfp: Boolean): Double {
+        val base = if (lfp) 3.325 + (soc - 50) * 0.0006 else 3.47 + soc * 0.0068
+        return base + offsets[index % offsets.size] + sin(elapsed / 3 + index) * 0.0006
+    }
+
+    private fun temp(index: Int, count: Int): Double =
+        26.5 + 4.5 * sin(index.toDouble() / max(count, 1) * PI) + sin(elapsed / 9 + index) * 0.3
+
+    private fun be16(v: Double): IntArray {
+        val n = max(0.0, min(65535.0, v)).roundToLong().toInt()
+        return intArrayOf(n shr 8, n and 0xFF)
+    }
+
+    private fun be32(v: Double): IntArray {
+        val n = max(0.0, v).roundToLong()
+        return intArrayOf((n shr 24 and 0xFF).toInt(), (n shr 16 and 0xFF).toInt(), (n shr 8 and 0xFF).toInt(), (n and 0xFF).toInt())
+    }
+
+    private fun ascii(text: String) = text.map { it.code }.toIntArray()
+
+    private fun data(did: Int): IntArray? = when (val c = car) {
+        is SimulatedCar.Stellantis -> {
+            val volts = (0 until c.cells).map { cellVolts(it, c.lfp) }
+            if (c.lfp) {
+                // The ë-C3: identifiers and scalings as in SmartCarProfile, values near the real car's.
+                val display = 1.0811 * soc - 7.8
+                when (did) {
+                    0xF190 -> ascii("VR7DEMO0000000001")
+                    0xF180 -> intArrayOf(0x01) + ascii("CB_014_IFX3E2H_8.12.00   ")
+                    0xF18B -> intArrayOf(0x19, 0x04, 0x1A)
+                    0xD440 -> volts.flatMap { be16(it * 1000).toList() }.toIntArray()
+                    0xD442 -> IntArray(c.temps) { (temp(it, c.temps) + 40).toInt() }
+                    0xD498 -> be16(soc * 10)
+                    0xD50C -> be16(soc * 10 - 2)
+                    0xD50D -> be16(soc * 10 + 1)
+                    0xD40A -> be16(volts.sum() * 10)
+                    0xD511 -> be16(display / 100 * 1107)
+                    0xD409 -> intArrayOf(95)
+                    0xD483 -> intArrayOf(100)
+                    0xDA81 -> be16(96.0)
+                    0xDA76 -> be16(247.0)
+                    0xD4F0 -> be16(1107.0)
+                    0xD423 -> intArrayOf(0x00, 0x53, 0xE8)
+                    0xD422 -> be16(max(0.0, min(130.0, amps * 1.2)) * 100)
+                    0xD410 -> be16(1513.0)
+                    0xD4D8 -> be16(3691.0)
+                    0xD44C -> be16(display * 81.92)
+                    0xD552 -> be16(if (amps < 0) 65536 + amps * 10 else amps * 10)   // signed, negative = charging
+                    0xD78A -> be16(1513.0)
+                    0xD48D -> be16(1110.0)
+                    0xD48C -> be16(10765.0)
+                    0xD51B -> be16(8986.0)
+                    0xD562 -> be16(2901.0)
+                    0xD563, 0xD564 -> be16(2891.0)
+                    0xD40B -> be16(731.0)
+                    0xD40C -> be16(742.0)
+                    else -> null
+                }
+            } else when (did) {
+                0xF190 -> ascii("VR3DEMO0000000002")
+                0xD49C -> be32(23_480.0 * 1024)
+                0xD815 -> be16(volts.sum() * 16)
+                0xD816 -> be32((amps + 1200) * 64)
+                0xD410 -> be16(soc * 512)
+                0xD810 -> be16((soc * 0.94 + 4) * 512)
+                0xD440 -> volts.flatMap { be16(it * 1000).toList() }.toIntArray() + IntArray(24)
+                0xD442 -> IntArray(c.temps) { (temp(it, c.temps) + 40).toInt() }
+                0xD4B5 -> (0 until c.cells).flatMap { be16((97.5 + offsets[it] * 300) * 16).toList() }.toIntArray()
+                0xD860 -> intArrayOf(0x00) + be16(91.8 * 16)
+                0xD865 -> be16(soc / 100 * 41.2 * 64)
+                0xD822 -> be16(14_380.0)
+                0xD42E -> be32(6_412.0 * 16) + be32(5_987.0 * 16) + be32(0.0)
+                0xD871 -> be32((-48.0 + 500) * 128)
+                0xD873 -> be32((83.0 + 500) * 128)
+                0xD87B, 0xD87C -> be32(60_000.0)
+                0xD416 -> be32(1_284.0)
+                else -> null
+            }
+        }
+        SimulatedCar.Meb -> {
+            val cells = 96
+            when (did) {
+                0xF190 -> ascii("TMBDEMO0000000003")
+                0x295A -> intArrayOf(0x00, 0x2E, 0xE0)
+                0x028C -> intArrayOf((soc * 2.5).toInt())
+                0x1E3B -> be16((0 until cells).sumOf { cellVolts(it, false) } * 4)
+                0x1E3D -> be32(amps * 100 + 150_000)
+                in 0x1E40..0x1EAB -> {
+                    val n = did - 0x1E40
+                    if (n < cells) be16((cellVolts(n, false) - 1) * 1000) else intArrayOf(0x0F, 0xFE)
+                }
+                in 0x1EAE..0x1EBD -> be16((temp(did - 0x1EAE, 24) + 40) * 8)
+                in 0x7425..0x742C -> be16((temp(did - 0x7425 + 16, 24) + 40) * 8)
+                0x189D -> be16(23.5 * 64) + be16(21.0 * 64)
+                0x1E1B -> be16(310.0 * 5)
+                0x1E1C -> be16(640.0 * 5)
+                0x1E32 -> IntArray(8) + be32(9_840 * 8583.07) + be32(9_310 * 8583.07)
+                0x7448 -> intArrayOf(6)
+                0x2AB2 -> be16(76.4 * 1000 / 50) + intArrayOf(0x04, 0x00)
+                0x2AF7 -> be16((14.2 - 4) * 1000)
+                else -> null
+            }
+        }
+        SimulatedCar.Tesla -> null
+    }
+
+    // Pretend Tesla broadcast
+
+    private fun canLine(id: Int, fields: List<Triple<Int, Int, Double>>): String {
+        var raw = 0L
+        for ((start, length, value) in fields) {
+            val mask = if (length >= 64) -1L else (1L shl length) - 1
+            raw = raw or ((value.roundToLong() and mask) shl start)
+        }
+        val bytes = IntArray(8) { ((raw ushr (8 * it)) and 0xFF).toInt() }
+        return String.format("%03X", id) + bytes.hex + "\r"
+    }
+
+    private fun startStream() {
+        stream = scope.launch {
+            var tick = 0
+            while (isActive) {
+                delay(8)
+                if (!isOpen) return@launch
+                onData?.invoke(teslaLine(tick))
+                tick++
+            }
+        }
+    }
+
+    private fun teslaLine(tick: Int): String {
+        val cells = 96
+        val slot = tick % 42
+        if (slot < 32) {
+            return canLine(0x401, listOf(Triple(0, 8, slot.toDouble())) + (0 until 3).map {
+                Triple(16 + 16 * it, 16, cellVolts(slot * 3 + it, false) / 0.0001)
+            })
+        }
+        val pack = (0 until cells).sumOf { cellVolts(it, false) }
+        return when (slot) {
+            32 -> canLine(0x132, listOf(Triple(0, 16, pack / 0.01), Triple(16, 16, amps / 0.1)))
+            33 -> canLine(0x292, listOf(Triple(0, 10, (soc - 1) * 10), Triple(10, 10, soc * 10), Triple(20, 10, (soc + 1) * 10),
+                Triple(30, 10, (soc + 0.4) * 10), Triple(40, 10, 787.0)))
+            34 -> canLine(0x352, listOf(Triple(0, 11, 731.0), Triple(11, 11, soc / 100 * 731)))
+            35 -> canLine(0x332, listOf(Triple(0, 2, 0.0), Triple(16, 8, (31.5 + 40) / 0.5), Triple(24, 8, (27.0 + 40) / 0.5)))
+            36 -> canLine(0x312, listOf(Triple(44, 9, (27.0 + 25) / 0.25), Triple(53, 9, (31.5 + 25) / 0.25)))
+            37 -> canLine(0x3D2, listOf(Triple(0, 32, 18_420_000.0), Triple(32, 32, 19_105_000.0)))
+            38 -> canLine(0x261, listOf(Triple(0, 2, 1.0), Triple(32, 12, 14.1 / 0.00544368)))
+            39 -> canLine(0x212, listOf(Triple(19, 10, 420.0)))
+            40 -> canLine(0x252, listOf(Triple(0, 16, 85 / 0.01), Triple(16, 16, 320 / 0.013)))
+            else -> canLine(0x332, listOf(Triple(0, 2, 1.0), Triple(2, 12, 4.05 / 0.002), Triple(16, 12, 4.03 / 0.002)))
+        }
+    }
+}

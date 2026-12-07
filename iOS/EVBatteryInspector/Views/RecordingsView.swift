@@ -1,0 +1,283 @@
+import Charts
+import SwiftUI
+
+/// The "Aufnahmen" tab: the running session on top, saved recordings below.
+struct RecordingsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var share: URL?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Aktuelle Sitzung") {
+                    NavigationLink {
+                        HistoryView()
+                    } label: {
+                        Label(model.history.isEmpty ? "Noch keine Daten" : "Verlauf seit Verbindungsstart",
+                              systemImage: "chart.xyaxis.line")
+                    }
+                }
+                .listRowBackground(Theme.card)
+
+                Section {
+                    if model.recordings.recordings.isEmpty {
+                        Text("Jede Sitzung wird automatisch aufgenommen und erscheint hier.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    ForEach(model.recordings.recordings) { meta in
+                        NavigationLink {
+                            PlaybackView(meta: meta)
+                        } label: {
+                            RecordingRow(meta: meta)
+                        }
+                        .swipeActions(edge: .trailing) {
+                            Button("Löschen", systemImage: "trash", role: .destructive) { model.recordings.delete(meta) }
+                        }
+                        .swipeActions(edge: .leading) {
+                            Button("Teilen", systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
+                                .tint(Theme.low)
+                        }
+                    }
+                } header: {
+                    Text("Gespeichert")
+                }
+                .listRowBackground(Theme.card)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Theme.background)
+            .navigationTitle("Aufnahmen")
+            .sheet(item: $share) { ShareSheet(url: $0) }
+        }
+    }
+}
+
+func durationText(_ seconds: TimeInterval) -> String {
+    let s = Int(seconds.rounded())
+    if s >= 3600 { return "\(s / 3600) h \(s % 3600 / 60) min" }
+    if s >= 60 { return "\(s / 60) min \(s % 60) s" }
+    return "\(s) s"
+}
+
+private struct RecordingRow: View {
+    let meta: RecordingMeta
+
+    private var summary: String {
+        var parts: [String] = []
+        if let a = meta.socStart, let b = meta.socEnd { parts.append("\(fmt(a, 0)) → \(fmt(b, 0)) %") }
+        if let km = meta.distanceKm, km >= 0.1 { parts.append(fmt(km, 1, "km")) }
+        if let delta = meta.maxDeltaMV { parts.append("max. Δ \(fmt(delta, 0)) mV") }
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 8) {
+                Text(meta.start.formatted(date: .abbreviated, time: .shortened)).font(.headline)
+                if meta.isDemo {
+                    Text("DEMO").font(.caption2.weight(.bold)).foregroundStyle(.black)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(.yellow, in: Capsule())
+                }
+                Spacer()
+                Text(durationText(meta.duration)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+            }
+            Text(meta.profileName).font(.subheadline)
+            Text(([meta.vin ?? "VIN unbekannt"] + (meta.odometerKm.map { [fmt($0, 0, "km")] } ?? [])).joined(separator: " · "))
+                .font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(summary).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Replays one recording: the same cards as the live view, driven by a slider.
+struct PlaybackView: View {
+    let meta: RecordingMeta
+    @Environment(AppModel.self) private var model
+    @State private var snapshots: [BatterySnapshot] = []
+    @State private var loaded = false
+    @State private var position = 0.0
+    @State private var playing = false
+    @State private var speed = 10.0
+    @State private var share: URL?
+    @State private var distances: [Double] = []     // km driven up to each sample
+    @State private var kmFromSpeed = false
+    @State private var energyKWh: Double?             // taken from the pack over the recording
+    @State private var pins: HeatmapPins?
+    @State private var trendShowsSOC = true
+
+    private var index: Int { min(max(Int(position.rounded()), 0), max(snapshots.count - 1, 0)) }
+    private var current: BatterySnapshot? { snapshots.isEmpty ? nil : snapshots[index] }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                infoCard
+                if let s = current {
+                    HeroCard(snapshot: s)
+                    StatRow(snapshot: s)
+                    trendCard
+                    HeatmapCard(snapshot: s, pins: pins)
+                } else if loaded {
+                    Card { Text("Diese Aufnahme enthält keine lesbaren Daten.").foregroundStyle(.secondary) }
+                } else {
+                    ProgressView().padding(.top, 40)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
+        }
+        .background(Theme.background)
+        .navigationTitle(meta.start.formatted(date: .abbreviated, time: .shortened))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            Button("Teilen", systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
+        }
+        .sheet(item: $share) { ShareSheet(url: $0) }
+        .safeAreaInset(edge: .bottom) { if snapshots.count > 1 { transport } }
+        .task {
+            snapshots = model.recordings.load(meta)
+            distances = drivenDistances(snapshots)
+            kmFromSpeed = snapshots.contains { ($0.speedKmh ?? 0) > 0 }
+            energyKWh = Self.energy(snapshots)
+            pins = HeatmapPins(snapshots)
+            loaded = true
+        }
+        .task(id: playing) {
+            guard playing else { return }
+            if index >= snapshots.count - 1 { position = 0 }
+            while playing, !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+                // Samples arrive about once per second, so "speed" is roughly samples per second.
+                position = min(position + speed * 0.05, Double(snapshots.count - 1))
+                if index >= snapshots.count - 1 { playing = false }
+            }
+        }
+    }
+
+    private var infoCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(meta.profileName).font(.headline)
+                    if meta.isDemo { Text("Demo").font(.caption).foregroundStyle(.yellow) }
+                }
+                Group {
+                    Text("VIN: \(meta.vin ?? "unbekannt")")
+                    if let km = meta.odometerKm { Text("Kilometerstand: \(fmt(km, 0, "km"))") }
+                    Text("Dauer: \(durationText(meta.duration)) · \(meta.samples) Messpunkte")
+                    if totalKm >= 0.1 {
+                        Text("Strecke: \(fmt(totalKm, kmFromSpeed ? 1 : 0, "km"))" + (kmFromSpeed ? "" : " (laut Kilometerstand)"))
+                    }
+                    if let energyKWh, energyKWh > 0.05 {
+                        Text("Energie aus dem Akku: \(fmt(energyKWh, 2, "kWh"))" + (consumption.map { " · \(fmt($0, 1, "kWh/100 km"))" } ?? ""))
+                    }
+                }
+                .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var totalKm: Double { distances.last ?? 0 }
+    /// The odometer of older recordings only moves when a drive ends, which would draw the whole
+    /// drive as one vertical step; those stay on a time axis.
+    private var useKm: Bool { kmFromSpeed && totalKm >= 0.5 }
+
+    /// Energy the pack gave off per 100 km, heating and everything else included.
+    private var consumption: Double? {
+        guard totalKm >= 2, let e = energyKWh, e > 0 else { return nil }
+        return e / totalKm * 100
+    }
+
+    /// Net energy out of the pack (charging and recuperation count negative), from voltage times
+    /// current. The "energy left" value is no use here: on the ë-C3 the BMS raises its capacity
+    /// estimate as the pack warms up, so it barely fell over a 14 km winter drive.
+    static func energy(_ snapshots: [BatterySnapshot]) -> Double? {
+        var kWh = 0.0, any = false
+        for (a, b) in zip(snapshots, snapshots.dropFirst()) {
+            let dt = b.timestamp.timeIntervalSince(a.timestamp)
+            guard dt > 0, dt < 30, let pa = a.powerKW, let pb = b.powerKW else { continue }
+            kWh += (pa + pb) / 2 * dt / 3600
+            any = true
+        }
+        return any ? kWh : nil
+    }
+
+    /// SOC or cell spread over the recording, against kilometres when the car moved, with a
+    /// marker at the current moment.
+    private var trendCard: some View {
+        let step = max(1, snapshots.count / 300)
+        let start = snapshots.first?.timestamp ?? meta.start
+        func x(_ i: Int) -> Double {
+            useKm ? (i < distances.count ? distances[i] : 0) : snapshots[i].timestamp.timeIntervalSince(start) / 60
+        }
+        let points: [(Double, Double)] = stride(from: 0, to: snapshots.count, by: step).compactMap { i in
+            let y = trendShowsSOC ? (snapshots[i].socDisplay ?? snapshots[i].soc) : snapshots[i].cellDeltaMV
+            return y.map { (x(i), $0) }
+        }
+        return Card {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(trendShowsSOC ? "SoC über \(useKm ? "Strecke" : "Zeit")" : "Zell-Delta über \(useKm ? "Strecke" : "Zeit")")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Picker("Wert", selection: $trendShowsSOC) {
+                        Text("SoC").tag(true)
+                        Text("Δ mV").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 120)
+                }
+                Chart {
+                    // While standing the km value repeats, so it cannot be the identity.
+                    ForEach(Array(points.enumerated()), id: \.offset) { _, point in
+                        LineMark(x: .value(useKm ? "km" : "min", point.0), y: .value(trendShowsSOC ? "%" : "mV", point.1))
+                            .foregroundStyle(trendShowsSOC ? Theme.accent : Theme.high)
+                    }
+                    if !snapshots.isEmpty {
+                        RuleMark(x: .value("Jetzt", x(index))).foregroundStyle(.white.opacity(0.8))
+                    }
+                }
+                .chartYScale(domain: .automatic(includesZero: false))
+                .chartXAxisLabel(useKm ? "km" : "min")
+                .frame(height: 110)
+            }
+        }
+    }
+
+    private var transport: some View {
+        VStack(spacing: 6) {
+            Slider(value: $position, in: 0...Double(snapshots.count - 1), step: 1) { editing in
+                if editing { playing = false }
+            }
+            HStack {
+                Button {
+                    playing.toggle()
+                } label: {
+                    Image(systemName: playing ? "pause.fill" : "play.fill").font(.title3).frame(width: 44, height: 32)
+                }
+                .accessibilityLabel(playing ? "Pause" : "Abspielen")
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(current?.timestamp.formatted(date: .omitted, time: .standard) ?? "")
+                        .font(.subheadline.monospacedDigit())
+                    if useKm, index < distances.count {
+                        Text(fmt(distances[index], 1, "km")).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Text("\(index + 1) / \(snapshots.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Picker("Tempo", selection: $speed) {
+                    Text("1×").tag(1.0)
+                    Text("10×").tag(10.0)
+                    Text("60×").tag(60.0)
+                    Text("300×").tag(300.0)
+                }
+                .pickerStyle(.menu)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.ultraThinMaterial)
+    }
+}

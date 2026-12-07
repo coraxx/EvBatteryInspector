@@ -1,0 +1,213 @@
+package net.coraxx.evbatteryinspector.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ElectricCar
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import net.coraxx.evbatteryinspector.app.AppModel
+import net.coraxx.evbatteryinspector.app.Phase
+import net.coraxx.evbatteryinspector.model.BatterySnapshot
+import net.coraxx.evbatteryinspector.model.fmt
+import kotlin.math.abs
+
+@Composable
+fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit) {
+    val model = AppModel
+    Screen("Batterie") {
+        item { StatusBar(showConnection) }
+        val s = model.snapshot
+        if (s != null) {
+            item { HeroCard(s) }
+            item { StatRow(s) }
+            item { HeatmapCard(s) }
+        } else {
+            item { EmptyState(showConnection, startAdapter) }
+        }
+    }
+}
+
+@Composable
+private fun StatusBar(showConnection: () -> Unit) {
+    val model = AppModel
+    val phase = model.phase
+    val color = when (phase) {
+        Phase.Live -> if (model.isDemo || model.notice != null) Theme.yellow else Theme.accent
+        is Phase.Connecting -> Theme.yellow
+        is Phase.Failed -> Theme.red
+        Phase.Idle -> Color.Gray
+    }
+    val text = when (phase) {
+        Phase.Live -> model.notice ?: if (model.isDemo) "Demo-Daten" else "Live"
+        is Phase.Connecting -> phase.step
+        is Phase.Failed -> "Fehler"
+        Phase.Idle -> "Nicht verbunden"
+    }
+    Row(
+        Modifier.fillMaxWidth().background(Theme.card, RoundedCornerShape(50)).clickable(onClick = showConnection)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(8.dp).background(color, CircleShape))
+        Text(text, fontWeight = FontWeight.Medium, maxLines = 1, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.weight(1f))
+        Text(model.profileInfo.name, color = Theme.secondary, maxLines = 1, style = MaterialTheme.typography.bodyMedium)
+        Icon(Icons.Default.ChevronRight, null, tint = Theme.tertiary, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun EmptyState(showConnection: () -> Unit, startAdapter: () -> Unit) {
+    val model = AppModel
+    Card {
+        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Icon(Icons.Default.ElectricCar, null, tint = Theme.accent, modifier = Modifier.size(48.dp))
+            val phase = model.phase
+            if (phase is Phase.Connecting) {
+                CircularProgressIndicator(color = Theme.accent)
+                Text(phase.step, color = Theme.secondary)
+            } else {
+                Text("Noch keine Daten", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                if (phase is Phase.Failed) {
+                    Text(phase.why, color = Theme.red, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text("Dongle einstecken, Zündung einschalten und verbinden. Ohne Auto zeigt der Demo-Modus, wie es aussieht.",
+                        color = Theme.secondary, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                }
+                Button(onClick = startAdapter, colors = accentButton) { Text("Mit Adapter verbinden") }
+                TextButton(onClick = { model.start(demo = true) }) { Text("Demo starten") }
+                TextButton(onClick = showConnection) { Text("Fahrzeug wählen", color = Theme.secondary) }
+            }
+        }
+    }
+}
+
+@Composable
+fun HeroCard(snapshot: BatterySnapshot) {
+    val soc = snapshot.socDisplay ?: snapshot.soc
+    val p = snapshot.powerKW
+    // Which way energy flows: a green bolt while energy goes into the pack (charging, or
+    // recuperating while the car moves), a white arrow while it comes out.
+    val flow: Triple<Boolean, String, Boolean>? = when {
+        p == null || abs(p) < 0.05 -> null
+        p > 0 -> Triple(false, "Entladen", false)
+        else -> Triple(true, if ((snapshot.speedKmh ?: 0.0) > 1) "Rekuperation" else "Laden", true)
+    }
+    Card {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Box(Modifier.size(118.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(118.dp)) {
+                    val stroke = 10.dp.toPx()
+                    val inset = stroke / 2
+                    val arc = Size(size.width - stroke, size.height - stroke)
+                    drawArc(Theme.neutral.copy(alpha = 0.6f), 0f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
+                    drawArc(Theme.accent, -90f, (360 * ((soc ?: 0.0) / 100)).toFloat(), false, Offset(inset, inset), arc,
+                        style = Stroke(stroke, cap = StrokeCap.Round))
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(fmt(soc, 1), fontSize = 28.sp, fontWeight = FontWeight.SemiBold, style = Tabular)
+                    Text(if (snapshot.socDisplayIsEstimate) "% SOC ≈" else "% SOC", color = Theme.secondary,
+                        style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column {
+                    val tint = if (flow?.third == true) Theme.accent else Color.White
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (flow != null) {
+                            Icon(if (flow.first) Icons.Default.Bolt else Icons.Default.ArrowDownward, null, tint = tint,
+                                modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.width(4.dp))
+                        }
+                        Text(fmt(p?.let { abs(it) }, 1, "kW"), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = tint,
+                            style = Tabular)
+                    }
+                    Text(flow?.second ?: "Leistung", color = Theme.secondary, style = MaterialTheme.typography.labelSmall)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Small("Spannung", fmt(snapshot.packVoltage, 1, "V"))
+                    Small("Strom", fmt(snapshot.current?.let { abs(it) }, 1, "A"))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Small(if (snapshot.sohIsEstimate) "SOH (geschätzt)" else "SOH", fmt(snapshot.soh, 1, "%"))
+                    val bms = snapshot.soc
+                    if (bms != null && snapshot.socDisplay != null) Small("SOC BMS", fmt(bms, 1, "%"))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Small(label: String, value: String) {
+    Column {
+        Text(value, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium.merge(Tabular))
+        Text(label, color = Theme.secondary, fontSize = 11.sp)
+    }
+}
+
+@Composable
+fun StatRow(snapshot: BatterySnapshot) {
+    val d = snapshot.cellDeltaMV
+    val deltaColor = when {
+        d == null -> Color.White
+        d < 30 -> Theme.accent
+        d < 80 -> Theme.yellow
+        else -> Theme.red
+    }
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Tile(Modifier.weight(1f), "Zell-Delta", fmt(d, 0), "mV", deltaColor)
+        Tile(Modifier.weight(1f), "Zelle min / max", "${fmt(snapshot.cellMin, 3)} / ${fmt(snapshot.cellMax, 3)}", "V", Color.White)
+        Tile(Modifier.weight(1f), "Temperatur", "${fmt(snapshot.tempMin, 0)} – ${fmt(snapshot.tempMax, 0)}", "°C", Color.White)
+    }
+}
+
+@Composable
+private fun Tile(modifier: Modifier, title: String, value: String, unit: String, tint: Color) {
+    Column(
+        modifier.fillMaxHeight().background(Theme.card, RoundedCornerShape(18.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(title, color = Theme.secondary, fontSize = 11.sp, maxLines = 1)
+        Text(value, color = tint, fontWeight = FontWeight.SemiBold, fontSize = if (value.length > 11) 12.sp else 15.sp,
+            maxLines = 1, style = Tabular)
+        Text(unit, color = Theme.tertiary, fontSize = 11.sp)
+    }
+}

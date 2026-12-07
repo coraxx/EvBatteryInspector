@@ -1,0 +1,2 @@
+18:43:24 # EV Battery Inspector · Citroën ë-C3
+18:43:32 ! Keine Antwort vom Dongle (Zeitüberschreitung).
