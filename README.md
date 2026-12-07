@@ -63,6 +63,30 @@ current and charge level, live and as recordings over time.
 Cheap ELM327 clones often cannot handle the long multi-frame answers that cell voltages need.
 An adapter with an STN chip (OBDLink) is the safe choice.
 
+## Installation
+
+- **iPhone:** in beta on TestFlight; the App Store release follows.
+- **Android:** download `EVBatteryInspector-<version>.apk` from the
+  [latest release](https://github.com/coraxx/EvBatteryInspector/releases/latest), open it on the
+  phone and allow the installation from that source when Android asks. For an update, install the
+  newer APK over the old one; your recordings stay. [Obtainium](https://github.com/ImranR98/Obtainium)
+  can keep the app up to date with the repository address. Each APK comes with a `.sha256` file to
+  check the download.
+
+  If you installed an APK you built yourself or got from someone before, uninstall it once first:
+  Android only accepts updates signed with the same key.
+
+### Android Auto with the APK
+
+Android Auto only shows apps from the Play Store unless you allow other sources once:
+
+1. Open the Android Auto settings on the phone (Settings → Connected devices → Connection
+   preferences → Android Auto, or search the settings for "Android Auto").
+2. Scroll to the bottom and tap **Version** ten times, then confirm **OK** to allow developer
+   settings.
+3. Open the menu **⋮** at the top right → **Developer settings** and turn on **Unknown sources**.
+4. Connect the phone to the car again. EV Battery Inspector now appears in the app list.
+
 ## Trying it without a car
 
 Both apps have a demo mode that simulates each supported platform, so the screens can be used
@@ -75,6 +99,8 @@ and tested without an adapter. Vehicles without their own simulation answer from
   Signing & Capabilities. The CarPlay entitlement only works with a team that Apple has granted it to;
   remove `CarPlay.entitlements` from the target to build without it.
 - **Android:** open `Android/` in Android Studio and run, or see [Android/README.md](Android/README.md).
+- **Releases:** a version tag builds both apps: a signed APK on GitHub and a TestFlight build
+  through Xcode Cloud. See [RELEASING.md](RELEASING.md).
 
 ## Repository layout
 

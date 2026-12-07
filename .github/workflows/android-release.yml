@@ -1,0 +1,98 @@
+# Builds the Android app, signs it with the release key and publishes it as a GitHub release.
+# Runs when a version tag is pushed, e.g. `git tag v1.9 && git push origin v1.9`. The tag must
+# match versionName in Android/app/build.gradle.kts. See RELEASING.md.
+name: Android release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # to create the release
+
+concurrency:
+  group: android-release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the version check compares with the previous tag
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Check the version
+        run: |
+          gradle=Android/app/build.gradle.kts
+          name=$(sed -nE 's/^ *versionName = "(.*)"/\1/p' $gradle)
+          code=$(sed -nE 's/^ *versionCode = ([0-9]+)/\1/p' $gradle)
+          tag=${GITHUB_REF_NAME}
+          if [ "$tag" != "v$name" ]; then
+            echo "::error::Tag $tag does not match versionName $name in $gradle (expected v$name)."
+            exit 1
+          fi
+          # Android only installs an update with a higher versionCode.
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "$tag^" 2>/dev/null || true)
+          if [ -n "$previous" ]; then
+            old=$(git show "$previous:$gradle" | sed -nE 's/^ *versionCode = ([0-9]+)/\1/p')
+            if [ -n "$old" ] && [ "$code" -le "$old" ]; then
+              echo "::error::versionCode $code is not higher than $old in $previous."
+              exit 1
+            fi
+          fi
+          echo "VERSION_NAME=$name" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        working-directory: Android
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build and sign
+        working-directory: Android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The secret ANDROID_KEYSTORE_BASE64 is missing (see RELEASING.md)."
+            exit 1
+          fi
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+          ./gradlew assembleRelease --no-daemon
+          rm -f "$ANDROID_KEYSTORE_FILE"
+
+      - name: Check the signature
+        run: |
+          apk=Android/app/build/outputs/apk/release/EVBatteryInspector-$VERSION_NAME-$VERSION_CODE-release.apk
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$apksigner" verify --print-certs "$apk" | tee certs.txt
+          if grep -q "CN=Android Debug" certs.txt; then
+            echo "::error::The APK is signed with the debug key."
+            exit 1
+          fi
+          mkdir dist
+          cp "$apk" "dist/EVBatteryInspector-$VERSION_NAME.apk"
+          (cd dist && sha256sum "EVBatteryInspector-$VERSION_NAME.apk" > "EVBatteryInspector-$VERSION_NAME.apk.sha256")
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A re-run of the workflow replaces the files of the release made by the first run.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --title "EV Battery Inspector $VERSION_NAME" \
+              --generate-notes
+          fi

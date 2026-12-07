@@ -15,10 +15,14 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ```
 
 Die APK liegt dann unter `app/build/outputs/apk/release/`, benannt nach Version und Build,
-z. B. `EVBatteryInspector-1.8-30-release.apk`. Sie ist mit dem
-Debug-Schlüssel signiert und kann direkt verschickt und installiert werden (auf dem Handy
-„Installation aus unbekannten Quellen“ für die App erlauben, mit der die Datei geöffnet wird).
-Updates müssen vom selben Mac gebaut sein, sonst lehnt Android sie wegen der anderen Signatur ab.
+z. B. `EVBatteryInspector-1.8-30-release.apk`. Lokal ist sie mit dem Debug-Schlüssel signiert
+und kann zum Testen verschickt und installiert werden (auf dem Handy „Installation aus unbekannten
+Quellen“ für die App erlauben, mit der die Datei geöffnet wird). Updates müssen vom selben Mac
+gebaut sein, sonst lehnt Android sie wegen der anderen Signatur ab.
+
+Die APKs auf GitHub sind mit dem Release-Schlüssel signiert: Ein Versions-Tag baut sie in
+GitHub Actions (`.github/workflows/android-release.yml`), siehe [RELEASING.md](../RELEASING.md).
+Wer vorher eine selbst gebaute APK hatte, muss sie einmal deinstallieren.
 
 ## Unterschiede zu iOS
 
@@ -34,7 +38,9 @@ Updates müssen vom selben Mac gebaut sein, sonst lehnt Android sie wegen der an
 - Dateien: Protokolle, `Aufnahmen/` und `Fahrzeuge/` liegen unter
   `Android/data/net.coraxx.evbatteryinspector/files`. Abholen per USB:
   `adb pull /sdcard/Android/data/net.coraxx.evbatteryinspector/files ./Logs/android`
-- Kein CarPlay / Android Auto.
+- Android Auto statt CarPlay (`car/`): dieselben Tabs Laden, Akku, Zellen und Verbindung, Kategorie
+  POI. Mit einer APK von GitHub zeigt Android Auto die App erst nach „Unbekannte Quellen“ in den
+  Android-Auto-Entwicklereinstellungen (Anleitung im README im Hauptordner).
 
 ## Testen ohne Auto
 

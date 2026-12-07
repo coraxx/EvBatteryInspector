@@ -55,6 +55,8 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
   (`SampleTransport.swift` / `.kt`). Sample logs are test data, never recordings of a real car.
 - Real logs in `Logs/obd-log-*.txt` show every request and answer; recordings in
   `Logs/Aufnahmen/` are JSON lines (`.jsonl`, or raw-deflate compressed `.jsonl.zlib`).
+- Releases: `RELEASING.md`. A tag `v<version>` builds the signed APK (GitHub Actions) and the
+  TestFlight build (Xcode Cloud, `iOS/ci_scripts/`); versionName and MARKETING_VERSION must match it.
 - iOS: `xcodebuild -project iOS/EVBatteryInspector.xcodeproj -scheme EVBatteryInspector
   -destination 'generic/platform=iOS Simulator' build`
 - Android: `cd Android && ./gradlew assembleDebug`

@@ -20,11 +20,25 @@ android {
         versionName = "1.8"
     }
 
+    // Releases on GitHub are signed with the release key, which .github/workflows/android-release.yml
+    // takes from the repository secrets (see RELEASING.md). Without it, on a developer's machine,
+    // the release APK is signed with the debug key so it can still be built and sent around.
+    val releaseKeystore = System.getenv("ANDROID_KEYSTORE_FILE")?.let(::file)?.takeIf { it.exists() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Private use: the release APK is signed with the debug key so it can simply be sent.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
