@@ -60,8 +60,10 @@ and tested without an adapter.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 
-- **Car owners:** a built-in way to send an anonymised diagnostic report from the app is being
-  built. Until then, [open an issue](https://github.com/coraxx/EvBatteryInspector/issues/new) with your car's make, model, year and battery size.
+- **Car owners:** use Connection → "Report my car" in the app. It checks your adapter, reads the
+  car once and shows you the complete anonymised report before anything is sent. Or
+  [open an issue](https://github.com/coraxx/EvBatteryInspector/issues/new) with your car's make,
+  model, year and battery size.
 - **Developers:** pull requests for either platform are welcome. A change on one platform will
   be ported to the other.
 

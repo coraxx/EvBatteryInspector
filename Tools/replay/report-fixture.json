@@ -1,0 +1,42 @@
+{
+  "car": "Citroën ë-C3\n2025 ```",
+  "battery": "44 kWh LFP",
+  "note": "SOC looks 3 % too high.\nMy VIN is VR7TEST0000123456, ```oops```",
+  "vin": "VR7TEST0000123456",
+  "profileID": "ec3",
+  "profileName": "Citroën ë-C3",
+  "demo": false,
+  "connection": "OBDLink via Bluetooth (MFi)",
+  "ati": "ELM327 v1.4b",
+  "at1": "OBDLink MX+",
+  "sti": "STN2255 v5.10.3",
+  "stdi": "OBDLink MX+ r1.2",
+  "voltage": "11.6V",
+  "flowControl": true,
+  "requests": 40,
+  "answers": 37,
+  "completed": 38,
+  "milliseconds": 11020,
+  "longest": 203,
+  "problems": ["BUFFERFULL", "CANERROR", "BUFFERFULL"],
+  "obdProtocol": "A6",
+  "obdLines": ["7E8064100BE3FA813", "7EC06410098188013"],
+  "profileError": null,
+  "values": {
+    "soc": 61.55, "socDisplay": 58.8, "soh": 95, "sohEstimate": true,
+    "packVoltage": 333.24, "current": -26.8,
+    "cells": 100, "cellMin": 3.3125, "cellMax": 3.34,
+    "temps": 16, "tempMin": 26, "tempMax": 31.04,
+    "capacityKWh": 36.064, "energyKWh": null, "aux12V": 14.125,
+    "odometerKm": 1673, "speedKmh": null,
+    "extras": [["fullCycles", "5"], ["unitSoftware", "CB_014 `x`"]]
+  },
+  "raw": [
+    "> ATSH6B4  < OK",
+    "> 22F190  < 014 0: 62 F1 90 56 52 37 1: 54 45 53 54 30 30 30 2: 30 31 32 33 34 35 36",
+    "> 22D4F0  < 0: 62 D4 F0 31 32 33 1: 34 35 36",
+    "> 22D498  < 62D4980267",
+    "> 22F18C  < 62F18C0102030405"
+  ],
+  "app": "1.8 (32) · iOS 27.1"
+}

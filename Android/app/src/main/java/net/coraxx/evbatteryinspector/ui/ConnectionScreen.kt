@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.ui
 
+import androidx.compose.material.icons.outlined.CarRepair
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.MedicalServices
 import net.coraxx.evbatteryinspector.i18n.L
@@ -69,7 +70,7 @@ import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
 private val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
 
 @Composable
-fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDiagnostics: () -> Unit, openAbout: () -> Unit) {
+fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openReport: () -> Unit, openDiagnostics: () -> Unit, openAbout: () -> Unit) {
     val model = AppModel
     val context = LocalContext.current
     val phase = model.phase
@@ -234,6 +235,8 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDia
         }
         item {
             Section {
+                NavRow(Icons.Outlined.CarRepair, L.connectionReport, openReport)
+                HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
                 NavRow(Icons.Default.MedicalServices, L.connectionDiagnostics, openDiagnostics)
                 HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
                 NavRow(Icons.Outlined.Info, L.connectionAbout, openAbout)

@@ -35,6 +35,8 @@ struct ProfileInfo: Identifiable {
     let demo: SimulatedCar
     /// Where the identifiers come from, shown under "About".
     let sources: [String]
+    /// Only listens to the car's own traffic and must not send requests (Tesla).
+    let listenOnly: Bool
     let make: @MainActor (_ nominalKWh: Double?) -> VehicleProfile
 
     /// Every vehicle file bundled with the app (vehicles/*.vehicle.json), Smart Car first.
@@ -69,6 +71,7 @@ struct ProfileInfo: Identifiable {
         scanRx = def.scan.rx
         scanProtocol = def.scan.protocol
         sources = def.sources ?? []
+        listenOnly = def.engine == "tesla-monitor"
         switch def.demo.kind {
         case "meb": demo = .meb
         case "tesla": demo = .tesla

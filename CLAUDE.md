@@ -17,7 +17,10 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
   files, documented in `vehicles/README.md`, and covered by a log.
 - **Read only.** `ELMClient` whitelists reading services (`ELMClient.swift`, `ElmClient.kt`).
   Never widen it to writing, resetting or security-access services.
-- **No network, no tracking.** The apps talk only to the OBD adapter.
+- **No network, no tracking.** The apps talk only to the OBD adapter. The single exception is the
+  car report (`ReportSender` in `Report.swift` / `Report.kt`): sent to report.evbi.coraxx.net only
+  when the user taps Send after seeing the complete text. `ReportText` masks the VIN and drops
+  identifying requests; keep that, and never add device data to a report.
 - **No personal data in the repository.** Logs under `Logs/` must go through
   `Tools/anonymize-logs.py` first (masks the last 6 characters of every VIN). Never commit full
   VINs, names, locations, Bluetooth addresses or Bluetooth captures (`.pklg`). Raw logs live outside
@@ -36,9 +39,10 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
 
 - `Tools/replay/run.sh` plays every log in `Logs/` and `Tools/replay/` through the vehicle files on
   macOS and compares with `Tools/replay/expected.jsonl`. After an intended change run
-  `Tools/replay/run.sh expect` and review the diff of `expected.jsonl`.
+  `Tools/replay/run.sh expect` and review the diff of `expected.jsonl`. It also writes the car
+  report for `Tools/replay/report-fixture.json` and compares with `report-expected.md`.
 - `cd Android && ./gradlew testDebugUnitTest` checks that Android reads the same logs exactly like
-  iOS (same `expected.jsonl`).
+  iOS (same `expected.jsonl`) and writes the same report text (same `report-expected.md`).
 
 - Demo mode simulates every platform (`SimulatedTransport.swift` / `.kt`).
 - Real logs in `Logs/obd-log-*.txt` show every request and answer; recordings in

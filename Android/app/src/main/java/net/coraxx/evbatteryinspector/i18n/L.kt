@@ -23,7 +23,7 @@ object L {
     val aboutLicence: String get() = tr(R.string.about_licence, "about.licence")
     /** Privacy */
     val aboutPrivacy: String get() = tr(R.string.about_privacy, "about.privacy")
-    /** The app collects no data. Everything it reads stays on your phone. */
+    /** The app collects no data. What it reads stays on your phone unless you send a car report. */
     val aboutPrivacyShort: String get() = tr(R.string.about_privacyshort, "about.privacyShort")
     /** Report a car or a problem */
     val aboutReport: String get() = tr(R.string.about_report, "about.report")
@@ -195,6 +195,8 @@ object L {
     val connectionProfile: String get() = tr(R.string.connection_profile, "connection.profile")
     /** The app only reads. It never clears faults or writes anything to the car. */
     val connectionReadOnly: String get() = tr(R.string.connection_readonly, "connection.readOnly")
+    /** Report my car */
+    val connectionReport: String get() = tr(R.string.connection_report, "connection.report")
     /** Connection */
     val connectionTitle: String get() = tr(R.string.connection_title, "connection.title")
     /** Vehicle */
@@ -551,6 +553,74 @@ object L {
     fun recVin(a0: Any): String = tr(R.string.rec_vin, "rec.vin", a0)
     /** VIN unknown */
     val recVinUnknown: String get() = tr(R.string.rec_vinunknown, "rec.vinUnknown")
+    /** Adapter check */
+    val reportAdapter: String get() = tr(R.string.report_adapter, "report.adapter")
+    /** Battery */
+    val reportBattery: String get() = tr(R.string.report_battery, "report.battery")
+    /** e.g. 77 kWh NMC */
+    val reportBatteryPlaceholder: String get() = tr(R.string.report_battery_placeholder, "report.battery.placeholder")
+    /** Car */
+    val reportCar: String get() = tr(R.string.report_car, "report.car")
+    /** Make, model, year */
+    val reportCarPlaceholder: String get() = tr(R.string.report_car_placeholder, "report.car.placeholder")
+    /** Connect to the car first. */
+    val reportConnectFirst: String get() = tr(R.string.report_connectfirst, "report.connectFirst")
+    /** Create report */
+    val reportCreate: String get() = tr(R.string.report_create, "report.create")
+    /** Demo reports cannot be sent. */
+    val reportDemoNoSend: String get() = tr(R.string.report_demonosend, "report.demoNoSend")
+    /** Helps add or fix support for your car. */
+    val reportHint: String get() = tr(R.string.report_hint, "report.hint")
+    /** The app checks your adapter, asks the car the standard OBD questions and reads it once with the chosen vehicle file. This takes about 30 seconds and only reads.  You see the complete report before anything is sent. The vehicle identification number is shortened to its first 11 characters; no location, name or device data is included.  Sent reports become public issues on GitHub, so everyone can see exactly what was sent. */
+    val reportInfo: String get() = tr(R.string.report_info, "report.info")
+    /** Highlighted parts were removed for privacy. */
+    val reportMasked: String get() = tr(R.string.report_masked, "report.masked")
+    /** Note */
+    val reportNote: String get() = tr(R.string.report_note, "report.note")
+    /** What looks wrong? (optional) */
+    val reportNotePlaceholder: String get() = tr(R.string.report_note_placeholder, "report.note.placeholder")
+    /** Open on GitHub */
+    val reportOpenIssue: String get() = tr(R.string.report_openissue, "report.openIssue")
+    /** The adapter reported transmission errors. */
+    val reportReasonAdapterErrors: String get() = tr(R.string.report_reason_adaptererrors, "report.reason.adapterErrors")
+    /** Low 12 V voltage at the OBD port. */
+    val reportReasonLowVoltage: String get() = tr(R.string.report_reason_lowvoltage, "report.reason.lowVoltage")
+    /** The car did not answer. Is the ignition on? */
+    val reportReasonNoAnswer: String get() = tr(R.string.report_reason_noanswer, "report.reason.noAnswer")
+    /** The adapter cannot read long answers such as cell voltages. */
+    val reportReasonNoFlowControl: String get() = tr(R.string.report_reason_noflowcontrol, "report.reason.noFlowControl")
+    /** The adapter answers slowly. */
+    val reportReasonSlow: String get() = tr(R.string.report_reason_slow, "report.reason.slow")
+    /** Send */
+    val reportSend: String get() = tr(R.string.report_send, "report.send")
+    /** Send report publicly? */
+    val reportSendConfirm: String get() = tr(R.string.report_sendconfirm, "report.sendConfirm")
+    /** Sending failed: {0} */
+    fun reportSendFailed(a0: Any): String = tr(R.string.report_sendfailed, "report.sendFailed", a0)
+    /** It becomes a public issue on GitHub that anyone can read. */
+    val reportSendPublic: String get() = tr(R.string.report_sendpublic, "report.sendPublic")
+    /** Sending … */
+    val reportSending: String get() = tr(R.string.report_sending, "report.sending")
+    /** Sent. Thank you! */
+    val reportSent: String get() = tr(R.string.report_sent, "report.sent")
+    /** Show report */
+    val reportShow: String get() = tr(R.string.report_show, "report.show")
+    /** 1/3 · Checking the adapter */
+    val reportStep1: String get() = tr(R.string.report_step1, "report.step1")
+    /** 2/3 · Standard OBD-II */
+    val reportStep2: String get() = tr(R.string.report_step2, "report.step2")
+    /** 3/3 · Reading with the vehicle file */
+    val reportStep3: String get() = tr(R.string.report_step3, "report.step3")
+    /** Report my car */
+    val reportTitle: String get() = tr(R.string.report_title, "report.title")
+    /** Adapter suitable */
+    val reportVerdictGood: String get() = tr(R.string.report_verdict_good, "report.verdict.good")
+    /** Adapter works with limits */
+    val reportVerdictLimited: String get() = tr(R.string.report_verdict_limited, "report.verdict.limited")
+    /** No answer from the car */
+    val reportVerdictUnknown: String get() = tr(R.string.report_verdict_unknown, "report.verdict.unknown")
+    /** Adapter not suitable */
+    val reportVerdictUnsuitable: String get() = tr(R.string.report_verdict_unsuitable, "report.verdict.unsuitable")
     /** Vehicle control unit · {0} of FFFF */
     fun scanExtendedProgress(a0: Any): String = tr(R.string.scan_extendedprogress, "scan.extendedProgress", a0)
     /** {0}  no answer, skipped */

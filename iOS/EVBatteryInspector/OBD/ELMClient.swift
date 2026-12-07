@@ -37,6 +37,21 @@ final class ELMClient {
     var log: (String) -> Void = { _ in }
     private var buffer = ""
 
+    /// What the adapter delivered on diagnostic requests, for the adapter check of a report.
+    struct Stats {
+        var requests = 0
+        /// Requests the car answered, positively or with a refusal.
+        var answers = 0
+        /// Requests that came back before the timeout, and the time they took together.
+        var completed = 0
+        var seconds = 0.0
+        /// The longest answer in bytes.
+        var longest = 0
+        /// Adapter error words such as BUFFERFULL or CANERROR.
+        var problems: [String] = []
+    }
+    var stats = Stats()
+
     init(transport: OBDTransport) {
         self.transport = transport
         transport.onData = { [weak self] text in self?.buffer += text }
@@ -98,8 +113,23 @@ final class ELMClient {
 
     /// Sends a diagnostic request and returns the reassembled answer bytes.
     func request(_ hex: String, timeout: Double = 4) async throws -> [UInt8] {
+        stats.requests += 1
+        let started = Date()
         let raw = try await send(hex, timeout: timeout)
-        return try Self.parsePayload(raw)
+        stats.completed += 1
+        stats.seconds += Date().timeIntervalSince(started)
+        do {
+            let bytes = try Self.parsePayload(raw)
+            stats.answers += 1
+            stats.longest = max(stats.longest, bytes.count)
+            return bytes
+        } catch OBDError.negative(let code) {
+            stats.answers += 1
+            throw OBDError.negative(code)
+        } catch OBDError.adapter(let text) {
+            stats.problems.append(text)
+            throw OBDError.adapter(text)
+        }
     }
 
     /// Reads one data identifier and returns the bytes after the echoed identifier.
@@ -130,6 +160,8 @@ final class ELMClient {
             .map { $0.replacingOccurrences(of: " ", with: "").uppercased() }
             .filter { !$0.isEmpty }
         log("> STM  < \(lines.count) lines")
+        stats.requests += 1
+        if !lines.isEmpty { stats.answers += 1 }
         if lines.count <= 2, let first = lines.first, first.contains("?") { throw OBDError.adapter("STM not supported") }
         return lines
     }

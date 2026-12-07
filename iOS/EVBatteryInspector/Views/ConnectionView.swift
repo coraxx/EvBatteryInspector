@@ -158,6 +158,9 @@ struct ConnectionView: View {
                 }
 
                 Section {
+                    NavigationLink { ReportView() } label: {
+                        Label(L.connectionReport, systemImage: "car.badge.gearshape")
+                    }
                     NavigationLink { DiagnosticsView() } label: {
                         Label(L.connectionDiagnostics, systemImage: "stethoscope")
                     }

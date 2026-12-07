@@ -36,6 +36,8 @@ class ProfileInfo(
     val scanRx: String,
     val scanProtocol: String,
     val demo: SimulatedCar,
+    /** Only listens to the car's own traffic and must not send requests (Tesla). */
+    val listenOnly: Boolean,
     val make: (nominalKWh: Double?) -> VehicleProfile,
 ) {
     companion object {
@@ -78,6 +80,7 @@ class ProfileInfo(
                 "tesla" -> SimulatedCar.Tesla
                 else -> SimulatedCar.Stellantis(cells = def.demoCells ?: 100, temps = def.demoTemps ?: 16, lfp = def.demoLfp ?: false)
             },
+            listenOnly = def.engine == "tesla-monitor",
             make = if (def.engine == "tesla-monitor") { _ -> TeslaProfile() } else { nominal -> DefinitionProfile(def, nominal) },
         )
 

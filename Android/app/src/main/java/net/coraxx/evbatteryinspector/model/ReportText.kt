@@ -1,0 +1,296 @@
+package net.coraxx.evbatteryinspector.model
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Everything a car report contains. [net.coraxx.evbatteryinspector.app.ReportRunner] collects it,
+ * [ReportText] writes it. The iOS app writes the same text from the same data; both are checked
+ * against Tools/replay/report-fixture.json and report-expected.md.
+ */
+data class ReportData(
+    var car: String = "",
+    var battery: String = "",
+    var note: String = "",
+    /** The full VIN as read. It never appears in the text: [ReportText] keeps the first 11 characters. */
+    var vin: String? = null,
+    var profileID: String = "",
+    var profileName: String = "",
+    var demo: Boolean = false,
+    var connection: String = "",
+    var ati: String = "",
+    var at1: String = "",
+    var sti: String = "",
+    var stdi: String = "",
+    var voltage: String = "",
+    var flowControl: Boolean = false,
+    var requests: Int = 0,
+    var answers: Int = 0,
+    var completed: Int = 0,
+    var milliseconds: Int = 0,
+    var longest: Int = 0,
+    var problems: List<String> = emptyList(),
+    var obdProtocol: String = "",
+    var obdLines: List<String> = emptyList(),
+    var profileError: String? = null,
+    var values: ReportValues? = null,
+    var raw: List<String> = emptyList(),
+    var app: String = "",
+) {
+    val averageMs: Int? get() = if (completed > 0) milliseconds / completed else null
+
+    val voltageValue: Double? get() = voltage.uppercase().replace("V", "").trim().toDoubleOrNull()
+
+    val reasons: List<ReportReason>
+        get() {
+            val out = mutableListOf<ReportReason>()
+            if (answers == 0) out += ReportReason.noAnswer
+            if (!flowControl) out += ReportReason.noFlowControl
+            if (problems.any { p -> SERIOUS_PROBLEMS.any { p.contains(it) } }) out += ReportReason.adapterErrors
+            val ms = averageMs
+            if (answers > 0 && ms != null && ms > 250) out += ReportReason.slow
+            val v = voltageValue
+            if (v != null && v < 11.8) out += ReportReason.lowVoltage
+            return out
+        }
+
+    val verdict: ReportVerdict
+        get() {
+            val r = reasons
+            return when {
+                ReportReason.noFlowControl in r -> ReportVerdict.unsuitable
+                ReportReason.noAnswer in r -> ReportVerdict.unknown
+                ReportReason.adapterErrors in r || ReportReason.slow in r -> ReportVerdict.limited
+                else -> ReportVerdict.good
+            }
+        }
+
+    companion object {
+        /** Errors that show the adapter itself struggles; "?", NO DATA or STOPPED do not count. */
+        val SERIOUS_PROBLEMS = listOf("BUFFERFULL", "CANERROR", "BUSERROR", "DATAERROR", "RXERROR", "FBERROR", "LVRESET")
+
+        /** Reads the JSON the iOS replay tool reads (Tools/replay/report-fixture.json). */
+        fun fromJson(text: String): ReportData {
+            val o = JSONObject(text)
+            fun str(key: String) = o.optString(key, "")
+            fun list(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getString(it) }
+            return ReportData(
+                car = str("car"), battery = str("battery"), note = str("note"),
+                vin = if (o.isNull("vin")) null else o.getString("vin"),
+                profileID = str("profileID"), profileName = str("profileName"), demo = o.optBoolean("demo"),
+                connection = str("connection"), ati = str("ati"), at1 = str("at1"), sti = str("sti"), stdi = str("stdi"),
+                voltage = str("voltage"), flowControl = o.optBoolean("flowControl"),
+                requests = o.optInt("requests"), answers = o.optInt("answers"), completed = o.optInt("completed"),
+                milliseconds = o.optInt("milliseconds"), longest = o.optInt("longest"),
+                problems = list(o.optJSONArray("problems")),
+                obdProtocol = str("obdProtocol"), obdLines = list(o.optJSONArray("obdLines")),
+                profileError = if (o.isNull("profileError")) null else o.getString("profileError"),
+                values = o.optJSONObject("values")?.let { v ->
+                    fun num(key: String) = if (v.isNull(key)) null else v.getDouble(key)
+                    val extras = v.optJSONArray("extras")
+                    ReportValues(
+                        soc = num("soc"), socDisplay = num("socDisplay"), soh = num("soh"),
+                        sohEstimate = v.optBoolean("sohEstimate"), packVoltage = num("packVoltage"), current = num("current"),
+                        cells = v.optInt("cells"), cellMin = num("cellMin"), cellMax = num("cellMax"),
+                        temps = v.optInt("temps"), tempMin = num("tempMin"), tempMax = num("tempMax"),
+                        capacityKWh = num("capacityKWh"), energyKWh = num("energyKWh"), aux12V = num("aux12V"),
+                        odometerKm = num("odometerKm"), speedKmh = num("speedKmh"),
+                        extras = (0 until (extras?.length() ?: 0)).map { list(extras!!.getJSONArray(it)) },
+                    )
+                },
+                raw = list(o.optJSONArray("raw")),
+                app = str("app"),
+            )
+        }
+    }
+}
+
+/** The battery values one reading produced, as far as the vehicle file found them. */
+data class ReportValues(
+    val soc: Double? = null,
+    val socDisplay: Double? = null,
+    val soh: Double? = null,
+    val sohEstimate: Boolean = false,
+    val packVoltage: Double? = null,
+    val current: Double? = null,
+    val cells: Int = 0,
+    val cellMin: Double? = null,
+    val cellMax: Double? = null,
+    val temps: Int = 0,
+    val tempMin: Double? = null,
+    val tempMax: Double? = null,
+    val capacityKWh: Double? = null,
+    val energyKWh: Double? = null,
+    val aux12V: Double? = null,
+    val odometerKm: Double? = null,
+    val speedKmh: Double? = null,
+    /** Extra values as [key, value]. */
+    val extras: List<List<String>> = emptyList(),
+) {
+    companion object {
+        fun of(s: BatterySnapshot) = ReportValues(
+            soc = s.soc, socDisplay = s.socDisplay, soh = s.soh, sohEstimate = s.sohIsEstimate,
+            packVoltage = s.packVoltage, current = s.current,
+            cells = s.cellVoltages.size, cellMin = s.cellMin, cellMax = s.cellMax,
+            temps = s.temperatures.size, tempMin = s.tempMin, tempMax = s.tempMax,
+            capacityKWh = s.capacityKWh, energyKWh = s.energyRemainingKWh, aux12V = s.aux12V,
+            odometerKm = s.odometerKm, speedKmh = s.speedKmh,
+            extras = s.extras.map { listOf(it.key ?: it.label, it.value) },
+        )
+    }
+}
+
+@Suppress("EnumEntryName")
+enum class ReportVerdict { good, limited, unsuitable, unknown }
+
+@Suppress("EnumEntryName")
+enum class ReportReason { noAnswer, noFlowControl, adapterErrors, slow, lowVoltage }
+
+/** Writes a report as Markdown, always in English so that maintainers can read every report. */
+object ReportText {
+    const val FORMAT = 1
+    /** Stands for removed characters; the preview highlights it. */
+    const val MASK = "******"
+    /** Requests whose answers identify the car or a control unit; they never go into a report. */
+    val hiddenRequests = listOf("22F190", "22F18C", "22F198", "22F199", "22F19D", "0902")
+
+    fun maskedVIN(vin: String) = vin.take(11) + MASK
+
+    fun title(d: ReportData): String {
+        val car = clean(d.car, 80)
+        return "Car report: " + car.ifEmpty { d.profileName }
+    }
+
+    fun markdown(d: ReportData): String {
+        val o = mutableListOf<String>()
+        o += "## Vehicle"
+        o += "- Car: " + orNotGiven(clean(d.car, 80))
+        o += "- Battery: " + orNotGiven(clean(d.battery, 40))
+        val vin = d.vin
+        o += if (vin != null && vin.length == 17) "- VIN: " + maskedVIN(vin) + " (last 6 characters removed)" else "- VIN: not read"
+        o += "- Vehicle file: ${d.profileID} (${d.profileName})"
+        if (d.demo) o += "- Demo: simulated car, not a real vehicle"
+        val note = clean(d.note, 1000, multiline = true)
+        if (note.isNotEmpty()) o += listOf("", "### Note", "", note)
+
+        o += listOf("", "## Adapter")
+        o += "- Connection: " + d.connection
+        o += "- ATI: " + code(d.ati)
+        o += "- AT@1: " + code(d.at1)
+        o += "- STI: " + code(d.sti)
+        o += "- STDI: " + code(d.stdi)
+        o += "- 12 V at the OBD port: " + orNotGiven(d.voltage)
+        o += "- Flow control commands: " + if (d.flowControl) "supported" else "not supported"
+        o += "- Requests: ${d.requests}, answered: ${d.answers}" + (d.averageMs?.let { ", average $it ms" } ?: "")
+        o += "- Longest answer: ${d.longest} bytes"
+        o += "- Adapter errors: " + problems(d.problems)
+        val reasons = d.reasons.joinToString(", ") { it.name }
+        o += "- Verdict: **${d.verdict.name}**" + if (reasons.isEmpty()) "" else " ($reasons)"
+
+        o += listOf("", "## Standard OBD-II (7DF 0100)")
+        o += "- Protocol: " + orNotGiven(d.obdProtocol)
+        val obd = publicLines(d.obdLines, d.vin)
+        if (obd.isNotEmpty()) o += listOf("", "```") + obd + listOf("```")
+
+        o += listOf("", "## Vehicle file test")
+        o += "- Result: " + (d.profileError?.let { "failed: " + clean(it, 200) } ?: "OK")
+        d.values?.let { o += values(it) }
+        val raw = publicLines(d.raw, d.vin)
+        if (raw.isNotEmpty()) {
+            o += listOf("", "<details><summary>Requests and answers (${raw.size})</summary>", "", "```")
+            o += raw
+            o += listOf("```", "", "</details>")
+        }
+
+        o += listOf("", "---", "EV Battery Inspector ${d.app} · report format $FORMAT")
+        return scrub(o.joinToString("\n") + "\n", d.vin)
+    }
+
+    private fun values(v: ReportValues): List<String> {
+        val o = mutableListOf<String>()
+        fun add(name: String, value: Double?, digits: Int, unit: String, suffix: String = "") {
+            if (value != null) o += "- $name: ${number(value, digits)} $unit$suffix"
+        }
+        add("SOC (BMS)", v.soc, 1, "%")
+        add("SOC (display)", v.socDisplay, 1, "%")
+        add("SOH", v.soh, 1, "%", if (v.sohEstimate) " (estimate)" else "")
+        add("Pack voltage", v.packVoltage, 1, "V")
+        add("Current", v.current, 1, "A")
+        if (v.cells > 0 && v.cellMin != null && v.cellMax != null) {
+            o += "- Cells: ${v.cells}, ${number(v.cellMin, 3)}–${number(v.cellMax, 3)} V"
+        }
+        if (v.tempMin != null && v.tempMax != null) {
+            o += if (v.temps > 0) "- Temperature sensors: ${v.temps}, ${number(v.tempMin, 1)}–${number(v.tempMax, 1)} °C"
+            else "- Temperature: ${number(v.tempMin, 1)}–${number(v.tempMax, 1)} °C"
+        }
+        add("Capacity", v.capacityKWh, 1, "kWh")
+        add("Energy left", v.energyKWh, 1, "kWh")
+        add("12 V battery", v.aux12V, 2, "V")
+        add("Odometer", v.odometerKm, 0, "km")
+        add("Speed", v.speedKmh, 1, "km/h")
+        for (pair in v.extras) if (pair.size == 2) o += "- ${clean(pair[0], 60)}: ${clean(pair[1], 80)}"
+        return o
+    }
+
+    private val framePrefix = Regex("\\b[0-9A-F]:")
+
+    /** Raw lines ("> request  < answer") without the ones that could identify the car. */
+    fun publicLines(lines: List<String>, vin: String?): List<String> {
+        val tailHex = if (vin != null && vin.length == 17) vin.takeLast(6).map { String.format("%02X", it.code) }.joinToString("") else null
+        return lines.filter { line ->
+            if (line.startsWith("> ")) {
+                val command = line.drop(2).takeWhile { it != '<' }.replace(" ", "").uppercase()
+                if (hiddenRequests.any { command.startsWith(it) }) return@filter false
+            }
+            if (tailHex != null) {
+                val squeezed = framePrefix.replace(line.uppercase(), "")
+                    .filter { it in '0'..'9' || it in 'A'..'F' }
+                if (squeezed.contains(tailHex)) return@filter false
+            }
+            true
+        }.map { it.take(2000).replace("```", "'''") }
+    }
+
+    /** Last safety net: the full VIN must never be in the text, wherever it came from. */
+    fun scrub(text: String, vin: String?): String {
+        if (vin == null || vin.length != 17) return text
+        return text.replace(vin, maskedVIN(vin), ignoreCase = true)
+    }
+
+    private fun problems(list: List<String>): String {
+        if (list.isEmpty()) return "none"
+        val counts = LinkedHashMap<String, Int>()
+        for (p in list) counts[p] = (counts[p] ?: 0) + 1
+        return counts.entries.joinToString(", ") { "${clean(it.key, 40)} (${it.value})" }
+    }
+
+    fun clean(text: String, limit: Int, multiline: Boolean = false): String {
+        var s = text.replace("\r", "")
+        if (!multiline) s = s.replace("\n", " ")
+        s = s.replace("```", "'''").trim()
+        return s.take(limit)
+    }
+
+    private fun code(text: String): String {
+        val s = clean(text, 120)
+        return if (s.isEmpty()) "–" else "`" + s.replace("`", "'") + "`"
+    }
+
+    private fun orNotGiven(text: String) = text.ifEmpty { "not given" }
+
+    /**
+     * Rounds half away from zero and writes the digits itself, so that iOS and Android print
+     * exactly the same (their format functions round exact halves differently).
+     */
+    fun number(value: Double, digits: Int): String {
+        var scale = 1.0
+        repeat(digits) { scale *= 10 }
+        val n = Math.floor(Math.abs(value) * scale + 0.5).toLong()
+        var s = n.toString()
+        if (digits > 0) {
+            while (s.length <= digits) s = "0$s"
+            s = s.substring(0, s.length - digits) + "." + s.substring(s.length - digits)
+        }
+        return if (value < 0 && n != 0L) "-$s" else s
+    }
+}

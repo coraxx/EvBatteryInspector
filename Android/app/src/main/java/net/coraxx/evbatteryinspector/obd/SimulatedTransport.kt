@@ -66,6 +66,10 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
 
     private fun answer(command: String): String {
         if (command == "ATZ") return "\r\rELM327 v1.4b (Demo)\r\r>"
+        if (command == "ATRV") return "13.9V\r\r>"
+        if (command == "ATDPN") return "A6\r\r>"
+        if (command == "AT@1") return "Demo adapter\r\r>"
+        if (command == "STI" || command == "STDI") return "?\r\r>"
         if (command.startsWith("AT") || command.startsWith("ST")) return "OK\r\r>"
         if (command.startsWith("22") && command.length == 6) {
             val did = command.substring(2).toIntOrNull(16)

@@ -33,6 +33,21 @@ class ElmClient(val transport: ObdTransport) {
     var log: (String) -> Unit = {}
     private val buffer = StringBuilder()
 
+    /** What the adapter delivered on diagnostic requests, for the adapter check of a report. */
+    data class Stats(
+        var requests: Int = 0,
+        /** Requests the car answered, positively or with a refusal. */
+        var answers: Int = 0,
+        /** Requests that came back before the timeout, and the time they took together. */
+        var completed: Int = 0,
+        var seconds: Double = 0.0,
+        /** The longest answer in bytes. */
+        var longest: Int = 0,
+        /** Adapter error words such as BUFFERFULL or CANERROR. */
+        val problems: MutableList<String> = mutableListOf(),
+    )
+    var stats = Stats()
+
     init {
         transport.onData = { buffer.append(it) }
     }
@@ -89,7 +104,25 @@ class ElmClient(val transport: ObdTransport) {
     }
 
     /** Sends a diagnostic request and returns the reassembled answer bytes. */
-    suspend fun request(hex: String, timeout: Double = 4.0): IntArray = parsePayload(send(hex, timeout))
+    suspend fun request(hex: String, timeout: Double = 4.0): IntArray {
+        stats.requests += 1
+        val started = System.nanoTime()
+        val raw = send(hex, timeout)
+        stats.completed += 1
+        stats.seconds += (System.nanoTime() - started) / 1e9
+        try {
+            val bytes = parsePayload(raw)
+            stats.answers += 1
+            stats.longest = maxOf(stats.longest, bytes.size)
+            return bytes
+        } catch (e: ObdError.Negative) {
+            stats.answers += 1
+            throw e
+        } catch (e: ObdError.Adapter) {
+            stats.problems += e.text
+            throw e
+        }
+    }
 
     /** Reads one data identifier and returns the bytes after the echoed identifier. */
     suspend fun readDID(did: Int): IntArray {
@@ -117,6 +150,8 @@ class ElmClient(val transport: ObdTransport) {
         val raw = waitForPrompt(3.0)
         val lines = raw.split('\r', '\n').map { it.replace(" ", "").uppercase() }.filter { it.isNotEmpty() }
         log("> STM  < ${lines.size} lines")
+        stats.requests += 1
+        if (lines.isNotEmpty()) stats.answers += 1
         if (lines.size <= 2 && lines.firstOrNull()?.contains("?") == true) throw ObdError.Adapter("STM not supported")
         return lines
     }

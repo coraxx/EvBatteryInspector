@@ -17,7 +17,7 @@ enum L {
     static var aboutLicence: String { tr("about.licence") }
     /// Privacy
     static var aboutPrivacy: String { tr("about.privacy") }
-    /// The app collects no data. Everything it reads stays on your phone.
+    /// The app collects no data. What it reads stays on your phone unless you send a car report.
     static var aboutPrivacyShort: String { tr("about.privacyShort") }
     /// Report a car or a problem
     static var aboutReport: String { tr("about.report") }
@@ -189,6 +189,8 @@ enum L {
     static var connectionProfile: String { tr("connection.profile") }
     /// The app only reads. It never clears faults or writes anything to the car.
     static var connectionReadOnly: String { tr("connection.readOnly") }
+    /// Report my car
+    static var connectionReport: String { tr("connection.report") }
     /// Connection
     static var connectionTitle: String { tr("connection.title") }
     /// Vehicle
@@ -545,6 +547,74 @@ enum L {
     static func recVin(_ a0: Any) -> String { tr("rec.vin", a0) }
     /// VIN unknown
     static var recVinUnknown: String { tr("rec.vinUnknown") }
+    /// Adapter check
+    static var reportAdapter: String { tr("report.adapter") }
+    /// Battery
+    static var reportBattery: String { tr("report.battery") }
+    /// e.g. 77 kWh NMC
+    static var reportBatteryPlaceholder: String { tr("report.battery.placeholder") }
+    /// Car
+    static var reportCar: String { tr("report.car") }
+    /// Make, model, year
+    static var reportCarPlaceholder: String { tr("report.car.placeholder") }
+    /// Connect to the car first.
+    static var reportConnectFirst: String { tr("report.connectFirst") }
+    /// Create report
+    static var reportCreate: String { tr("report.create") }
+    /// Demo reports cannot be sent.
+    static var reportDemoNoSend: String { tr("report.demoNoSend") }
+    /// Helps add or fix support for your car.
+    static var reportHint: String { tr("report.hint") }
+    /// The app checks your adapter, asks the car the standard OBD questions and reads it once with the chosen vehicle file. This takes about 30 seconds and only reads.  You see the complete report before anything is sent. The vehicle identification number is shortened to its first 11 characters; no location, name or device data is included.  Sent reports become public issues on GitHub, so everyone can see exactly what was sent.
+    static var reportInfo: String { tr("report.info") }
+    /// Highlighted parts were removed for privacy.
+    static var reportMasked: String { tr("report.masked") }
+    /// Note
+    static var reportNote: String { tr("report.note") }
+    /// What looks wrong? (optional)
+    static var reportNotePlaceholder: String { tr("report.note.placeholder") }
+    /// Open on GitHub
+    static var reportOpenIssue: String { tr("report.openIssue") }
+    /// The adapter reported transmission errors.
+    static var reportReasonAdapterErrors: String { tr("report.reason.adapterErrors") }
+    /// Low 12 V voltage at the OBD port.
+    static var reportReasonLowVoltage: String { tr("report.reason.lowVoltage") }
+    /// The car did not answer. Is the ignition on?
+    static var reportReasonNoAnswer: String { tr("report.reason.noAnswer") }
+    /// The adapter cannot read long answers such as cell voltages.
+    static var reportReasonNoFlowControl: String { tr("report.reason.noFlowControl") }
+    /// The adapter answers slowly.
+    static var reportReasonSlow: String { tr("report.reason.slow") }
+    /// Send
+    static var reportSend: String { tr("report.send") }
+    /// Send report publicly?
+    static var reportSendConfirm: String { tr("report.sendConfirm") }
+    /// Sending failed: {0}
+    static func reportSendFailed(_ a0: Any) -> String { tr("report.sendFailed", a0) }
+    /// It becomes a public issue on GitHub that anyone can read.
+    static var reportSendPublic: String { tr("report.sendPublic") }
+    /// Sending …
+    static var reportSending: String { tr("report.sending") }
+    /// Sent. Thank you!
+    static var reportSent: String { tr("report.sent") }
+    /// Show report
+    static var reportShow: String { tr("report.show") }
+    /// 1/3 · Checking the adapter
+    static var reportStep1: String { tr("report.step1") }
+    /// 2/3 · Standard OBD-II
+    static var reportStep2: String { tr("report.step2") }
+    /// 3/3 · Reading with the vehicle file
+    static var reportStep3: String { tr("report.step3") }
+    /// Report my car
+    static var reportTitle: String { tr("report.title") }
+    /// Adapter suitable
+    static var reportVerdictGood: String { tr("report.verdict.good") }
+    /// Adapter works with limits
+    static var reportVerdictLimited: String { tr("report.verdict.limited") }
+    /// No answer from the car
+    static var reportVerdictUnknown: String { tr("report.verdict.unknown") }
+    /// Adapter not suitable
+    static var reportVerdictUnsuitable: String { tr("report.verdict.unsuitable") }
     /// Vehicle control unit · {0} of FFFF
     static func scanExtendedProgress(_ a0: Any) -> String { tr("scan.extendedProgress", a0) }
     /// {0}  no answer, skipped

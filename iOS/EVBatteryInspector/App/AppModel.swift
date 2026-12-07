@@ -35,6 +35,12 @@ final class AppModel {
     var fullScanRunning = false {
         didSet { updateIdleTimer() }
     }
+    var reportRunning = false {
+        didSet { updateIdleTimer() }
+    }
+    var reportStep = ""
+    /// The last report collected in this session; its text is written when shown or sent.
+    var report: ReportData?
     /// Keeps the screen on while connected. Scans keep it on regardless.
     var keepAwake: Bool = UserDefaults.standard.object(forKey: "keepAwake") as? Bool ?? true {
         didSet {
@@ -113,7 +119,7 @@ final class AppModel {
     @ObservationIgnored private var sessionActive = false
 
     private func updateIdleTimer() {
-        UIApplication.shared.isIdleTimerDisabled = sessionActive && (keepAwake || fullScanRunning || scanRunning)
+        UIApplication.shared.isIdleTimerDisabled = sessionActive && (keepAwake || fullScanRunning || scanRunning || reportRunning)
     }
     @ObservationIgnored private var logHandle: FileHandle?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
@@ -162,6 +168,7 @@ final class AppModel {
         snapshot = nil
         history = []
         scanResults = []
+        report = nil
         pollingPaused = false
         let info = profileInfo
 
@@ -491,6 +498,45 @@ final class AppModel {
             await scanIdentifiers(protocolNumber: "6", tx: unit.0, rx: unit.1, from: 0xD000, to: 0xDFFF)
         }
         log(scanCancelled ? "# Full scan cancelled" : "# Full scan done")
+    }
+
+    // MARK: - Report
+
+    /// How the adapter is connected, in words for the report (never its name or address).
+    private var connectionText: String {
+        if isDemo { return "Demo (simulated adapter)" }
+        switch adapterKind {
+        case "ble": return "Bluetooth LE"
+        case "wifi": return "Wi-Fi"
+        default: return "OBDLink via Bluetooth (MFi)"
+        }
+    }
+
+    /// Checks the adapter and reads the car once for a report. Live reading pauses meanwhile.
+    func createReport(car: String, battery: String, note: String) async {
+        guard let client, let profile, !scanRunning, !fullScanRunning, !reportRunning else { return }
+        reportRunning = true
+        report = nil
+        let wasPaused = pollingPaused
+        pollingPaused = true
+        await waitUntilIdle()
+        busy = true
+        defer {
+            busy = false
+            pollingPaused = wasPaused
+            reportRunning = false
+            reportStep = ""
+        }
+        log("# Report: start")
+        var data = await ReportRunner.run(client: client, info: sessionProfile, profile: profile,
+                                          connection: connectionText, demo: isDemo) { [weak self] step in
+            self?.reportStep = step
+        }
+        data.car = car
+        data.battery = battery
+        data.note = note
+        report = data
+        log("# Report: done, adapter \(data.verdict.rawValue)")
     }
 
     // MARK: - Log and export

@@ -6,11 +6,12 @@ Thanks for helping! There are two ways to contribute, and the first one needs no
 
 The most valuable help is data from cars the app does not support yet, or where values look wrong.
 
-**Soon:** the app gets a "Report my car" function that runs a short scan, shows you the complete
-anonymised report and sends it only when you tap send. See [PRIVACY.md](PRIVACY.md) for what it
-contains and what never leaves your phone.
+**In the app:** Connection → "Report my car". Connect to your car, enter make, model and year, and
+tap "Create report". The app checks your adapter, reads the car once and shows you the complete
+anonymised report. Send it, or share it and attach it to an issue. See [PRIVACY.md](PRIVACY.md)
+for what it contains and what never leaves your phone.
 
-**Until then:** [open an issue](https://github.com/coraxx/EvBatteryInspector/issues/new) and include:
+**Or by hand:** [open an issue](https://github.com/coraxx/EvBatteryInspector/issues/new) and include:
 
 - make, model, model year, battery size (kWh) and battery type if you know it (LFP or NMC)
 - your OBD adapter (brand and model)
@@ -53,7 +54,8 @@ Pull requests for iOS, Android or both are welcome.
 - **The app only reads.** The OBD client accepts only reading services; please do not add
   anything that writes to or resets control units.
 - **No personal data** in commits: anonymise logs, no VINs, no names, no locations.
-- **No tracking or network code.** The app does not talk to the internet, and that stays so.
+- **No tracking or network code.** The only internet access is the car report the user sends
+  themselves after seeing it. Nothing else goes online, and that stays so.
 - Keep the style of the surrounding code. Build both apps if you can, or at least the one you
   changed.
 

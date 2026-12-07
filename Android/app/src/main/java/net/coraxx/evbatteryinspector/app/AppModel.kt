@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
 import net.coraxx.evbatteryinspector.model.GarageStore
 import net.coraxx.evbatteryinspector.model.Recorder
+import net.coraxx.evbatteryinspector.model.ReportData
 import net.coraxx.evbatteryinspector.model.RecordingStore
 import net.coraxx.evbatteryinspector.model.Sample
 import net.coraxx.evbatteryinspector.model.SessionSummary
@@ -86,6 +87,10 @@ object AppModel {
     val scanResults = mutableStateListOf<String>()
     var scanPhase by mutableStateOf("")
     var fullScanRunning by mutableStateOf(false)
+    var reportRunning by mutableStateOf(false)
+    var reportStep by mutableStateOf("")
+    /** The last report collected in this session; its text is written when shown or sent. */
+    var report by mutableStateOf<ReportData?>(null)
     var sessionActive by mutableStateOf(false)
         private set
     var logFile by mutableStateOf<File?>(null)
@@ -168,7 +173,7 @@ object AppModel {
     }
 
     /** Whether the screen should stay on right now. */
-    val screenOn: Boolean get() = sessionActive && (keepAwake || fullScanRunning || scanRunning)
+    val screenOn: Boolean get() = sessionActive && (keepAwake || fullScanRunning || scanRunning || reportRunning)
 
     fun hasBluetoothPermission(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
@@ -263,6 +268,7 @@ object AppModel {
         snapshot = null
         history.clear()
         scanResults.clear()
+        report = null
         pollingPaused = false
         val info = profileInfo
 
@@ -611,6 +617,44 @@ object AppModel {
             pollingPaused = wasPaused
             fullScanRunning = false
             scanPhase = ""
+        }
+    }
+
+    // Report
+
+    /** How the adapter is connected, in words for the report (never its name or address). */
+    private val connectionText: String
+        get() = if (isDemo) "Demo (simulated adapter)" else when (adapterKind) {
+            "ble" -> "Bluetooth LE"
+            "wifi" -> "Wi-Fi"
+            else -> "Bluetooth (classic)"
+        }
+
+    /** Checks the adapter and reads the car once for a report. Live reading pauses meanwhile. */
+    suspend fun createReport(car: String, battery: String, note: String, appVersion: String) {
+        val client = client ?: return
+        val profile = profile ?: return
+        val info = sessionProfile ?: return
+        if (scanRunning || fullScanRunning || reportRunning) return
+        reportRunning = true
+        report = null
+        val wasPaused = pollingPaused
+        pollingPaused = true
+        waitUntilIdle()
+        busy = true
+        try {
+            log("# Report: start")
+            val data = ReportRunner.run(client, info, profile, connectionText, isDemo, appVersion) { reportStep = it }
+            data.car = car
+            data.battery = battery
+            data.note = note
+            report = data
+            log("# Report: done, adapter ${data.verdict.name}")
+        } finally {
+            busy = false
+            pollingPaused = wasPaused
+            reportRunning = false
+            reportStep = ""
         }
     }
 

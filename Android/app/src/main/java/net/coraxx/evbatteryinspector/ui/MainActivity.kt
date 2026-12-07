@@ -49,6 +49,7 @@ sealed class Route {
     object History : Route()
     data class Playback(val meta: RecordingMeta) : Route()
     data class Points(val vehicle: Vehicle) : Route()
+    object Report : Route()
     object Diagnostics : Route()
     object About : Route()
 }
@@ -157,6 +158,7 @@ private fun Root() {
                 Route.History -> HistoryScreen(onBack = pop)
                 is Route.Playback -> PlaybackScreen(route.meta, onBack = pop)
                 is Route.Points -> PointListScreen(route.vehicle, onBack = pop, openRecording = { stack.add(Route.Playback(it)) })
+                Route.Report -> ReportScreen(onBack = pop)
                 Route.Diagnostics -> DiagnosticsScreen(onBack = pop)
                 Route.About -> AboutScreen(onBack = pop)
                 null -> when (tab) {
@@ -164,7 +166,7 @@ private fun Root() {
                     1 -> DetailsScreen()
                     2 -> TrendScreen(openPoints = { stack.add(Route.Points(it)) })
                     3 -> RecordingsScreen(openHistory = { stack.add(Route.History) }, openRecording = { stack.add(Route.Playback(it)) })
-                    else -> ConnectionScreen(startAdapter = startAdapter, askBluetooth = askBluetooth, openDiagnostics = { stack.add(Route.Diagnostics) },
+                    else -> ConnectionScreen(startAdapter = startAdapter, askBluetooth = askBluetooth, openReport = { stack.add(Route.Report) }, openDiagnostics = { stack.add(Route.Diagnostics) },
                         openAbout = { stack.add(Route.About) })
                 }
             }

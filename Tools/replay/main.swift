@@ -129,8 +129,19 @@ func loadDefinitions(_ dir: String) throws -> [String: VehicleDefinition] {
 @MainActor
 func main() async {
     let args = CommandLine.arguments
+    // "report <fixture.json>": writes the report text, which Android must write identically.
+    if args.count == 3, args[1] == "report" {
+        do {
+            let data = try JSONDecoder().decode(ReportData.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
+            print(ReportText.markdown(data), terminator: "")
+            exit(0)
+        } catch {
+            print("report fixture: \(error)")
+            exit(1)
+        }
+    }
     guard args.count >= 4, args[1] == "expect" else {
-        print("usage: replay expect <vehicles dir> <log>...")
+        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json>")
         exit(2)
     }
     let defs: [String: VehicleDefinition]
