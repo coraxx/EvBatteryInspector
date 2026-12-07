@@ -17,7 +17,9 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
 - **No network, no tracking.** The apps talk only to the OBD adapter.
 - **No personal data in the repository.** Logs under `Logs/` must go through
   `Tools/anonymize-logs.py` first (masks the last 6 characters of every VIN). Never commit full
-  VINs, names, locations, Bluetooth addresses or Bluetooth captures (`.pklg`).
+  VINs, names, locations, Bluetooth addresses or Bluetooth captures (`.pklg`). Raw logs live outside
+  the repository in `~/EvBatteryInspector-raw-logs`; `Tools/pull-logs.sh` fetches them from the
+  iPhone there and writes only the anonymised copy into `Logs/`.
 - **Sources.** Only use identifiers and scalings from a real car log or from sources whose licence
   allows it; record them in `NOTICE.md`. Do not mention or use data taken from closed commercial
   apps.

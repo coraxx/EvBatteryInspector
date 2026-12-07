@@ -1,3 +1,13 @@
 build/
 xcuserdata/
 .DS_Store
+
+# Raw data stays outside the repository (see Tools/pull-logs.sh)
+*.pklg
+*.brc
+local.properties
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+.env
