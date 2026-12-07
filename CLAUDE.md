@@ -40,7 +40,8 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
 - `Tools/replay/run.sh` plays every log in `Logs/` and `Tools/replay/` through the vehicle files on
   macOS and compares with `Tools/replay/expected.jsonl`. After an intended change run
   `Tools/replay/run.sh expect` and review the diff of `expected.jsonl`. It also writes the car
-  report for `Tools/replay/report-fixture.json` and compares with `report-expected.md`.
+  reports for `Tools/replay/report-fixture.json` and `report-fixture-other.json` ("Other car",
+  engine `none`) and compares with `report-expected.md` and `report-expected-other.md`.
 - `cd Android && ./gradlew testDebugUnitTest` checks that Android reads the same logs exactly like
   iOS (same `expected.jsonl`) and writes the same report text (same `report-expected.md`).
 

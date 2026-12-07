@@ -239,6 +239,8 @@
     <string name="overview_demo">Iniciar demo</string>
     <string name="overview_empty_hint">Conecta el adaptador, da el contacto y conéctate.</string>
     <string name="overview_empty_info">La app lee la batería de alta tensión mediante un adaptador OBD en la toma de diagnóstico. Solo lee y nunca cambia nada en el coche.\n\nSin coche, la demo muestra valores simulados del vehículo elegido.</string>
+    <string name="overview_other_hint">El adaptador está conectado. Envía un informe para que se pueda añadir tu coche.</string>
+    <string name="overview_other_title">Aún no hay archivo del vehículo</string>
     <string name="overview_title">Batería</string>
     <string name="paired_hint">Toca el adaptador que debe usar la app.</string>
     <string name="paired_none">No hay dispositivos emparejados</string>
@@ -247,6 +249,8 @@
     <string name="perm_bluetooth">La app no puede usar el Bluetooth. Permite «Dispositivos cercanos».</string>
     <string name="perm_nearby">La app necesita el permiso «Dispositivos cercanos» para ver adaptadores Bluetooth.</string>
     <string name="perm_scan">La app no puede buscar dispositivos. Permite «Dispositivos cercanos».</string>
+    <string name="profile_other_models">Aún no está en la lista</string>
+    <string name="profile_other_name">Otro coche</string>
     <string name="profile_status_community">Datos de la comunidad, sin probar</string>
     <string name="profile_status_experimental">Probado en un coche real</string>
     <string name="rec_current">Sesión actual</string>
@@ -278,6 +282,7 @@
     <string name="report_battery_placeholder">p. ej. 77 kWh NMC</string>
     <string name="report_car">Coche</string>
     <string name="report_car_placeholder">Marca, modelo, año</string>
+    <string name="report_carrequired">Indica primero marca, modelo y año.</string>
     <string name="report_connectfirst">Conéctate primero al coche.</string>
     <string name="report_create">Crear informe</string>
     <string name="report_demonosend">Los informes de demo no se pueden enviar.</string>

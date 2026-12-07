@@ -15,7 +15,9 @@ struct ConnectionView: View {
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(model.profileInfo.models).font(.subheadline)
-                            Text(model.profileInfo.status.text).font(.caption).foregroundStyle(.yellow)
+                            if !model.profileInfo.status.text.isEmpty {
+                                Text(model.profileInfo.status.text).font(.caption).foregroundStyle(.yellow)
+                            }
                         }
                         Spacer(minLength: 0)
                         if !model.profileInfo.note.isEmpty { InfoButton(text: model.profileInfo.note) }

@@ -13,7 +13,7 @@ reject anything that is not a reading service.
 |---|---|
 | `format` | Always `1` for now. |
 | `id` | Short unique name, also used in log and recording file names. |
-| `engine` | `uds`: the app requests values as described below. `tesla-monitor`: built-in listener, the rest of the file is only the description. |
+| `engine` | `uds`: the app requests values as described below. `tesla-monitor`: built-in listener, the rest of the file is only the description. `none`: "Other car" (`other.vehicle.json`), for cars without a vehicle file; the app only connects to the adapter so that the car can be reported. |
 | `name`, `models` | Shown when choosing the vehicle. |
 | `status` | `experimental` (tested on a real car, still being refined) or `community` (from public data, untested). |
 | `note` | Short text per language (`de`, `en`, …) shown with the vehicle. |

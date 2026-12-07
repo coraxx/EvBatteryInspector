@@ -87,7 +87,9 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openRep
                 Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(info.models, style = MaterialTheme.typography.bodyMedium)
-                        Text(info.status.text, color = Theme.yellow, style = MaterialTheme.typography.bodySmall)
+                        if (info.status.text.isNotEmpty()) {
+                            Text(info.status.text, color = Theme.yellow, style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                     if (info.note.isNotEmpty()) InfoButton(info.note)
                 }

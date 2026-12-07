@@ -44,6 +44,7 @@ import net.coraxx.evbatteryinspector.obd.ObdTransport
 import net.coraxx.evbatteryinspector.obd.PairedDevice
 import net.coraxx.evbatteryinspector.obd.SimulatedTransport
 import net.coraxx.evbatteryinspector.obd.WifiTransport
+import net.coraxx.evbatteryinspector.vehicles.AdapterOnlyProfile
 import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
 import net.coraxx.evbatteryinspector.vehicles.VehicleProfile
 import java.io.File
@@ -339,6 +340,12 @@ object AppModel {
             client.transport.open()
             phase = Phase.Connecting(L.appQuerying)
             profile.setup(client)
+            if (profile is AdapterOnlyProfile) {
+                // "Other car": the adapter answered; ask the car nothing until a report is made.
+                phase = Phase.Live
+                log("# Other car: adapter connected, no vehicle file")
+                while (true) delay(500)
+            }
             var cycle = 0
             var failures = 0
             var needsSetup = false

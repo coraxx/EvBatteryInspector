@@ -46,6 +46,12 @@ enum ReportRunner {
                 d.obdLines = raw.components(separatedBy: CharacterSet(charactersIn: "\r\n"))
                     .map { $0.trimmingCharacters(in: .whitespaces) }
                     .filter { !$0.isEmpty && !$0.uppercased().hasPrefix("SEARCHING") }
+                // Sent raw to see every control unit; count it like the other requests, since for
+                // a car without a vehicle file it may be the only one the car answers.
+                client.stats.requests += 1
+                if d.obdLines.contains(where: { $0.replacingOccurrences(of: " ", with: "").uppercased().contains("4100") }) {
+                    client.stats.answers += 1
+                }
                 d.obdProtocol = try await answer(client, "ATDPN")
                 try await client.at("ATH0")
             } catch {
@@ -54,24 +60,27 @@ enum ReportRunner {
         }
 
         // 3. One complete reading with the vehicle file, with every request and answer.
-        step(L.reportStep3)
-        let captured = Lines()
-        let previousLog = client.log
-        client.log = { line in
-            previousLog(line)
-            captured.items.append(line)
+        // "Other car" has no vehicle file, so there is nothing to test.
+        if !info.adapterOnly {
+            step(L.reportStep3)
+            let captured = Lines()
+            let previousLog = client.log
+            client.log = { line in
+                previousLog(line)
+                captured.items.append(line)
+            }
+            do {
+                try await profile.setup(client)
+                let s = try await profile.poll(client, previous: BatterySnapshot(), cycle: 0)
+                d.values = ReportValues(s)
+                d.vin = s.vin
+                d.profileError = nil
+            } catch {
+                d.profileError = describe(error)
+            }
+            client.log = previousLog
+            d.raw = Array(captured.items.prefix(300))
         }
-        do {
-            try await profile.setup(client)
-            let s = try await profile.poll(client, previous: BatterySnapshot(), cycle: 0)
-            d.values = ReportValues(s)
-            d.vin = s.vin
-            d.profileError = nil
-        } catch {
-            d.profileError = describe(error)
-        }
-        client.log = previousLog
-        d.raw = Array(captured.items.prefix(300))
 
         if d.vin == nil, !info.listenOnly {
             d.vin = await obdVIN(client)

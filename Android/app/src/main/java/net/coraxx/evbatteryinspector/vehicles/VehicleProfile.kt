@@ -13,12 +13,27 @@ interface VehicleProfile {
 }
 
 enum class ProfileStatus {
-    Community, Experimental;
+    Community, Experimental,
+    /** "Other car": there is nothing to test. */
+    None;
 
     val text: String get() = when (this) {
         Community -> L.profileStatusCommunity
         Experimental -> L.profileStatusExperimental
+        None -> ""
     }
+}
+
+/**
+ * "Other car" (engine `none`): there is no vehicle file for the car yet. The app only opens the
+ * adapter and asks the car nothing until the user creates a car report.
+ */
+class AdapterOnlyProfile : VehicleProfile {
+    override suspend fun setup(client: ElmClient) {
+        client.reset()
+    }
+
+    override suspend fun poll(client: ElmClient, previous: BatterySnapshot, cycle: Int): BatterySnapshot = previous
 }
 
 /** What the app shows about a platform, plus how to build its profile and its demo car. */
@@ -38,6 +53,8 @@ class ProfileInfo(
     val demo: SimulatedCar,
     /** Only listens to the car's own traffic and must not send requests (Tesla). */
     val listenOnly: Boolean,
+    /** No vehicle file for the car yet ("Other car"): connect to the adapter only. */
+    val adapterOnly: Boolean,
     val make: (nominalKWh: Double?) -> VehicleProfile,
 ) {
     companion object {
@@ -52,7 +69,7 @@ class ProfileInfo(
         fun load(names: List<String>, read: (String) -> String) {
             if (all.isNotEmpty()) return
             if ("labels.json" in names) LabelCatalog.shared = LabelCatalog.parse(read("labels.json"))
-            val order = listOf("ec3", "meb", "ecmp", "tesla")
+            val order = listOf("ec3", "meb", "ecmp", "tesla", "other")
             all = names.filter { it.endsWith(".vehicle.json") }
                 .mapNotNull { name ->
                     try { VehicleDefinition.parse(read(name)) } catch (e: Exception) {
@@ -66,9 +83,14 @@ class ProfileInfo(
 
         fun from(def: VehicleDefinition) = ProfileInfo(
             id = def.id,
-            name = def.name,
-            models = def.models,
-            status = if (def.status == "experimental") ProfileStatus.Experimental else ProfileStatus.Community,
+            // The "Other car" entry is part of the app, so its name follows the app language.
+            name = if (def.engine == "none") L.profileOtherName else def.name,
+            models = if (def.engine == "none") L.profileOtherModels else def.models,
+            status = when (def.status) {
+                "experimental" -> ProfileStatus.Experimental
+                "none" -> ProfileStatus.None
+                else -> ProfileStatus.Community
+            },
             note = def.note[LabelCatalog.language] ?: def.note["en"] ?: "",
             sources = def.sources,
             nominalOptions = def.nominalOptions,
@@ -81,7 +103,12 @@ class ProfileInfo(
                 else -> SimulatedCar.Stellantis(cells = def.demoCells ?: 100, temps = def.demoTemps ?: 16, lfp = def.demoLfp ?: false)
             },
             listenOnly = def.engine == "tesla-monitor",
-            make = if (def.engine == "tesla-monitor") { _ -> TeslaProfile() } else { nominal -> DefinitionProfile(def, nominal) },
+            adapterOnly = def.engine == "none",
+            make = when (def.engine) {
+                "tesla-monitor" -> { _ -> TeslaProfile() }
+                "none" -> { _ -> AdapterOnlyProfile() }
+                else -> { nominal -> DefinitionProfile(def, nominal) }
+            },
         )
 
         fun find(id: String): ProfileInfo = all.firstOrNull { it.id == id } ?: all[0]

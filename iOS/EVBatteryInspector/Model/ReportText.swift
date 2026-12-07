@@ -93,13 +93,16 @@ enum ReportText {
     static let mask = "******"
     /// Requests whose answers identify the car or a control unit; they never go into a report.
     static let rawLimit = 40_000
+    /// The "Other car" entry: no vehicle file for the car yet.
+    static let otherID = "other"
     static let hiddenRequests = ["22F190", "22F18C", "22F198", "22F199", "22F19D", "0902"]
 
     static func maskedVIN(_ vin: String) -> String { String(vin.prefix(11)) + mask }
 
     static func title(_ d: ReportData) -> String {
         let car = clean(d.car, 80)
-        return "Car report: " + (car.isEmpty ? d.profileName : car)
+        if !car.isEmpty { return "Car report: " + car }
+        return "Car report: " + (d.profileID == otherID ? "unknown car" : d.profileName)
     }
 
     static func markdown(_ d: ReportData) -> String {
@@ -112,7 +115,8 @@ enum ReportText {
         } else {
             o.append("- VIN: not read")
         }
-        o.append("- Vehicle file: \(d.profileID) (\(d.profileName))")
+        o.append(d.profileID == otherID ? "- Vehicle file: none, car not in the list yet"
+                                        : "- Vehicle file: \(d.profileID) (\(d.profileName))")
         if d.demo { o.append("- Demo: simulated car, not a real vehicle") }
         let note = clean(d.note, 1000, multiline: true)
         if !note.isEmpty { o += ["", "### Note", "", note] }
@@ -137,7 +141,11 @@ enum ReportText {
         if !obd.isEmpty { o += ["", "```"] + obd + ["```"] }
 
         o += ["", "## Vehicle file test"]
-        o.append("- Result: " + (d.profileError.map { "failed: " + clean($0, 200) } ?? "OK"))
+        if d.profileID == otherID {
+            o.append("- Result: skipped, no vehicle file for this car yet")
+        } else {
+            o.append("- Result: " + (d.profileError.map { "failed: " + clean($0, 200) } ?? "OK"))
+        }
         if let v = d.values { o += values(v) }
         let all = publicLines(d.raw, vin: d.vin)
         let raw = fitting(all)

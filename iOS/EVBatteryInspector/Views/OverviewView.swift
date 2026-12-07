@@ -13,6 +13,8 @@ struct OverviewView: View {
                         HeroCard(snapshot: s)
                         StatRow(snapshot: s)
                         HeatmapCard(snapshot: s)
+                    } else if model.isConnected, model.profileInfo.adapterOnly {
+                        OtherCarCard()
                     } else {
                         EmptyState(showConnection: showConnection)
                     }
@@ -61,6 +63,31 @@ private struct StatusBar: View {
         case .connecting(let step): step
         case .failed: L.statusError
         case .idle: L.statusIdle
+        }
+    }
+}
+
+/// Connected with "Other car": no values to show, but the car can be reported.
+private struct OtherCarCard: View {
+    var body: some View {
+        Card {
+            VStack(spacing: 14) {
+                Image(systemName: "car.badge.gearshape")
+                    .font(.system(size: 44, weight: .light))
+                    .foregroundStyle(Theme.accent)
+                    .padding(.top, 8)
+                Text(L.overviewOtherTitle).font(.title3.weight(.semibold))
+                Text(L.overviewOtherHint)
+                    .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                NavigationLink {
+                    ReportView()
+                } label: {
+                    Text(L.connectionReport)
+                }
+                .buttonStyle(.borderedProminent).foregroundStyle(.black)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
         }
     }
 }

@@ -153,13 +153,16 @@ object ReportText {
     const val MASK = "******"
     /** Requests whose answers identify the car or a control unit; they never go into a report. */
     const val RAW_LIMIT = 40_000
+    /** The "Other car" entry: no vehicle file for the car yet. */
+    const val OTHER_ID = "other"
     val hiddenRequests = listOf("22F190", "22F18C", "22F198", "22F199", "22F19D", "0902")
 
     fun maskedVIN(vin: String) = vin.take(11) + MASK
 
     fun title(d: ReportData): String {
         val car = clean(d.car, 80)
-        return "Car report: " + car.ifEmpty { d.profileName }
+        if (car.isNotEmpty()) return "Car report: $car"
+        return "Car report: " + if (d.profileID == OTHER_ID) "unknown car" else d.profileName
     }
 
     fun markdown(d: ReportData): String {
@@ -169,7 +172,8 @@ object ReportText {
         o += "- Battery: " + orNotGiven(clean(d.battery, 40))
         val vin = d.vin
         o += if (vin != null && vin.length == 17) "- VIN: " + maskedVIN(vin) + " (last 6 characters removed)" else "- VIN: not read"
-        o += "- Vehicle file: ${d.profileID} (${d.profileName})"
+        o += if (d.profileID == OTHER_ID) "- Vehicle file: none, car not in the list yet"
+             else "- Vehicle file: ${d.profileID} (${d.profileName})"
         if (d.demo) o += "- Demo: simulated car, not a real vehicle"
         val note = clean(d.note, 1000, multiline = true)
         if (note.isNotEmpty()) o += listOf("", "### Note", "", note)
@@ -194,7 +198,8 @@ object ReportText {
         if (obd.isNotEmpty()) o += listOf("", "```") + obd + listOf("```")
 
         o += listOf("", "## Vehicle file test")
-        o += "- Result: " + (d.profileError?.let { "failed: " + clean(it, 200) } ?: "OK")
+        o += if (d.profileID == OTHER_ID) "- Result: skipped, no vehicle file for this car yet"
+             else "- Result: " + (d.profileError?.let { "failed: " + clean(it, 200) } ?: "OK")
         d.values?.let { o += values(it) }
         val all = publicLines(d.raw, d.vin)
         val raw = fitting(all)

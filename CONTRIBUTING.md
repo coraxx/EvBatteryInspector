@@ -6,7 +6,8 @@ Thanks for helping! There are two ways to contribute, and the first one needs no
 
 The most valuable help is data from cars the app does not support yet, or where values look wrong.
 
-**In the app:** Connection → "Report my car". Connect to your car, enter make, model and year, and
+**In the app:** Connection → "Report my car". If your car is not in the list, choose "Other car".
+Connect to your car, enter make, model and year, and
 tap "Create report". The app checks your adapter, reads the car once and shows you the complete
 anonymised report. Send it, or share it and attach it to an issue. See [PRIVACY.md](PRIVACY.md)
 for what it contains and what never leaves your phone.

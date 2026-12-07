@@ -35,10 +35,14 @@ struct ReportView: View {
                     Button(L.reportCreate, systemImage: "doc.text.magnifyingglass") {
                         Task { await model.createReport(car: car, battery: battery, note: note) }
                     }
-                    .disabled(!model.isConnected || model.scanRunning || model.fullScanRunning)
+                    .disabled(!model.isConnected || model.scanRunning || model.fullScanRunning || needsCar)
                 }
             } footer: {
-                if !model.isConnected, !model.reportRunning { Text(L.reportConnectFirst) }
+                if !model.isConnected, !model.reportRunning {
+                    Text(L.reportConnectFirst)
+                } else if needsCar, !model.reportRunning {
+                    Text(L.reportCarRequired)
+                }
             }
             .listRowBackground(Theme.card)
 
@@ -66,6 +70,11 @@ struct ReportView: View {
         .background(Theme.background)
         .navigationTitle(L.reportTitle)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// For a car without a vehicle file the report is only useful with the car's name.
+    private var needsCar: Bool {
+        model.profileInfo.adapterOnly && car.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     /// The report with what is in the fields now, so edits after creating it still count.

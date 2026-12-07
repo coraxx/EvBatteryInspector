@@ -10,12 +10,28 @@ protocol VehicleProfile: AnyObject {
 enum ProfileStatus {
     case community
     case experimental
+    /// "Other car": there is nothing to test.
+    case none
 
     var text: String {
         switch self {
         case .community: L.profileStatusCommunity
         case .experimental: L.profileStatusExperimental
+        case .none: ""
         }
+    }
+}
+
+/// "Other car" (engine `none`): there is no vehicle file for the car yet. The app only opens the
+/// adapter and asks the car nothing until the user creates a car report.
+@MainActor
+final class AdapterOnlyProfile: VehicleProfile {
+    func setup(_ client: ELMClient) async throws {
+        _ = try await client.reset()
+    }
+
+    func poll(_ client: ELMClient, previous: BatterySnapshot, cycle: Int) async throws -> BatterySnapshot {
+        previous
     }
 }
 
@@ -37,6 +53,8 @@ struct ProfileInfo: Identifiable {
     let sources: [String]
     /// Only listens to the car's own traffic and must not send requests (Tesla).
     let listenOnly: Bool
+    /// No vehicle file for the car yet ("Other car"): connect to the adapter only.
+    let adapterOnly: Bool
     let make: @MainActor (_ nominalKWh: Double?) -> VehicleProfile
 
     /// Every vehicle file bundled with the app (vehicles/*.vehicle.json), Smart Car first.
@@ -55,16 +73,18 @@ struct ProfileInfo: Identifiable {
                 return nil
             }
         }
-        let order = ["ec3", "meb", "ecmp", "tesla"]
+        let order = ["ec3", "meb", "ecmp", "tesla", "other"]
         return defs.sorted { (order.firstIndex(of: $0.id) ?? 99, $0.name) < (order.firstIndex(of: $1.id) ?? 99, $1.name) }
             .map(ProfileInfo.init)
     }()
 
     init(_ def: VehicleDefinition) {
         id = def.id
-        name = def.name
-        models = def.models
-        status = def.status == "experimental" ? .experimental : .community
+        adapterOnly = def.engine == "none"
+        // The "Other car" entry is part of the app, so its name follows the app language.
+        name = adapterOnly ? L.profileOtherName : def.name
+        models = adapterOnly ? L.profileOtherModels : def.models
+        status = def.status == "experimental" ? .experimental : def.status == "none" ? .none : .community
         note = def.note[LabelCatalog.language] ?? def.note["en"] ?? ""
         nominalOptions = def.nominalOptions
         scanTx = def.scan.tx
@@ -79,6 +99,8 @@ struct ProfileInfo: Identifiable {
         }
         if def.engine == "tesla-monitor" {
             make = { _ in TeslaProfile() }
+        } else if def.engine == "none" {
+            make = { _ in AdapterOnlyProfile() }
         } else {
             make = { DefinitionProfile(def, nominalKWh: $0) }
         }

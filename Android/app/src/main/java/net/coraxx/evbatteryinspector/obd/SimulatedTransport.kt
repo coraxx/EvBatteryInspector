@@ -71,6 +71,12 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
         if (command == "AT@1") return "Demo adapter\r\r>"
         if (command == "STI" || command == "STDI") return "?\r\r>"
         if (command.startsWith("AT") || command.startsWith("ST")) return "OK\r\r>"
+        // Standard OBD-II, for the car report: supported PIDs and the VIN.
+        if (command == "0100") return "7E8064100983B8013\r\r>"
+        if (command == "0902") {
+            val vin = data(0xF190) ?: "VR7DEMO0000000001".map { it.code }.toIntArray()
+            return frame(intArrayOf(0x49, 0x02, 0x01) + vin)
+        }
         if (command.startsWith("22") && command.length == 6) {
             val did = command.substring(2).toIntOrNull(16)
             if (did != null) {

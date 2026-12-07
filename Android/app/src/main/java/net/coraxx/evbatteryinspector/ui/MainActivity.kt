@@ -162,7 +162,7 @@ private fun Root() {
                 Route.Diagnostics -> DiagnosticsScreen(onBack = pop)
                 Route.About -> AboutScreen(onBack = pop)
                 null -> when (tab) {
-                    0 -> OverviewScreen(showConnection = { tab = 4 }, startAdapter = startAdapter)
+                    0 -> OverviewScreen(showConnection = { tab = 4 }, startAdapter = startAdapter, openReport = { stack.add(Route.Report) })
                     1 -> DetailsScreen()
                     2 -> TrendScreen(openPoints = { stack.add(Route.Points(it)) })
                     3 -> RecordingsScreen(openHistory = { stack.add(Route.History) }, openRecording = { stack.add(Route.Playback(it)) })

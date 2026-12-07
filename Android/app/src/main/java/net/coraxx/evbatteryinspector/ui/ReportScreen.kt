@@ -76,6 +76,8 @@ fun ReportScreen(onBack: () -> Unit) {
     var preview by rememberSaveable { mutableStateOf(false) }
 
     val report = model.report
+    // For a car without a vehicle file the report is only useful with the car's name.
+    val needsCar = model.profileInfo.adapterOnly && car.isBlank()
     if (preview && report != null) {
         // The report with what is in the fields now, so edits after creating it still count.
         ReportPreview(report.copy(car = car, battery = battery, note = note), onBack = { preview = false })
@@ -97,7 +99,12 @@ fun ReportScreen(onBack: () -> Unit) {
             }
         }
         item {
-            Section(footer = if (!model.isConnected && !model.reportRunning) L.reportConnectFirst else null) {
+            Section(footer = when {
+                model.reportRunning -> null
+                !model.isConnected -> L.reportConnectFirst
+                needsCar -> L.reportCarRequired
+                else -> null
+            }) {
                 if (model.reportRunning) {
                     Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(20.dp), color = Theme.accent, strokeWidth = 2.dp)
@@ -105,7 +112,7 @@ fun ReportScreen(onBack: () -> Unit) {
                         Text(model.reportStep)
                     }
                 } else {
-                    val can = model.isConnected && !model.scanRunning && !model.fullScanRunning
+                    val can = model.isConnected && !model.scanRunning && !model.fullScanRunning && !needsCar
                     val color = if (can) Theme.accent else Theme.tertiary
                     Row(
                         Modifier.fillMaxWidth().clickable(enabled = can) {

@@ -239,6 +239,8 @@
     <string name="overview_demo">Start demo</string>
     <string name="overview_empty_hint">Sett inn adapteren, slå på tenningen og koble til.</string>
     <string name="overview_empty_info">Appen leser høyspenningsbatteriet via en OBD-adapter i diagnosekontakten. Den leser bare og endrer ingenting i bilen.\n\nUten bil viser demoen simulerte verdier for den valgte bilen.</string>
+    <string name="overview_other_hint">Adapteren er tilkoblet. Send en rapport slik at bilen din kan legges til.</string>
+    <string name="overview_other_title">Ingen kjøretøyfil ennå</string>
     <string name="overview_title">Batteri</string>
     <string name="paired_hint">Trykk på adapteren appen skal bruke.</string>
     <string name="paired_none">Ingen parede enheter</string>
@@ -247,6 +249,8 @@
     <string name="perm_bluetooth">Appen har ikke tilgang til Bluetooth. Tillat «Enheter i nærheten».</string>
     <string name="perm_nearby">Appen trenger tillatelsen «Enheter i nærheten» for å se Bluetooth-adaptere.</string>
     <string name="perm_scan">Appen har ikke lov til å søke etter enheter. Tillat «Enheter i nærheten».</string>
+    <string name="profile_other_models">Ikke i listen ennå</string>
+    <string name="profile_other_name">Annen bil</string>
     <string name="profile_status_community">Data fra fellesskapet, ikke testet</string>
     <string name="profile_status_experimental">Testet på en ekte bil</string>
     <string name="rec_current">Nåværende økt</string>
@@ -278,6 +282,7 @@
     <string name="report_battery_placeholder">f.eks. 77 kWh NMC</string>
     <string name="report_car">Bil</string>
     <string name="report_car_placeholder">Merke, modell, årsmodell</string>
+    <string name="report_carrequired">Skriv først inn merke, modell og årsmodell.</string>
     <string name="report_connectfirst">Koble til bilen først.</string>
     <string name="report_create">Lag rapport</string>
     <string name="report_demonosend">Demorapporter kan ikke sendes.</string>

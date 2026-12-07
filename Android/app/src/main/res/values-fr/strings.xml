@@ -239,6 +239,8 @@
     <string name="overview_demo">Lancer la démo</string>
     <string name="overview_empty_hint">Branchez l\'adaptateur, mettez le contact et connectez-vous.</string>
     <string name="overview_empty_info">L\'app lit la batterie haute tension via un adaptateur OBD branché sur la prise de diagnostic. Elle ne fait que lire et ne modifie rien dans la voiture.\n\nSans voiture, la démo affiche des valeurs simulées pour le véhicule choisi.</string>
+    <string name="overview_other_hint">L’adaptateur est connecté. Envoyez un rapport pour que votre voiture puisse être ajoutée.</string>
+    <string name="overview_other_title">Pas encore de fichier véhicule</string>
     <string name="overview_title">Batterie</string>
     <string name="paired_hint">Touchez l\'adaptateur que l\'app doit utiliser.</string>
     <string name="paired_none">Aucun appareil appairé</string>
@@ -247,6 +249,8 @@
     <string name="perm_bluetooth">L\'app n\'a pas accès au Bluetooth. Autorisez « Appareils à proximité ».</string>
     <string name="perm_nearby">L\'app a besoin de l\'autorisation « Appareils à proximité » pour voir les adaptateurs Bluetooth.</string>
     <string name="perm_scan">L\'app ne peut pas rechercher d\'appareils. Autorisez « Appareils à proximité ».</string>
+    <string name="profile_other_models">Pas encore dans la liste</string>
+    <string name="profile_other_name">Autre voiture</string>
     <string name="profile_status_community">Données de la communauté, non testé</string>
     <string name="profile_status_experimental">Testé sur une vraie voiture</string>
     <string name="rec_current">Session en cours</string>
@@ -278,6 +282,7 @@
     <string name="report_battery_placeholder">p. ex. 77 kWh NMC</string>
     <string name="report_car">Voiture</string>
     <string name="report_car_placeholder">Marque, modèle, année</string>
+    <string name="report_carrequired">Indiquez d’abord la marque, le modèle et l’année.</string>
     <string name="report_connectfirst">Connectez-vous d’abord à la voiture.</string>
     <string name="report_create">Créer le rapport</string>
     <string name="report_demonosend">Les rapports de démo ne peuvent pas être envoyés.</string>

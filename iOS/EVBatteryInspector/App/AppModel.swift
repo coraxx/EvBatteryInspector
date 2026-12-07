@@ -231,6 +231,13 @@ final class AppModel {
             try await client.transport.open()
             phase = .connecting(L.appQuerying)
             try await profile.setup(client)
+            if profile is AdapterOnlyProfile {
+                // "Other car": the adapter answered; ask the car nothing until a report is made.
+                phase = .live
+                log("# Other car: adapter connected, no vehicle file")
+                while !Task.isCancelled { try await Task.sleep(nanoseconds: 500_000_000) }
+                return
+            }
             var cycle = 0
             var failures = 0
             var needsSetup = false

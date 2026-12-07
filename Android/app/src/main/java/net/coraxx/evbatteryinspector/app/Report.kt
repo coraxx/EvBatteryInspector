@@ -61,6 +61,10 @@ object ReportRunner {
                 val raw = client.send("0100", timeout = 15.0)
                 d.obdLines = raw.split('\r', '\n').map { it.trim() }
                     .filter { it.isNotEmpty() && !it.uppercase().startsWith("SEARCHING") }
+                // Sent raw to see every control unit; count it like the other requests, since for
+                // a car without a vehicle file it may be the only one the car answers.
+                client.stats.requests += 1
+                if (d.obdLines.any { it.replace(" ", "").uppercase().contains("4100") }) client.stats.answers += 1
                 d.obdProtocol = answer(client, "ATDPN")
                 client.at("ATH0")
             } catch (e: Exception) {
@@ -70,26 +74,29 @@ object ReportRunner {
         }
 
         // 3. One complete reading with the vehicle file, with every request and answer.
-        step(L.reportStep3)
-        val captured = mutableListOf<String>()
-        val previousLog = client.log
-        client.log = { line ->
-            previousLog(line)
-            captured += line
+        // "Other car" has no vehicle file, so there is nothing to test.
+        if (!info.adapterOnly) {
+            step(L.reportStep3)
+            val captured = mutableListOf<String>()
+            val previousLog = client.log
+            client.log = { line ->
+                previousLog(line)
+                captured += line
+            }
+            try {
+                profile.setup(client)
+                val s = profile.poll(client, BatterySnapshot(), 0)
+                d.values = ReportValues.of(s)
+                d.vin = s.vin
+                d.profileError = null
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                d.profileError = describe(e)
+            } finally {
+                client.log = previousLog
+            }
+            d.raw = captured.take(300)
         }
-        try {
-            profile.setup(client)
-            val s = profile.poll(client, BatterySnapshot(), 0)
-            d.values = ReportValues.of(s)
-            d.vin = s.vin
-            d.profileError = null
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            d.profileError = describe(e)
-        } finally {
-            client.log = previousLog
-        }
-        d.raw = captured.take(300)
 
         if (d.vin == null && !info.listenOnly) d.vin = obdVIN(client)
 

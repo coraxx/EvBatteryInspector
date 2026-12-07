@@ -479,6 +479,10 @@ enum L {
     static var overviewEmptyHint: String { tr("overview.empty.hint") }
     /// The app reads the high-voltage battery through an OBD adapter in the diagnostic socket. It only reads and never changes anything in the car.  Without a car, the demo shows simulated values for the chosen vehicle.
     static var overviewEmptyInfo: String { tr("overview.empty.info") }
+    /// The adapter is connected. Send a report so that your car can be added.
+    static var overviewOtherHint: String { tr("overview.other.hint") }
+    /// No vehicle file yet
+    static var overviewOtherTitle: String { tr("overview.other.title") }
     /// Battery
     static var overviewTitle: String { tr("overview.title") }
     /// Tap the adapter the app should use.
@@ -495,6 +499,10 @@ enum L {
     static var permNearby: String { tr("perm.nearby") }
     /// The app may not search for devices. Please allow “Nearby devices”.
     static var permScan: String { tr("perm.scan") }
+    /// Not in the list yet
+    static var profileOtherModels: String { tr("profile.other.models") }
+    /// Other car
+    static var profileOtherName: String { tr("profile.other.name") }
     /// From community data, untested
     static var profileStatusCommunity: String { tr("profile.status.community") }
     /// Tested on a real car
@@ -557,6 +565,8 @@ enum L {
     static var reportCar: String { tr("report.car") }
     /// Make, model, year
     static var reportCarPlaceholder: String { tr("report.car.placeholder") }
+    /// Enter make, model and year first.
+    static var reportCarRequired: String { tr("report.carRequired") }
     /// Connect to the car first.
     static var reportConnectFirst: String { tr("report.connectFirst") }
     /// Create report

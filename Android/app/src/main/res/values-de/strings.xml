@@ -239,6 +239,8 @@
     <string name="overview_demo">Demo starten</string>
     <string name="overview_empty_hint">Adapter einstecken, Zündung an und verbinden.</string>
     <string name="overview_empty_info">Die App liest die Hochvoltbatterie über einen OBD-Adapter in der Diagnosebuchse. Sie liest nur und verändert nichts am Auto.\n\nOhne Auto zeigt die Demo simulierte Werte für das gewählte Fahrzeug.</string>
+    <string name="overview_other_hint">Der Adapter ist verbunden. Melde dein Auto, damit es hinzugefügt werden kann.</string>
+    <string name="overview_other_title">Noch keine Fahrzeugdatei</string>
     <string name="overview_title">Batterie</string>
     <string name="paired_hint">Den Adapter antippen, den die App nutzen soll.</string>
     <string name="paired_none">Keine gekoppelten Geräte</string>
@@ -247,6 +249,8 @@
     <string name="perm_bluetooth">Die App darf Bluetooth nicht nutzen. Bitte „Geräte in der Nähe“ erlauben.</string>
     <string name="perm_nearby">Die App braucht die Berechtigung „Geräte in der Nähe“, um Bluetooth-Adapter zu sehen.</string>
     <string name="perm_scan">Die App darf nicht nach Geräten suchen. Bitte „Geräte in der Nähe“ erlauben.</string>
+    <string name="profile_other_models">Noch nicht in der Liste</string>
+    <string name="profile_other_name">Anderes Auto</string>
     <string name="profile_status_community">Community-Daten, ungetestet</string>
     <string name="profile_status_experimental">Am Auto getestet</string>
     <string name="rec_current">Aktuelle Sitzung</string>
@@ -278,6 +282,7 @@
     <string name="report_battery_placeholder">z. B. 77 kWh NMC</string>
     <string name="report_car">Auto</string>
     <string name="report_car_placeholder">Marke, Modell, Baujahr</string>
+    <string name="report_carrequired">Gib zuerst Marke, Modell und Baujahr ein.</string>
     <string name="report_connectfirst">Verbinde dich zuerst mit dem Auto.</string>
     <string name="report_create">Bericht erstellen</string>
     <string name="report_demonosend">Demo-Berichte können nicht gesendet werden.</string>

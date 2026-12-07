@@ -2,6 +2,7 @@ package net.coraxx.evbatteryinspector.ui
 
 import net.coraxx.evbatteryinspector.i18n.L
 import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.outlined.CarRepair
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +49,7 @@ import net.coraxx.evbatteryinspector.model.fmt
 import kotlin.math.abs
 
 @Composable
-fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit) {
+fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit, openReport: () -> Unit) {
     val model = AppModel
     Screen(L.overviewTitle) {
         item { StatusBar(showConnection) }
@@ -57,6 +58,8 @@ fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit) {
             item { HeroCard(s) }
             item { StatRow(s) }
             item { HeatmapCard(s) }
+        } else if (model.isConnected && model.profileInfo.adapterOnly) {
+            item { OtherCarCard(openReport) }
         } else {
             item { EmptyState(showConnection, startAdapter) }
         }
@@ -90,6 +93,20 @@ private fun StatusBar(showConnection: () -> Unit) {
         Spacer(Modifier.weight(1f))
         Text(model.profileInfo.name, color = Theme.secondary, maxLines = 1, style = MaterialTheme.typography.bodyMedium)
         Icon(Icons.Default.ChevronRight, null, tint = Theme.tertiary, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Connected with "Other car": no values to show, but the car can be reported. */
+@Composable
+private fun OtherCarCard(openReport: () -> Unit) {
+    Card {
+        Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Icon(Icons.Outlined.CarRepair, null, tint = Theme.accent, modifier = Modifier.size(48.dp))
+            Text(L.overviewOtherTitle, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(L.overviewOtherHint, color = Theme.secondary, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = openReport, colors = accentButton) { Text(L.connectionReport) }
+        }
     }
 }
 

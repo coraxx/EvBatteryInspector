@@ -24,6 +24,14 @@ class ReportTextTest {
         assertFalse("full VIN in the title", ReportText.title(data).contains(data.vin!!, ignoreCase = true))
     }
 
+    /** "Other car": no vehicle file, so the report says so and does not name one. */
+    @Test
+    fun otherCarSameTextAsIOS() {
+        val data = ReportData.fromJson(File(root, "Tools/replay/report-fixture-other.json").readText())
+        assertEquals(File(root, "Tools/replay/report-expected-other.md").readText(), ReportText.markdown(data))
+        assertEquals("Car report: unknown car", ReportText.title(data))
+    }
+
     /** With very many raw lines the report is shortened exactly like on iOS and fits a GitHub issue. */
     @Test
     fun longReportShortenedLikeIOS() {

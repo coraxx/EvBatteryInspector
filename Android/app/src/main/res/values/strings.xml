@@ -240,6 +240,8 @@
     <string name="overview_demo">Start demo</string>
     <string name="overview_empty_hint">Plug in the adapter, switch on the ignition and connect.</string>
     <string name="overview_empty_info">The app reads the high-voltage battery through an OBD adapter in the diagnostic socket. It only reads and never changes anything in the car.\n\nWithout a car, the demo shows simulated values for the chosen vehicle.</string>
+    <string name="overview_other_hint">The adapter is connected. Send a report so that your car can be added.</string>
+    <string name="overview_other_title">No vehicle file yet</string>
     <string name="overview_title">Battery</string>
     <string name="paired_hint">Tap the adapter the app should use.</string>
     <string name="paired_none">No paired devices</string>
@@ -248,6 +250,8 @@
     <string name="perm_bluetooth">The app may not use Bluetooth. Please allow “Nearby devices”.</string>
     <string name="perm_nearby">The app needs the “Nearby devices” permission to see Bluetooth adapters.</string>
     <string name="perm_scan">The app may not search for devices. Please allow “Nearby devices”.</string>
+    <string name="profile_other_models">Not in the list yet</string>
+    <string name="profile_other_name">Other car</string>
     <string name="profile_status_community">From community data, untested</string>
     <string name="profile_status_experimental">Tested on a real car</string>
     <string name="rec_current">Current session</string>
@@ -279,6 +283,7 @@
     <string name="report_battery_placeholder">e.g. 77 kWh NMC</string>
     <string name="report_car">Car</string>
     <string name="report_car_placeholder">Make, model, year</string>
+    <string name="report_carrequired">Enter make, model and year first.</string>
     <string name="report_connectfirst">Connect to the car first.</string>
     <string name="report_create">Create report</string>
     <string name="report_demonosend">Demo reports cannot be sent.</string>

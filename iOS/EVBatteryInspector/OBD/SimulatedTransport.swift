@@ -65,6 +65,12 @@ final class SimulatedTransport: OBDTransport {
         if command == "AT@1" { return "Demo adapter\r\r>" }
         if command == "STI" || command == "STDI" { return "?\r\r>" }
         if command.hasPrefix("AT") || command.hasPrefix("ST") { return "OK\r\r>" }
+        // Standard OBD-II, for the car report: supported PIDs and the VIN.
+        if command == "0100" { return "7E8064100983B8013\r\r>" }
+        if command == "0902" {
+            let vin = data(for: 0xF190) ?? Array("VR7DEMO0000000001".utf8)
+            return frame([0x49, 0x02, 0x01] + vin)
+        }
         if command.hasPrefix("22"), command.count == 6, let did = UInt16(command.dropFirst(2), radix: 16) {
             if let data = data(for: did) {
                 return frame([0x62, UInt8(did >> 8), UInt8(did & 0xFF)] + data)

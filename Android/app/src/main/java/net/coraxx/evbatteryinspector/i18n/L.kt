@@ -485,6 +485,10 @@ object L {
     val overviewEmptyHint: String get() = tr(R.string.overview_empty_hint, "overview.empty.hint")
     /** The app reads the high-voltage battery through an OBD adapter in the diagnostic socket. It only reads and never changes anything in the car.  Without a car, the demo shows simulated values for the chosen vehicle. */
     val overviewEmptyInfo: String get() = tr(R.string.overview_empty_info, "overview.empty.info")
+    /** The adapter is connected. Send a report so that your car can be added. */
+    val overviewOtherHint: String get() = tr(R.string.overview_other_hint, "overview.other.hint")
+    /** No vehicle file yet */
+    val overviewOtherTitle: String get() = tr(R.string.overview_other_title, "overview.other.title")
     /** Battery */
     val overviewTitle: String get() = tr(R.string.overview_title, "overview.title")
     /** Tap the adapter the app should use. */
@@ -501,6 +505,10 @@ object L {
     val permNearby: String get() = tr(R.string.perm_nearby, "perm.nearby")
     /** The app may not search for devices. Please allow “Nearby devices”. */
     val permScan: String get() = tr(R.string.perm_scan, "perm.scan")
+    /** Not in the list yet */
+    val profileOtherModels: String get() = tr(R.string.profile_other_models, "profile.other.models")
+    /** Other car */
+    val profileOtherName: String get() = tr(R.string.profile_other_name, "profile.other.name")
     /** From community data, untested */
     val profileStatusCommunity: String get() = tr(R.string.profile_status_community, "profile.status.community")
     /** Tested on a real car */
@@ -563,6 +571,8 @@ object L {
     val reportCar: String get() = tr(R.string.report_car, "report.car")
     /** Make, model, year */
     val reportCarPlaceholder: String get() = tr(R.string.report_car_placeholder, "report.car.placeholder")
+    /** Enter make, model and year first. */
+    val reportCarRequired: String get() = tr(R.string.report_carrequired, "report.carRequired")
     /** Connect to the car first. */
     val reportConnectFirst: String get() = tr(R.string.report_connectfirst, "report.connectFirst")
     /** Create report */

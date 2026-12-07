@@ -3586,6 +3586,36 @@
       "pt": "A app lê a bateria de alta tensão através de um adaptador OBD na tomada de diagnóstico. Só lê e não altera nada no carro.\n\nSem carro, a demo mostra valores simulados para o veículo escolhido.",
       "cs": "Aplikace čte vysokonapěťovou baterii přes adaptér OBD v diagnostické zásuvce. Pouze čte a v autě nic nemění.\n\nBez auta ukazuje demo simulované hodnoty pro vybrané vozidlo."
     },
+    "overview.other.hint": {
+      "en": "The adapter is connected. Send a report so that your car can be added.",
+      "de": "Der Adapter ist verbunden. Melde dein Auto, damit es hinzugefügt werden kann.",
+      "fr": "L’adaptateur est connecté. Envoyez un rapport pour que votre voiture puisse être ajoutée.",
+      "es": "El adaptador está conectado. Envía un informe para que se pueda añadir tu coche.",
+      "it": "L’adattatore è collegato. Invia un rapporto perché la tua auto possa essere aggiunta.",
+      "nl": "De adapter is verbonden. Stuur een rapport zodat je auto kan worden toegevoegd.",
+      "nb": "Adapteren er tilkoblet. Send en rapport slik at bilen din kan legges til.",
+      "sv": "Adaptern är ansluten. Skicka en rapport så att din bil kan läggas till.",
+      "da": "Adapteren er forbundet. Send en rapport, så din bil kan blive tilføjet.",
+      "fi": "Sovitin on yhdistetty. Lähetä raportti, jotta autosi voidaan lisätä.",
+      "pl": "Adapter jest połączony. Wyślij raport, aby można było dodać Twoje auto.",
+      "pt": "O adaptador está ligado. Envie um relatório para que o seu carro possa ser adicionado.",
+      "cs": "Adaptér je připojen. Odešlete report, aby bylo možné vaše auto přidat."
+    },
+    "overview.other.title": {
+      "en": "No vehicle file yet",
+      "de": "Noch keine Fahrzeugdatei",
+      "fr": "Pas encore de fichier véhicule",
+      "es": "Aún no hay archivo del vehículo",
+      "it": "Ancora nessun file veicolo",
+      "nl": "Nog geen voertuigbestand",
+      "nb": "Ingen kjøretøyfil ennå",
+      "sv": "Ingen fordonsfil än",
+      "da": "Ingen køretøjsfil endnu",
+      "fi": "Ajoneuvotiedostoa ei vielä ole",
+      "pl": "Brak pliku pojazdu",
+      "pt": "Ainda sem ficheiro do veículo",
+      "cs": "Zatím žádný soubor vozidla"
+    },
     "overview.title": {
       "en": "Battery",
       "de": "Batterie",
@@ -3705,6 +3735,36 @@
       "pl": "Aplikacja nie może wyszukiwać urządzeń. Zezwól na „Urządzenia w pobliżu”.",
       "pt": "A app não pode procurar dispositivos. Autorize «Dispositivos próximos».",
       "cs": "Aplikace nesmí vyhledávat zařízení. Povolte „Zařízení v okolí“."
+    },
+    "profile.other.models": {
+      "en": "Not in the list yet",
+      "de": "Noch nicht in der Liste",
+      "fr": "Pas encore dans la liste",
+      "es": "Aún no está en la lista",
+      "it": "Non ancora nell’elenco",
+      "nl": "Nog niet in de lijst",
+      "nb": "Ikke i listen ennå",
+      "sv": "Inte i listan än",
+      "da": "Endnu ikke på listen",
+      "fi": "Ei vielä luettelossa",
+      "pl": "Jeszcze nie na liście",
+      "pt": "Ainda não está na lista",
+      "cs": "Zatím není v seznamu"
+    },
+    "profile.other.name": {
+      "en": "Other car",
+      "de": "Anderes Auto",
+      "fr": "Autre voiture",
+      "es": "Otro coche",
+      "it": "Altra auto",
+      "nl": "Andere auto",
+      "nb": "Annen bil",
+      "sv": "Annan bil",
+      "da": "Anden bil",
+      "fi": "Muu auto",
+      "pl": "Inne auto",
+      "pt": "Outro carro",
+      "cs": "Jiné auto"
     },
     "profile.status.community": {
       "en": "From community data, untested",
@@ -4170,6 +4230,21 @@
       "pl": "Marka, model, rok",
       "pt": "Marca, modelo, ano",
       "cs": "Značka, model, rok"
+    },
+    "report.carRequired": {
+      "en": "Enter make, model and year first.",
+      "de": "Gib zuerst Marke, Modell und Baujahr ein.",
+      "fr": "Indiquez d’abord la marque, le modèle et l’année.",
+      "es": "Indica primero marca, modelo y año.",
+      "it": "Inserisci prima marca, modello e anno.",
+      "nl": "Vul eerst merk, model en bouwjaar in.",
+      "nb": "Skriv først inn merke, modell og årsmodell.",
+      "sv": "Ange först märke, modell och årsmodell.",
+      "da": "Angiv først mærke, model og årgang.",
+      "fi": "Anna ensin merkki, malli ja vuosimalli.",
+      "pl": "Najpierw podaj markę, model i rok.",
+      "pt": "Indique primeiro marca, modelo e ano.",
+      "cs": "Nejprve zadejte značku, model a rok výroby."
     },
     "report.connectFirst": {
       "en": "Connect to the car first.",

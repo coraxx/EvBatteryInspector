@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "other",
+  "engine": "none",
+  "name": "Other car",
+  "models": "Not in the list yet",
+  "status": "none",
+  "note": {
+    "de": "Für Autos, die noch nicht in der Liste sind. Die App verbindet sich nur mit dem Adapter und zeigt keine Akkuwerte. Mit „Auto melden“ hilfst du, dein Auto hinzuzufügen.",
+    "en": "For cars that are not in the list yet. The app only connects to the adapter and shows no battery values. Use “Report my car” to help add your car.",
+    "fr": "Pour les voitures qui ne figurent pas encore dans la liste. L’app se connecte seulement à l’adaptateur et n’affiche aucune valeur de batterie. Avec « Signaler ma voiture », vous aidez à ajouter votre voiture.",
+    "es": "Para coches que aún no están en la lista. La app solo se conecta al adaptador y no muestra valores de la batería. Con «Informar de mi coche» ayudas a añadir tu coche.",
+    "it": "Per le auto non ancora presenti nell’elenco. L’app si collega solo all’adattatore e non mostra valori della batteria. Con «Segnala la mia auto» aiuti ad aggiungere la tua auto.",
+    "nl": "Voor auto’s die nog niet in de lijst staan. De app verbindt alleen met de adapter en toont geen accuwaarden. Met ‘Mijn auto melden’ help je je auto toe te voegen.",
+    "nb": "For biler som ikke er i listen ennå. Appen kobler bare til adapteren og viser ingen batteriverdier. Med «Rapporter bilen min» hjelper du med å legge til bilen din.",
+    "sv": "För bilar som inte finns i listan än. Appen ansluter bara till adaptern och visar inga batterivärden. Med ”Rapportera min bil” hjälper du till att lägga till din bil.",
+    "da": "Til biler, der endnu ikke er på listen. Appen forbinder kun til adapteren og viser ingen batteriværdier. Med “Rapportér min bil” hjælper du med at tilføje din bil.",
+    "fi": "Autoille, joita ei vielä ole luettelossa. Sovellus yhdistää vain sovittimeen eikä näytä akun arvoja. ”Ilmoita autoni” auttaa lisäämään autosi.",
+    "pl": "Dla aut, których jeszcze nie ma na liście. Aplikacja łączy się tylko z adapterem i nie pokazuje wartości akumulatora. Funkcja „Zgłoś moje auto” pomaga dodać Twoje auto.",
+    "pt": "Para carros que ainda não estão na lista. A app liga-se apenas ao adaptador e não mostra valores da bateria. Com «Reportar o meu carro» ajuda a adicionar o seu carro.",
+    "cs": "Pro auta, která v seznamu ještě nejsou. Aplikace se připojí jen k adaptéru a nezobrazuje hodnoty baterie. Funkcí „Nahlásit moje auto“ pomůžete auto přidat."
+  },
+  "nominalOptions": [],
+  "scan": { "tx": "7E0", "rx": "7E8", "protocol": "0" },
+  "demo": { "kind": "stellantis" },
+  "sources": [],
+  "comment": "No vehicle file for this car yet: the app only opens the adapter, polls nothing and offers the car report, which uses standard OBD-II only."
+}
