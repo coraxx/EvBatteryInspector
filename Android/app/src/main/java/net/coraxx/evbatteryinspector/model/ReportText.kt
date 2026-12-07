@@ -152,6 +152,7 @@ object ReportText {
     /** Stands for removed characters; the preview highlights it. */
     const val MASK = "******"
     /** Requests whose answers identify the car or a control unit; they never go into a report. */
+    const val RAW_LIMIT = 40_000
     val hiddenRequests = listOf("22F190", "22F18C", "22F198", "22F199", "22F19D", "0902")
 
     fun maskedVIN(vin: String) = vin.take(11) + MASK
@@ -195,11 +196,14 @@ object ReportText {
         o += listOf("", "## Vehicle file test")
         o += "- Result: " + (d.profileError?.let { "failed: " + clean(it, 200) } ?: "OK")
         d.values?.let { o += values(it) }
-        val raw = publicLines(d.raw, d.vin)
+        val all = publicLines(d.raw, d.vin)
+        val raw = fitting(all)
         if (raw.isNotEmpty()) {
             o += listOf("", "<details><summary>Requests and answers (${raw.size})</summary>", "", "```")
             o += raw
-            o += listOf("```", "", "</details>")
+            o += "```"
+            if (raw.size < all.size) o += listOf("", "${all.size - raw.size} more lines left out to keep the report small.")
+            o += listOf("", "</details>")
         }
 
         o += listOf("", "---", "EV Battery Inspector ${d.app} · report format $FORMAT")
@@ -230,6 +234,21 @@ object ReportText {
         add("Speed", v.speedKmh, 1, "km/h")
         for (pair in v.extras) if (pair.size == 2) o += "- ${clean(pair[0], 60)}: ${clean(pair[1], 80)}"
         return o
+    }
+
+    /**
+     * The first raw lines that fit into [RAW_LIMIT] bytes. GitHub takes at most 65536 characters
+     * per issue, and the rest of the report stays well below 20000.
+     */
+    fun fitting(lines: List<String>): List<String> {
+        var used = 0
+        val out = mutableListOf<String>()
+        for (line in lines) {
+            used += line.toByteArray(Charsets.UTF_8).size + 1
+            if (used > RAW_LIMIT) break
+            out += line
+        }
+        return out
     }
 
     private val framePrefix = Regex("\\b[0-9A-F]:")

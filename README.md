@@ -11,6 +11,15 @@ current and charge level, live and as recordings over time.
 - **13 languages:** English, German, French, Spanish, Italian, Dutch, Norwegian, Swedish,
   Danish, Finnish, Polish, Portuguese and Czech.
 
+<p align="center">
+  <img src="docs/screenshots/ios-overview.png" width="190" alt="Overview with charge level, power and cell voltages">
+  <img src="docs/screenshots/ios-cells.png" width="190" alt="All 100 cell voltages as a heatmap">
+  <img src="docs/screenshots/ios-history.png" width="190" alt="Capacity and state of health over the distance driven">
+  <img src="docs/screenshots/ios-report.png" width="190" alt="Car report with the shortened VIN highlighted">
+</p>
+
+<p align="center"><sub>Demo mode on iPhone. The Android app has the same screens.</sub></p>
+
 ## Supported vehicles
 
 | Platform | Models | Status |
@@ -53,6 +62,7 @@ and tested without an adapter.
 | `iOS/` | SwiftUI app with CarPlay |
 | `Android/` | Kotlin / Jetpack Compose app |
 | `Logs/` | Anonymised OBD logs and recordings from real cars and the demo mode, used for testing |
+| `Server/` | The report server: turns car reports from the app into public issues, stores nothing |
 | `Tools/` | Helper scripts: `anonymize-logs.py`, `replay/` (plays logs through the vehicle files), `i18n/` |
 | `Design/` | App icon source |
 
@@ -70,7 +80,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 ## Support the project
 
 The app is and stays free. The best support is a report for your car, a pull request or a star
-on GitHub. A donation option will follow here.
+on GitHub. If you would like to buy me a coffee: [ko-fi.com/coraxx](https://ko-fi.com/coraxx).
 
 ## Credits
 

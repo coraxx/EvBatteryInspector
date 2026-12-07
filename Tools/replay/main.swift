@@ -129,10 +129,12 @@ func loadDefinitions(_ dir: String) throws -> [String: VehicleDefinition] {
 @MainActor
 func main() async {
     let args = CommandLine.arguments
-    // "report <fixture.json>": writes the report text, which Android must write identically.
-    if args.count == 3, args[1] == "report" {
+    // "report <fixture.json> [n]": writes the report text, which Android must write identically.
+    // With n, the raw lines are repeated n times to check the size limit.
+    if args.count == 3 || args.count == 4, args[1] == "report" {
         do {
-            let data = try JSONDecoder().decode(ReportData.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
+            var data = try JSONDecoder().decode(ReportData.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
+            if args.count == 4, let n = Int(args[3]) { data.raw = Array(repeating: data.raw, count: n).flatMap { $0 } }
             print(ReportText.markdown(data), terminator: "")
             exit(0)
         } catch {
@@ -141,7 +143,7 @@ func main() async {
         }
     }
     guard args.count >= 4, args[1] == "expect" else {
-        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json>")
+        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n]")
         exit(2)
     }
     let defs: [String: VehicleDefinition]

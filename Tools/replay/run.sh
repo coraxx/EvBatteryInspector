@@ -20,7 +20,8 @@ case $MODE in
   expect) $BIN expect vehicles $LOGS -AppleLocale de_DE > Tools/replay/expected.jsonl
           echo "$(wc -l < Tools/replay/expected.jsonl | tr -d ' ') readings written to Tools/replay/expected.jsonl"
           $BIN report Tools/replay/report-fixture.json > Tools/replay/report-expected.md
-          echo "Report text written to Tools/replay/report-expected.md" ;;
+          $BIN report Tools/replay/report-fixture.json 3000 | shasum -a 256 | cut -c1-64 > Tools/replay/report-expected-long.sha256
+          echo "Report text written to Tools/replay/report-expected.md (and the long one's hash)" ;;
   check)  if $BIN expect vehicles $LOGS -AppleLocale de_DE | diff Tools/replay/expected.jsonl - > ${TMPDIR:-/tmp}/evbi-replay.diff; then
             echo "OK: the vehicle files reproduce Tools/replay/expected.jsonl."
           else
@@ -30,5 +31,10 @@ case $MODE in
             echo "OK: the report text matches Tools/replay/report-expected.md."
           else
             echo "Report text differs from Tools/replay/report-expected.md:"; head -20 ${TMPDIR:-/tmp}/evbi-report.diff; exit 1
+          fi
+          if [ "$($BIN report Tools/replay/report-fixture.json 3000 | shasum -a 256 | cut -c1-64)" = "$(cat Tools/replay/report-expected-long.sha256)" ]; then
+            echo "OK: the shortened long report matches Tools/replay/report-expected-long.sha256."
+          else
+            echo "The long report (raw lines x3000) differs from Tools/replay/report-expected-long.sha256"; exit 1
           fi ;;
 esac

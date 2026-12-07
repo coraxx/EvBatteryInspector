@@ -1,0 +1,8 @@
+# Caddy writes no access log unless a "log" directive asks for one, so client addresses are
+# never stored. Keep it that way.
+{$DOMAIN:report.evbi.coraxx.net} {
+	request_body {
+		max_size 128KB
+	}
+	reverse_proxy report:8080
+}

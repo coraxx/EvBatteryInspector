@@ -92,6 +92,7 @@ enum ReportText {
     /// Stands for removed characters; the preview highlights it.
     static let mask = "******"
     /// Requests whose answers identify the car or a control unit; they never go into a report.
+    static let rawLimit = 40_000
     static let hiddenRequests = ["22F190", "22F18C", "22F198", "22F199", "22F19D", "0902"]
 
     static func maskedVIN(_ vin: String) -> String { String(vin.prefix(11)) + mask }
@@ -138,11 +139,14 @@ enum ReportText {
         o += ["", "## Vehicle file test"]
         o.append("- Result: " + (d.profileError.map { "failed: " + clean($0, 200) } ?? "OK"))
         if let v = d.values { o += values(v) }
-        let raw = publicLines(d.raw, vin: d.vin)
+        let all = publicLines(d.raw, vin: d.vin)
+        let raw = fitting(all)
         if !raw.isEmpty {
             o += ["", "<details><summary>Requests and answers (\(raw.count))</summary>", "", "```"]
             o += raw
-            o += ["```", "", "</details>"]
+            o += ["```"]
+            if raw.count < all.count { o += ["", "\(all.count - raw.count) more lines left out to keep the report small."] }
+            o += ["", "</details>"]
         }
 
         o += ["", "---", "EV Battery Inspector \(d.app) · report format \(format)"]
@@ -195,6 +199,19 @@ enum ReportText {
             return true
         }
         .map { String($0.prefix(2000)).replacingOccurrences(of: "```", with: "'''") }
+    }
+
+    /// The first raw lines that fit into `rawLimit` bytes. GitHub takes at most 65536 characters
+    /// per issue, and the rest of the report stays well below 20000.
+    static func fitting(_ lines: [String]) -> [String] {
+        var used = 0
+        var out: [String] = []
+        for line in lines {
+            used += line.utf8.count + 1
+            if used > rawLimit { break }
+            out.append(line)
+        }
+        return out
     }
 
     /// Last safety net: the full VIN must never be in the text, wherever it came from.

@@ -1,0 +1,28 @@
+# Report server behind Caddy, which fetches the TLS certificate itself.
+# Start: docker compose up -d --build   (needs .env next to this file, see .env.example)
+services:
+  report:
+    build: .
+    env_file: .env
+    environment:
+      TRUST_PROXY: "1"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # No ports: only Caddy can reach it.
+
+  caddy:
+    image: caddy:2-alpine
+    env_file: .env
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [report]
+
+volumes:
+  caddy_data:
+  caddy_config:
