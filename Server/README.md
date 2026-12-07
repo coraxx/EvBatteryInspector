@@ -5,7 +5,7 @@ as a public issue in this repository. It runs at `report.evbi.coraxx.net`.
 
 **It stores nothing.** No database, no files, no IP addresses. The log has one line per request
 with method, path, status and duration only. The rate limit counts in memory with salted hashes
-that change on every start. Caddy, in front of it, writes no access log.
+that change on every start.
 
 The whole server is [`server.py`](server.py), Python standard library only.
 
@@ -41,8 +41,9 @@ empty.
 
 ## Running it
 
-On the server, with Docker and the DNS record `report.evbi.coraxx.net` pointing to it
-(ports 80 and 443 open):
+The server runs behind a reverse proxy that handles HTTPS for `report.evbi.coraxx.net`. Docker
+publishes it on `127.0.0.1:8080` only (`HOST_PORT` in `.env`), so nothing but the proxy on the
+same machine can reach it.
 
 ```bash
 git clone https://github.com/coraxx/EvBatteryInspector.git
@@ -51,14 +52,37 @@ cp .env.example .env
 chmod 600 .env
 nano .env                      # paste the token after GITHUB_TOKEN=
 docker compose up -d --build
-curl https://report.evbi.coraxx.net/health    # {"ok": true}
+curl http://127.0.0.1:8080/health    # {"ok": true}
 ```
+
+Point the proxy at `http://127.0.0.1:8080` for `report.evbi.coraxx.net`. It must:
+
+- set `X-Forwarded-For` to the client address (most proxies do this by default); without it all
+  clients share one rate limit,
+- allow request bodies up to 128 KB,
+- **not write an access log for this host**, so that no client addresses are stored.
+
+Example for nginx:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name report.evbi.coraxx.net;
+    # ssl_certificate ... as for your other sites
+    access_log off;
+    client_max_body_size 128k;
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+}
+```
+
+If the proxy itself runs in Docker, `127.0.0.1` is the proxy container: put both containers into
+one Docker network instead and forward to `report:8080`.
 
 `.env` holds the token. It is listed in `.gitignore` and must never be committed. To renew the
 token, edit `.env` and run `docker compose up -d`.
-
-If the server already has a reverse proxy, leave out the `caddy` service, publish nothing but
-let the proxy forward `report.evbi.coraxx.net` to `report:8080`, and keep its access log off.
 
 Logs: `docker compose logs report`. Update: `git pull && docker compose up -d --build`.
 
