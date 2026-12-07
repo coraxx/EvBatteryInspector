@@ -28,8 +28,8 @@ struct TrendView: View {
                             VStack(spacing: 10) {
                                 Image(systemName: "chart.line.uptrend.xyaxis")
                                     .font(.system(size: 40, weight: .light)).foregroundStyle(Theme.accent)
-                                Text("Noch kein Fahrzeug").font(.headline)
-                                Text("Bei jeder Verbindung merkt sich die App den Zustand der Batterie. Nach einigen Wochen entsteht hier der Verlauf.")
+                                Text(L.trendNoVehicle).font(.headline)
+                                Text(L.trendNoVehicleHint)
                                     .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 12)
@@ -40,33 +40,33 @@ struct TrendView: View {
                 .padding(.bottom, 24)
             }
             .background(Theme.background)
-            .navigationTitle("Verlauf")
+            .navigationTitle(L.trendTitle)
             .toolbar {
                 if let vehicle {
-                    Menu("Fahrzeug", systemImage: "ellipsis.circle") {
+                    Menu(L.trendVehicle, systemImage: "ellipsis.circle") {
                         if model.garage.vehicles.count > 1 {
-                            Picker("Fahrzeug", selection: Binding(get: { vehicle.id }, set: { selectedVIN = $0 })) {
+                            Picker(L.trendVehicle, selection: Binding(get: { vehicle.id }, set: { selectedVIN = $0 })) {
                                 ForEach(model.garage.vehicles) { Text($0.name).tag($0.id) }
                             }
                         }
-                        Button("Umbenennen", systemImage: "pencil") {
+                        Button(L.trendRenameShort, systemImage: "pencil") {
                             newName = vehicle.name
                             renaming = true
                         }
-                        Button("Als CSV teilen", systemImage: "square.and.arrow.up") { share = model.garage.exportCSV(vehicle) }
-                        Button("Fahrzeug löschen", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                        Button(L.trendShareCsv, systemImage: "square.and.arrow.up") { share = model.garage.exportCSV(vehicle) }
+                        Button(L.trendDeleteVehicle, systemImage: "trash", role: .destructive) { confirmDelete = true }
                     }
                 }
             }
             .sheet(item: $share) { ShareSheet(url: $0) }
-            .alert("Fahrzeug umbenennen", isPresented: $renaming) {
-                TextField("Name", text: $newName)
-                Button("Sichern") { if let vehicle { model.garage.rename(vehicle.id, to: newName) } }
-                Button("Abbrechen", role: .cancel) {}
+            .alert(L.trendRename, isPresented: $renaming) {
+                TextField(L.commonName, text: $newName)
+                Button(L.commonSave) { if let vehicle { model.garage.rename(vehicle.id, to: newName) } }
+                Button(L.commonCancel, role: .cancel) {}
             }
-            .confirmationDialog("Verlauf dieses Fahrzeugs löschen? Die Aufnahmen bleiben erhalten.",
+            .confirmationDialog(L.trendDeleteConfirm,
                                 isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Löschen", role: .destructive) { if let vehicle { model.garage.delete(vehicle) } }
+                Button(L.commonDelete, role: .destructive) { if let vehicle { model.garage.delete(vehicle) } }
             }
         }
     }
@@ -87,30 +87,32 @@ struct TrendView: View {
                                 .background(.yellow, in: Capsule())
                         }
                     }
-                    Text("\(vehicle.id) · \(points.count) Messpunkte")
+                    Text(L.trendReadings(vehicle.id, points.count))
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
                 }
+                Spacer(minLength: 0)
+                InfoButton(text: L.trendInfo)
             }
         }
         tiles(points)
         if hasKm {
-            Picker("Achse", selection: $byTime) {
-                Text("Über Kilometer").tag(false)
-                Text("Über Zeit").tag(true)
+            Picker(L.trendAxis, selection: $byTime) {
+                Text(L.trendByKm).tag(false)
+                Text(L.trendByTime).tag(true)
             }
             .pickerStyle(.segmented)
         }
-        TrendChart(title: "Kapazität", unit: "kWh", digits: 1, color: Theme.accent, points: points, overTime: overTime) { $0.capacityKWh }
+        TrendChart(title: L.valueCapacity, unit: "kWh", digits: 1, color: Theme.accent, points: points, overTime: overTime) { $0.capacityKWh }
         TrendChart(title: "SOH", unit: "%", digits: 0, color: Theme.low, points: points, overTime: overTime, stepped: true) { $0.soh }
         ConsumptionChart(points: points)
-        TrendChart(title: "Zell-Delta", unit: "mV", digits: 0, color: Theme.high, points: points, overTime: overTime) { $0.cellDeltaMV }
-        TrendChart(title: "Vollzyklen", unit: "", digits: 0, color: Theme.cool, points: points, overTime: overTime, stepped: true) { $0.cycles }
+        TrendChart(title: L.valueCellDelta, unit: "mV", digits: 0, color: Theme.high, points: points, overTime: overTime) { $0.cellDeltaMV }
+        TrendChart(title: L.valueFullCycles, unit: "", digits: 0, color: Theme.cool, points: points, overTime: overTime, stepped: true) { $0.cycles }
         NavigationLink {
             PointListView(vehicle: vehicle)
         } label: {
             Card {
                 HStack {
-                    Label("Alle Messpunkte", systemImage: "list.bullet")
+                    Label(L.trendAllPoints, systemImage: "list.bullet")
                     Spacer()
                     Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
                 }
@@ -122,18 +124,18 @@ struct TrendView: View {
     private func tiles(_ points: [LogPoint]) -> some View {
         func change(_ value: (LogPoint) -> Double?, _ digits: Int) -> String {
             let values = points.compactMap(value)
-            guard values.count > 1, let a = values.first, let b = values.last else { return "erster Wert" }
+            guard values.count > 1, let a = values.first, let b = values.last else { return L.trendFirstValue }
             let d = b - a
-            return (d > 0 ? "+" : d < 0 ? "−" : "±") + fmt(abs(d), digits) + " seit Start"
+            return L.trendSinceStart((d > 0 ? "+" : d < 0 ? "−" : "±") + fmt(abs(d), digits))
         }
         let drives = points.filter { $0.consumption != nil }
         let km = drives.compactMap(\.kmDriven).reduce(0, +)
         let energy = drives.compactMap(\.energyKWh).reduce(0, +)
         return HStack(spacing: 10) {
             Tile(label: "SOH", value: fmt(points.compactMap(\.soh).last, 0, "%"), note: change(\.soh, 0))
-            Tile(label: "Kapazität", value: fmt(points.compactMap(\.capacityKWh).last, 1, "kWh"), note: change(\.capacityKWh, 1))
-            Tile(label: "Verbrauch", value: km > 0 ? fmt(energy / km * 100, 1) : "–",
-                 note: km > 0 ? "kWh/100 km" : "noch keine Fahrt")
+            Tile(label: L.valueCapacity, value: fmt(points.compactMap(\.capacityKWh).last, 1, "kWh"), note: change(\.capacityKWh, 1))
+            Tile(label: L.valueConsumption, value: km > 0 ? fmt(energy / km * 100, 1) : "–",
+                 note: km > 0 ? "kWh/100 km" : L.trendNoTrip)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -211,12 +213,12 @@ private struct TrendChart: View {
                     }
                 }
                 if entries.count < 2 {
-                    Text(entries.isEmpty ? "Dieses Fahrzeug liefert den Wert nicht." : "Ab dem zweiten Messpunkt entsteht hier eine Kurve.")
+                    Text(entries.isEmpty ? L.trendNotReported : L.trendNeedTwo)
                         .font(.caption).foregroundStyle(.secondary).padding(.vertical, 6)
                 } else if overTime {
                     Chart {
-                        ForEach(entries) { e in marks(x: .value("Datum", e.date), y: e.y) }
-                        if let hit { RuleMark(x: .value("Datum", hit.date)).foregroundStyle(.white.opacity(0.5)) }
+                        ForEach(entries) { e in marks(x: .value(L.commonDate, e.date), y: e.y) }
+                        if let hit { RuleMark(x: .value(L.commonDate, hit.date)).foregroundStyle(.white.opacity(0.5)) }
                     }
                     .chartXSelection(value: $pickedDate)
                     .modifier(TrendStyle())
@@ -229,7 +231,7 @@ private struct TrendChart: View {
                     .chartXAxis {
                         AxisMarks(values: .automatic(desiredCount: 4)) { v in
                             AxisGridLine().foregroundStyle(.clear)
-                            AxisValueLabel { if let km = v.as(Double.self) { Text(fmt(km / 1000, km < 5000 ? 1 : 0) + " Tkm") } }
+                            AxisValueLabel { if let km = v.as(Double.self) { Text(L.trendThousandKm(fmt(km / 1000, km < 5000 ? 1 : 0))) } }
                         }
                     }
                     .modifier(TrendStyle())
@@ -274,9 +276,9 @@ private struct ConsumptionChart: View {
         }
         Card {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Verbrauch je Fahrt nach Akkutemperatur").font(.subheadline.weight(.semibold))
+                Text(L.trendByTemp).font(.subheadline.weight(.semibold))
                 if trips.count < 2 {
-                    Text("Erscheint nach zwei aufgezeichneten Fahrten ab 5 km.")
+                    Text(L.trendByTempEmpty)
                         .font(.caption).foregroundStyle(.secondary).padding(.vertical, 6)
                 } else {
                     Chart(trips, id: \.id) { trip in
@@ -292,7 +294,7 @@ private struct ConsumptionChart: View {
                         }
                     }
                     .modifier(TrendStyle())
-                    Text("kWh/100 km, nur aufgezeichnete Fahrten").font(.caption2).foregroundStyle(.secondary)
+                    Text(L.trendByTempNote).font(.caption2).foregroundStyle(.secondary)
                 }
             }
         }
@@ -317,14 +319,14 @@ private struct PointListView: View {
                     }
                 }
                 .swipeActions(edge: .trailing) {
-                    Button("Löschen", systemImage: "trash", role: .destructive) { model.garage.remove(point, vin: vehicle.id) }
+                    Button(L.commonDelete, systemImage: "trash", role: .destructive) { model.garage.remove(point, vin: vehicle.id) }
                 }
             }
             .listRowBackground(Theme.card)
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .navigationTitle("Messpunkte")
+        .navigationTitle(L.trendPoints)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -336,13 +338,13 @@ private struct PointRow: View {
         let soc = point.socStart.flatMap { a in point.socEnd.map { "\(fmt(a, 0)) → \(fmt($0, 0)) %" } }
         switch point.kind {
         case .drive:
-            return (["Fahrt"] + [point.kmDriven.map { fmt($0, 0, "km") }, point.energyKWh.map { fmt($0, 1, "kWh") },
+            return ([L.trendDrive] + [point.kmDriven.map { fmt($0, 0, "km") }, point.energyKWh.map { fmt($0, 1, "kWh") },
                                  point.consumption.map { fmt($0, 1, "kWh/100 km") }].compactMap { $0 }).joined(separator: " · ")
         case .charge:
-            return (["Laden"] + [point.energyKWh.map { "+" + fmt(-$0, 1, "kWh") }, point.maxChargeKW.map { "max. " + fmt($0, 1, "kW") },
+            return ([L.trendCharge] + [point.energyKWh.map { "+" + fmt(-$0, 1, "kWh") }, point.maxChargeKW.map { L.trendMax(fmt($0, 1, "kW")) },
                                  soc].compactMap { $0 }).joined(separator: " · ")
         case .parked:
-            return (["Stand"] + [soc].compactMap { $0 }).joined(separator: " · ")
+            return ([L.trendParked] + [soc].compactMap { $0 }).joined(separator: " · ")
         }
     }
 

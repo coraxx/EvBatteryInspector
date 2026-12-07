@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.ui
 
+import net.coraxx.evbatteryinspector.i18n.L
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,7 +41,15 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-enum class HeatmapMode(val title: String) { Voltage("Spannung"), Temperature("Temperatur"), Health("Zellgesundheit") }
+enum class HeatmapMode {
+    Voltage, Temperature, Health;
+
+    val title: String get() = when (this) {
+        Voltage -> L.heatmapVoltage
+        Temperature -> L.heatmapTemperature
+        Health -> L.heatmapHealth
+    }
+}
 
 /** The grid of all cells (or temperature sensors), coloured by how far each one is from the rest. */
 @Composable
@@ -82,12 +91,13 @@ fun HeatmapCard(snapshot: BatterySnapshot, pins: HeatmapPins? = null) {
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (active == HeatmapMode.Temperature) "${values.size} Temperaturfühler" else "${values.size} Zellen",
+                Text(if (active == HeatmapMode.Temperature) L.heatmapSensors(values.size) else L.heatmapCells(values.size),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                InfoButton(L.heatmapInfo)
                 Spacer(Modifier.weight(1f))
                 if (active == HeatmapMode.Voltage && values.isNotEmpty()) {
                     SingleChoiceSegmentedButtonRow(Modifier.width(150.dp).height(34.dp)) {
-                        listOf(false to "mV", true to "Δ Median").forEachIndexed { i, (delta, label) ->
+                        listOf(false to "mV", true to L.heatmapDeltaMedian).forEachIndexed { i, (delta, label) ->
                             SegmentedButton(
                                 selected = showsDelta == delta,
                                 onClick = { AppModel.heatmapShowsDelta = delta; AppModel.saveSettings() },
@@ -109,7 +119,7 @@ fun HeatmapCard(snapshot: BatterySnapshot, pins: HeatmapPins? = null) {
                 }
             }
             if (values.isEmpty()) {
-                Text("Dieses Fahrzeug liefert hierzu keine Einzelwerte.", color = Theme.secondary)
+                Text(L.heatmapNone, color = Theme.secondary)
             } else {
                 val scale = HeatmapScale(values, active, pins)
                 val columns = if (values.size > 40) 9 else 6
@@ -152,12 +162,12 @@ fun HeatmapCard(snapshot: BatterySnapshot, pins: HeatmapPins? = null) {
                         val small = MaterialTheme.typography.labelSmall.merge(Tabular)
                         Text(if (relative) "−" + fmt(span, 0, "mV") else long(scale.lower), style = small, color = Theme.secondary)
                         Spacer(Modifier.weight(1f))
-                        if (active == HeatmapMode.Voltage) Text("Median ${long(scale.middle)}", style = small, color = Theme.secondary)
+                        if (active == HeatmapMode.Voltage) Text(L.heatmapMedian(long(scale.middle)), style = small, color = Theme.secondary)
                         Spacer(Modifier.weight(1f))
                         Text(if (relative) "+" + fmt(span, 0, "mV") else long(scale.upper), style = small, color = Theme.secondary)
                     }
                     if (pins != null) {
-                        Text("Farbskala fest über die ganze Aufnahme", style = MaterialTheme.typography.labelSmall,
+                        Text(L.heatmapFixedScale, style = MaterialTheme.typography.labelSmall,
                             color = Theme.tertiary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                     }
                 }
@@ -173,11 +183,11 @@ fun HeatmapCard(snapshot: BatterySnapshot, pins: HeatmapPins? = null) {
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("${if (active == HeatmapMode.Temperature) "Fühler" else "Zelle"} ${i + 1}", fontWeight = FontWeight.SemiBold)
+                        Text(if (active == HeatmapMode.Temperature) L.heatmapSensor(i + 1) else L.heatmapCell(i + 1), fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.weight(1f))
                         Text(long(v), style = Tabular)
                         Spacer(Modifier.width(8.dp))
-                        Text("${if (v >= median) "+" else ""}$deviation zum Median", style = MaterialTheme.typography.bodySmall.merge(Tabular),
+                        Text(L.heatmapFromMedian((if (v >= median) "+" else "") + deviation), style = MaterialTheme.typography.bodySmall.merge(Tabular),
                             color = Theme.secondary)
                     }
                 }

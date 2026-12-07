@@ -7,6 +7,11 @@ android {
     namespace = "net.coraxx.evbatteryinspector"
     compileSdk = 37
 
+    // Lets users pick the app language in Android settings (Android 13+).
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     defaultConfig {
         applicationId = "net.coraxx.evbatteryinspector"
         minSdk = 26

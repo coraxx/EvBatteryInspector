@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.app
 
+import net.coraxx.evbatteryinspector.i18n.L
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -125,6 +126,7 @@ object AppModel {
     fun init(appContext: Context) {
         if (::context.isInitialized) return
         context = appContext.applicationContext
+        L.res = context.resources
         val assets = context.assets
         ProfileInfo.load(assets.list("")?.toList() ?: emptyList()) { name ->
             assets.open(name).bufferedReader().use { it.readText() }
@@ -213,7 +215,7 @@ object AppModel {
     fun scanBLE() {
         refreshDevices()
         if (!hasBlePermission()) {
-            bleProblem = "Die App darf nicht nach Geräten suchen. Bitte „Geräte in der Nähe“ erlauben."
+            bleProblem = L.permScan
             return
         }
         bleProblem = null
@@ -242,14 +244,14 @@ object AppModel {
 
     fun onBackground() {
         if (!sessionActive) return
-        log("# App im Hintergrund")
+        log("# App in the background")
         recorder?.checkpoint()
         saveLogPoint()
         try { logOut?.fd?.sync() } catch (_: Exception) {}
     }
 
     fun onForeground() {
-        if (sessionActive) log("# App wieder im Vordergrund")
+        if (sessionActive) log("# App back in the foreground")
     }
 
     // Connection
@@ -269,24 +271,24 @@ object AppModel {
             adapterKind == "wifi" -> WifiTransport(context, wifiHost.trim(), wifiPort)
             adapterKind == "ble" -> when {
                 !hasBlePermission() -> {
-                    phase = Phase.Failed("Die App darf Bluetooth nicht nutzen. Bitte die Berechtigung „Geräte in der Nähe“ erlauben.")
+                    phase = Phase.Failed(L.permBluetooth)
                     return
                 }
                 bleAddress.isEmpty() -> {
-                    phase = Phase.Failed("Kein Bluetooth-LE-Adapter gewählt. Unter „Verbindung“ nach Adaptern suchen und einen auswählen.")
+                    phase = Phase.Failed(L.appNoBleAdapter)
                     return
                 }
                 else -> {
                     bleScanner.stop()
-                    BleTransport(context, bleAddress, bleName.ifEmpty { "Adapter" })
+                    BleTransport(context, bleAddress, bleName.ifEmpty { L.bleChosen })
                 }
             }
             !hasBluetoothPermission() -> {
-                phase = Phase.Failed("Die App darf Bluetooth nicht nutzen. Bitte die Berechtigung „Geräte in der Nähe“ erlauben.")
+                phase = Phase.Failed(L.permBluetooth)
                 return
             }
             btAddress.isEmpty() -> {
-                phase = Phase.Failed("Kein Dongle gewählt. OBDLink in den Android-Bluetooth-Einstellungen koppeln und unter „Verbindung“ auswählen.")
+                phase = Phase.Failed(L.appNoBtAdapter)
                 return
             }
             else -> BluetoothTransport(context, btAddress)
@@ -327,9 +329,9 @@ object AppModel {
 
     private suspend fun run(client: ElmClient, profile: VehicleProfile) {
         try {
-            phase = Phase.Connecting("Dongle wird geöffnet …")
+            phase = Phase.Connecting(L.appOpening)
             client.transport.open()
-            phase = Phase.Connecting("Fahrzeug wird abgefragt …")
+            phase = Phase.Connecting(L.appQuerying)
             profile.setup(client)
             var cycle = 0
             var failures = 0
@@ -367,13 +369,13 @@ object AppModel {
                         // Before any data arrived this is a setup problem; afterwards the car is
                         // probably just refusing for a while, so keep trying.
                         if (snapshot == null) {
-                            throw ObdError.NotConnected("Das Fahrzeug antwortet nicht. Zündung an? Passt das gewählte Fahrzeugprofil?")
+                            throw ObdError.NotConnected(L.appNoResponse)
                         }
-                        notice = "Fahrzeug antwortet gerade nicht"
+                        notice = L.appNotResponding
                         // In the background the session only lives for the recording. Once the
                         // car has been silent for two minutes (ignition off, parked), end it.
                         if (!inForeground && System.currentTimeMillis() - lastData > 120_000) {
-                            log("# Fahrzeug antwortet seit 2 Minuten nicht, Aufnahme im Hintergrund beendet")
+                            log("# Vehicle silent for 2 minutes, background recording stopped")
                             stop()
                             return
                         }
@@ -416,8 +418,8 @@ object AppModel {
     /** Runs one terminal command. Only works while live polling is paused. */
     suspend fun terminal(command: String): String {
         val client = client
-        if (client == null || !pollingPaused) return "Erst verbinden und die Live-Abfrage pausieren."
-        if (!ElmClient.isReadOnly(command)) return "Gesperrt: Die App sendet nur lesende Befehle."
+        if (client == null || !pollingPaused) return L.appTerminalNeedsPause
+        if (!ElmClient.isReadOnly(command)) return L.appTerminalBlocked
         waitUntilIdle()
         busy = true
         return try {
@@ -446,8 +448,8 @@ object AppModel {
                 // A control unit that is not there would cost a timeout per identifier, so check first.
                 val alive = try { client.request("22F190"); true } catch (e: ObdError.Negative) { true } catch (e: ObdError) { false }
                 if (!alive) {
-                    scanResults.add("$tx  keine Antwort, übersprungen")
-                    log("# $tx keine Antwort, übersprungen")
+                    scanResults.add(L.scanNoAnswer(tx))
+                    log("# $tx no answer, skipped")
                     scanProgress = 1.0
                     return
                 }
@@ -461,7 +463,7 @@ object AppModel {
                     log("# $line")
                 }
             } catch (e: ObdError) {
-                scanResults.add("Abbruch: ${e.message}")
+                scanResults.add(L.scanStopped(e.message ?: ""))
             }
             scanProgress = 1.0
         } finally {
@@ -479,7 +481,7 @@ object AppModel {
         waitUntilIdle()
         busy = true
         try {
-            log("# Steuergeräte-Suche 600–7FF")
+            log("# Control unit search 600–7FF")
             try {
                 client.reset()
                 client.at("ATSP$protocolNumber")
@@ -499,7 +501,7 @@ object AppModel {
                     }
                 }
             } catch (e: ObdError) {
-                scanResults.add("Abbruch: ${e.message}")
+                scanResults.add(L.scanStopped(e.message ?: ""))
             }
             scanProgress = 1.0
         } finally {
@@ -525,7 +527,7 @@ object AppModel {
         busy = true
         var did = if (extendedScanNext > 0xFFFF) 0 else extendedScanNext
         try {
-            log(String.format("# Erweiterter Scan 6A2/682 ab %04X", did))
+            log(String.format("# Extended scan 6A2/682 from %04X", did))
             try {
                 client.reset()
                 client.at("ATSP6")
@@ -539,7 +541,7 @@ object AppModel {
                     if (!scanRunning || scanCancelled) break
                     if (did % 64 == 0) {
                         scanProgress = did / 65536.0
-                        scanPhase = String.format("Fahrzeugsteuerung · %04X von FFFF", did)
+                        scanPhase = L.scanExtendedProgress(String.format("%04X", did))
                         extendedScanNext = did
                         saveSettings()
                     }
@@ -558,19 +560,19 @@ object AppModel {
                         silent++
                         if (silent >= 15) {
                             did -= silent - 1
-                            scanResults.add("Abbruch: Die Fahrzeugsteuerung antwortet nicht mehr.")
-                            log("# Erweiterter Scan unterbrochen: keine Antwort")
+                            scanResults.add(L.scanUnitSilent)
+                            log("# Extended scan interrupted: no answer")
                             break
                         }
                     }
                     did++
                 }
             } catch (e: ObdError) {
-                scanResults.add("Abbruch: ${e.message}")
+                scanResults.add(L.scanStopped(e.message ?: ""))
             }
             extendedScanNext = maxOf(0, did)
             saveSettings()
-            log(if (did > 0xFFFF) "# Erweiterter Scan fertig" else String.format("# Erweiterter Scan angehalten bei %04X", did))
+            log(if (did > 0xFFFF) "# Extended scan done" else String.format("# Extended scan paused at %04X", did))
         } finally {
             busy = false
             scanRunning = false
@@ -597,14 +599,14 @@ object AppModel {
         val wasPaused = pollingPaused
         pollingPaused = true
         try {
-            scanPhase = "1/3 · Steuergeräte suchen"
+            scanPhase = L.scanStep1
             scanControlUnits("6")
-            for ((step, unit) in listOf("2/3 · Batterie (6B4)" to ("6B4" to "694"), "3/3 · Fahrzeugsteuerung (6A2)" to ("6A2" to "682"))) {
+            for ((step, unit) in listOf(L.scanStep2 to ("6B4" to "694"), L.scanStep3 to ("6A2" to "682"))) {
                 if (scanCancelled || client == null) break
                 scanPhase = step
                 scanIdentifiers("6", unit.first, unit.second, 0xD000, 0xDFFF)
             }
-            log(if (scanCancelled) "# Komplett-Scan abgebrochen" else "# Komplett-Scan fertig")
+            log(if (scanCancelled) "# Full scan cancelled" else "# Full scan done")
         } finally {
             pollingPaused = wasPaused
             fullScanRunning = false
@@ -635,16 +637,16 @@ object AppModel {
 
     /** Writes the session history and the latest cell values to a CSV file and returns it. */
     fun exportCSV(): File? {
-        val text = StringBuilder("Zeit;SOC %;Leistung kW;Spannung V;Strom A;Zelle min V;Zelle max V;Delta mV;Temp min °C;Temp max °C\n")
+        val text = StringBuilder("Time;SOC %;Power kW;Voltage V;Current A;Cell min V;Cell max V;Delta mV;Temp min °C;Temp max °C\n")
         for (s in history) {
             text.append(listOf(isoDate(s.time), plain(s.soc, 1), plain(s.powerKW, 2), plain(s.packVoltage, 1), plain(s.current, 1),
                 plain(s.cellMin, 3), plain(s.cellMax, 3), plain(s.deltaMV, 0), plain(s.tempMin, 1), plain(s.tempMax, 1))
                 .joinToString(";")).append("\n")
         }
         snapshot?.let { snap ->
-            text.append("\nZelle;Spannung V\n")
+            text.append("\nCell;Voltage V\n")
             snap.cellVoltages.forEachIndexed { i, v -> text.append("${i + 1};${plain(v, 3)}\n") }
-            text.append("\nFühler;Temperatur °C\n")
+            text.append("\nSensor;Temperature °C\n")
             snap.temperatures.forEachIndexed { i, t -> text.append("${i + 1};${plain(t, 1)}\n") }
         }
         val file = File(context.cacheDir, "ev-battery-$profileID.csv")

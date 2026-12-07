@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.obd
 
+import net.coraxx.evbatteryinspector.i18n.L
 import kotlinx.coroutines.delay
 import net.coraxx.evbatteryinspector.model.hex
 
@@ -15,13 +16,16 @@ interface ObdTransport {
     fun write(text: String)
 }
 
-sealed class ObdError(message: String) : Exception(message) {
-    object Timeout : ObdError("Keine Antwort vom Dongle (Zeitüberschreitung).")
-    class NotConnected(why: String) : ObdError(why)
-    class Adapter(val text: String) : ObdError("Dongle meldet: $text")
-    class Negative(val code: Int) : ObdError(String.format("Steuergerät lehnt ab (NRC %02X).", code))
-    object NoData : ObdError("Keine Daten vom Fahrzeug.")
-    class Malformed(val text: String) : ObdError("Unerwartete Antwort: $text")
+/** The message is built when read, so it follows the app's language. */
+sealed class ObdError(private val text: () -> String) : Exception() {
+    override val message: String get() = text()
+
+    object Timeout : ObdError({ L.obdTimeout })
+    class NotConnected(why: String) : ObdError({ why })
+    class Adapter(val text: String) : ObdError({ L.obdAdapter(text) })
+    class Negative(val code: Int) : ObdError({ L.obdNegative(String.format("%02X", code)) })
+    object NoData : ObdError({ L.obdNoData })
+    class Malformed(val text: String) : ObdError({ L.obdMalformed(text) })
 }
 
 /** Speaks the ELM327 command set and UDS "read data by identifier" on top of a transport. */
@@ -35,7 +39,7 @@ class ElmClient(val transport: ObdTransport) {
 
     /** Sends one command and returns everything up to the adapter's prompt. */
     suspend fun send(command: String, timeout: Double = 4.0): String {
-        if (!transport.isOpen) throw ObdError.NotConnected("Verbindung zum Dongle getrennt.")
+        if (!transport.isOpen) throw ObdError.NotConnected(L.obdDisconnected)
         buffer.setLength(0)
         transport.write(command + "\r")
         val raw = waitForPrompt(timeout)
@@ -47,7 +51,7 @@ class ElmClient(val transport: ObdTransport) {
         val deadline = System.currentTimeMillis() + (timeout * 1000).toLong()
         while (!buffer.contains(">")) {
             if (System.currentTimeMillis() > deadline) throw ObdError.Timeout
-            if (!transport.isOpen) throw ObdError.NotConnected("Verbindung zum Dongle getrennt.")
+            if (!transport.isOpen) throw ObdError.NotConnected(L.obdDisconnected)
             delay(4)
         }
         val raw = buffer.toString().replace(">", "")
@@ -105,15 +109,15 @@ class ElmClient(val transport: ObdTransport) {
 
     /** Listens to broadcast traffic for a while (STN adapters) and returns the raw frame lines. */
     suspend fun monitor(seconds: Double): List<String> {
-        if (!transport.isOpen) throw ObdError.NotConnected("Verbindung zum Dongle getrennt.")
+        if (!transport.isOpen) throw ObdError.NotConnected(L.obdDisconnected)
         buffer.setLength(0)
         transport.write("STM\r")
         delay((seconds * 1000).toLong())
         transport.write(" ")
         val raw = waitForPrompt(3.0)
         val lines = raw.split('\r', '\n').map { it.replace(" ", "").uppercase() }.filter { it.isNotEmpty() }
-        log("> STM  < ${lines.size} Zeilen")
-        if (lines.size <= 2 && lines.firstOrNull()?.contains("?") == true) throw ObdError.Adapter("STM wird nicht unterstützt")
+        log("> STM  < ${lines.size} lines")
+        if (lines.size <= 2 && lines.firstOrNull()?.contains("?") == true) throw ObdError.Adapter("STM not supported")
         return lines
     }
 

@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.ui
 
+import net.coraxx.evbatteryinspector.i18n.L
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -122,7 +123,7 @@ fun Screen(
             title = { Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1) },
             navigationIcon = {
                 if (onBack != null) {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L.commonBack) }
                 }
             },
             actions = { actions() },
@@ -140,19 +141,21 @@ fun Screen(
 
 /** Grouped list section like the iOS settings lists: small header, card, optional footer. */
 @Composable
-fun Section(title: String? = null, footer: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun Section(title: String? = null, footer: String? = null, info: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column {
         if (title != null) {
-            Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = Theme.secondary,
-                modifier = Modifier.padding(start = 16.dp, bottom = 6.dp))
+            // Without a footer the ⓘ sits next to the title.
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(title.uppercase(), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = Theme.secondary)
+                if (info != null && footer == null) InfoButton(info)
+            }
         }
         Column(
             Modifier.fillMaxWidth().background(Theme.card, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 6.dp),
             content = content,
         )
         if (footer != null) {
-            Text(footer, style = MaterialTheme.typography.bodySmall, color = Theme.secondary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp))
+            HintRow(footer, info, Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp))
         }
     }
 }

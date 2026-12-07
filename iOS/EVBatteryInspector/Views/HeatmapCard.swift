@@ -1,10 +1,15 @@
 import SwiftUI
 
 enum HeatmapMode: String, CaseIterable, Identifiable {
-    case voltage = "Spannung"
-    case temperature = "Temperatur"
-    case health = "Zellgesundheit"
+    case voltage, temperature, health
     var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .voltage: L.heatmapVoltage
+        case .temperature: L.heatmapTemperature
+        case .health: L.heatmapHealth
+        }
+    }
 }
 
 /// The grid of all cells (or temperature sensors), coloured by how far each one is from the rest.
@@ -38,28 +43,29 @@ struct HeatmapCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text(activeMode == .temperature ? "\(values.count) Temperaturfühler" : "\(values.count) Zellen")
+                HStack(spacing: 8) {
+                    Text(activeMode == .temperature ? L.heatmapSensors(values.count) : L.heatmapCells(values.count))
                         .font(.headline)
+                    InfoButton(text: L.heatmapInfo)
                     Spacer()
                     if activeMode == .voltage, !values.isEmpty {
-                        Picker("Zellwerte", selection: $showsDelta) {
+                        Picker(L.heatmapCellValues, selection: $showsDelta) {
                             Text("mV").tag(false)
-                            Text("Δ Median").tag(true)
+                            Text(L.heatmapDeltaMedian).tag(true)
                         }
                         .pickerStyle(.segmented)
                         .frame(width: 140)
                     }
                 }
                 if modes.count > 1 {
-                    Picker("Ansicht", selection: $mode) {
-                        ForEach(modes) { Text($0.rawValue).tag($0) }
+                    Picker(L.heatmapView, selection: $mode) {
+                        ForEach(modes) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .onChange(of: mode) { selected = nil }
                 }
                 if values.isEmpty {
-                    Text("Dieses Fahrzeug liefert hierzu keine Einzelwerte.")
+                    Text(L.heatmapNone)
                         .font(.subheadline).foregroundStyle(.secondary)
                 } else {
                     grid
@@ -100,7 +106,7 @@ struct HeatmapCard: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(activeMode == .temperature ? "Fühler" : "Zelle") \(index + 1), \(long(value))")
+                .accessibilityLabel("\(name(index)), \(long(value))")
             }
         }
     }
@@ -118,17 +124,21 @@ struct HeatmapCard: View {
                 let span = (scale.upper - scale.middle) * 1000
                 Text(relative ? "−" + fmt(span, 0, "mV") : long(scale.lower))
                 Spacer()
-                if activeMode == .voltage { Text("Median \(long(scale.middle))") }
+                if activeMode == .voltage { Text(L.heatmapMedian(long(scale.middle))) }
                 Spacer()
                 Text(relative ? "+" + fmt(span, 0, "mV") : long(scale.upper))
             }
             .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
             if pins != nil {
-                Text("Farbskala fest über die ganze Aufnahme")
+                Text(L.heatmapFixedScale)
                     .font(.caption2).foregroundStyle(.tertiary)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
         }
+    }
+
+    private func name(_ index: Int) -> String {
+        activeMode == .temperature ? L.heatmapSensor(index + 1) : L.heatmapCell(index + 1)
     }
 
     private func selection(_ index: Int) -> some View {
@@ -140,10 +150,10 @@ struct HeatmapCard: View {
         case .health: fmt(value - median, 1, "%")
         }
         return HStack {
-            Text("\(activeMode == .temperature ? "Fühler" : "Zelle") \(index + 1)").font(.subheadline.weight(.semibold))
+            Text(name(index)).font(.subheadline.weight(.semibold))
             Spacer()
             Text(long(value)).font(.subheadline).monospacedDigit()
-            Text("\(value >= median ? "+" : "")\(deviation) zum Median").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            Text(L.heatmapFromMedian((value >= median ? "+" : "") + deviation)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)

@@ -24,6 +24,8 @@ class VehicleDefinition(
     val models: String,
     val status: String,
     val note: Map<String, String>,
+    /** Where the identifiers come from, shown under About. */
+    val sources: List<String>,
     val nominalOptions: List<Double>,
     val scanTx: String,
     val scanRx: String,
@@ -74,6 +76,7 @@ class VehicleDefinition(
                 models = o.getString("models"),
                 status = o.getString("status"),
                 note = o.optJSONObject("note")?.let { n -> n.keys().asSequence().associateWith { n.getString(it) } } ?: emptyMap(),
+                sources = o.optJSONArray("sources")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                 nominalOptions = o.optJSONArray("nominalOptions")?.doubles() ?: emptyList(),
                 scanTx = scan.getString("tx"),
                 scanRx = scan.getString("rx"),
@@ -158,8 +161,8 @@ class LabelCatalog(private val groups: Map<String, Map<String, String>>, private
         var shared = LabelCatalog(emptyMap(), emptyMap())
         var languageOverride: String? = null
 
-        /** The language extras are shown in: German on a German phone, else English. */
-        val language: String get() = languageOverride ?: if (Locale.getDefault().language == "de") "de" else "en"
+        /** The language extras are shown in: the phone's; a name missing in it falls back to English. */
+        val language: String get() = languageOverride ?: Locale.getDefault().language
 
         fun parse(text: String): LabelCatalog {
             val o = JSONObject(text)
@@ -227,7 +230,7 @@ class DefinitionProfile(
         setNow.clear()
         s.vin = constants.vin ?: s.vin
         for (field in constantFields) copy(field, constants, s)
-        for (m in constants.extras) s.set(m.group, m.label, m.value)
+        for (m in constants.extras) s.set(m.group, m.label, m.value, m.groupKey, m.key)
         setNow.clear()
         setNow += constantFields
 
@@ -294,12 +297,12 @@ class DefinitionProfile(
             "ascii" -> {
                 val text = data.filter { it in 0x21..0x7E }.map { it.toChar() }.joinToString("")
                 val e = o.extra ?: return
-                if (text.isNotEmpty() && e.size == 2) s.set(labels.group(e[0]), labels.label(e[1]), text)
+                if (text.isNotEmpty() && e.size == 2) s.setByKey(e[0], e[1], text, labels)
             }
             "dmy" -> {
                 val e = o.extra ?: return
                 if (data.size == 3 && data[0] in 1..31 && data[1] in 1..12 && data[2] < 100 && e.size == 2) {
-                    s.set(labels.group(e[0]), labels.label(e[1]), String.format(Locale.ROOT, "%02d.%02d.20%02d", data[0], data[1], data[2]))
+                    s.setByKey(e[0], e[1], String.format(Locale.ROOT, "%02d.%02d.20%02d", data[0], data[1], data[2]), labels)
                 }
             }
             else -> {
@@ -321,7 +324,7 @@ class DefinitionProfile(
                         o.format == "integer" -> Math.round(v).toString() + (if (o.unit.isEmpty()) "" else " ${o.unit}")
                         else -> fmt(v, o.decimals, o.unit)
                     }
-                    s.set(labels.group(o.extra[0]), labels.label(o.extra[1]), text)
+                    s.setByKey(o.extra[0], o.extra[1], text, labels)
                 }
             }
         }

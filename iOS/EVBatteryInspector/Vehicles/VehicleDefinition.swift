@@ -74,6 +74,7 @@ struct VehicleDefinition: Decodable {
     let status: String
     let note: [String: String]
     let nominalOptions: [Double]
+    let sources: [String]?
     let scan: Scan
     let demo: Demo
     let units: [String: ControlUnit]?
@@ -93,14 +94,13 @@ struct LabelCatalog: Decodable {
 
     nonisolated(unsafe) static var shared = LabelCatalog(groups: [:], labels: [:])
 
-    /// The language the extras are shown in: the first preferred one the catalog has, else English.
+    /// The language the extras are shown in: the one the app itself runs in, so labels match the
+    /// rest of the screen. A name missing in that language falls back to English.
     nonisolated(unsafe) static var languageOverride: String?
     static var language: String {
         if let languageOverride { return languageOverride }
-        for code in Locale.preferredLanguages.map({ String($0.prefix(2)) }) where code == "de" || code == "en" {
-            return code
-        }
-        return "en"
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return String(code.prefix { $0 != "-" && $0 != "_" })
     }
 
     func group(_ key: String) -> String { Self.pick(groups[key]) ?? key }
@@ -169,7 +169,7 @@ final class DefinitionProfile: UDSProfileBase, VehicleProfile {
         setNow = []
         s.vin = constants.vin ?? s.vin
         for field in constantFields { copy(field, from: constants, to: &s) }
-        for m in constants.extras { s.set(m.group, m.label, m.value) }
+        for m in constants.extras { s.set(m.group, m.label, m.value, groupKey: m.groupKey, key: m.key) }
         setNow = Set(constantFields)
 
         for (index, step) in (def.poll ?? []).enumerated() {
@@ -240,11 +240,11 @@ final class DefinitionProfile: UDSProfileBase, VehicleProfile {
             setList(target, values, &s)
         case "ascii":
             let text = String(decoding: data.filter { $0 > 0x20 && $0 < 0x7F }, as: UTF8.self)
-            if !text.isEmpty, let e = o.extra, e.count == 2 { s.set(labels.group(e[0]), labels.label(e[1]), text) }
+            if !text.isEmpty, let e = o.extra, e.count == 2 { s.set(groupKey: e[0], key: e[1], text, labels: labels) }
         case "dmy":
             guard data.count == 3, (1...31).contains(data[0]), (1...12).contains(data[1]), data[2] < 100,
                   let e = o.extra, e.count == 2 else { return }
-            s.set(labels.group(e[0]), labels.label(e[1]), String(format: "%02d.%02d.20%02d", data[0], data[1], data[2]))
+            s.set(groupKey: e[0], key: e[1], String(format: "%02d.%02d.20%02d", data[0], data[1], data[2]), labels: labels)
         default:
             guard let raw = number(o, data), inRange(raw, o.raw) else { return }
             if o.skipRaw?.contains(raw) == true { return }
@@ -267,7 +267,7 @@ final class DefinitionProfile: UDSProfileBase, VehicleProfile {
                 } else {
                     text = fmt(v, o.decimals ?? 1, o.unit ?? "")
                 }
-                s.set(labels.group(e[0]), labels.label(e[1]), text)
+                s.set(groupKey: e[0], key: e[1], text, labels: labels)
             }
         }
     }

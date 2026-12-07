@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.obd
 
+import net.coraxx.evbatteryinspector.i18n.L
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -24,7 +25,7 @@ class WifiTransport(private val context: Context, private val host: String, priv
 
     override suspend fun open() {
         val unreachable = ObdError.NotConnected(
-            "Adapter unter $host:$port nicht erreichbar. Ist das Handy mit dem WLAN des Adapters verbunden?")
+            L.obdWifiUnreachable("$host:$port"))
         if (port !in 1..65535) throw unreachable
         val s = withContext(Dispatchers.IO) {
             try {

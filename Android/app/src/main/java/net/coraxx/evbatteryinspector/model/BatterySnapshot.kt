@@ -1,10 +1,14 @@
 package net.coraxx.evbatteryinspector.model
 
+import net.coraxx.evbatteryinspector.vehicles.LabelCatalog
 import java.text.NumberFormat
 import java.util.Locale
 
-/** One extra value a vehicle reports beyond the common set. */
-data class Metric(val group: String, val label: String, val value: String) {
+/**
+ * One extra value a vehicle reports beyond the common set. [groupKey] and [key] are the keys in
+ * vehicles/labels.json, so code can find a value whatever language it is shown in.
+ */
+data class Metric(val group: String, val label: String, val value: String, val groupKey: String? = null, val key: String? = null) {
     val id: String get() = "$group/$label"
 }
 
@@ -55,11 +59,18 @@ data class BatterySnapshot(
     val tempMin: Double? get() = temperatures.minOrNull() ?: reportedTempMin
     val tempMax: Double? get() = temperatures.maxOrNull() ?: reportedTempMax
 
-    fun set(group: String, label: String, value: String) {
-        val m = Metric(group, label, value)
+    fun set(group: String, label: String, value: String, groupKey: String? = null, key: String? = null) {
+        val m = Metric(group, label, value, groupKey, key)
         val i = extras.indexOfFirst { it.id == m.id }
         extras = if (i >= 0) extras.toMutableList().also { it[i] = m } else extras + m
     }
+
+    /** Sets an extra value by its keys in vehicles/labels.json, named in the user's language. */
+    fun setByKey(groupKey: String, key: String, value: String, labels: LabelCatalog = LabelCatalog.shared) =
+        set(labels.group(groupKey), labels.label(key), value, groupKey, key)
+
+    /** The extra value with this label key, e.g. "fullCycles". */
+    fun extra(key: String): Metric? = extras.firstOrNull { it.key == key }
 }
 
 /** One point of the session history used for charts and CSV export. */

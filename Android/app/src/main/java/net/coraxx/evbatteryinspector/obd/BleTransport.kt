@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.obd
 
+import net.coraxx.evbatteryinspector.i18n.L
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
@@ -91,21 +92,21 @@ class BleScanner(private val context: Context) {
 
         override fun onScanFailed(errorCode: Int) {
             scanning = false
-            report("Suche fehlgeschlagen (Fehler $errorCode).")
+            report(L.bleScanFailed(errorCode))
         }
     }
 
     fun scan(seconds: Long = 8) {
         val adapter = BluetoothTransport.adapter(context)
-        if (adapter == null) { report("Dieses Gerät hat kein Bluetooth."); return }
-        if (!adapter.isEnabled) { report("Bluetooth ist ausgeschaltet."); return }
-        val scanner = adapter.bluetoothLeScanner ?: run { report("Bluetooth LE ist nicht verfügbar."); return }
+        if (adapter == null) { report(L.obdNoBluetooth); return }
+        if (!adapter.isEnabled) { report(L.bleOff); return }
+        val scanner = adapter.bluetoothLeScanner ?: run { report(L.bleLeUnavailable); return }
         stop()
         found.clear()
         try {
             scanner.startScan(null, ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), callback)
         } catch (e: SecurityException) {
-            report("Die App darf nicht nach Geräten suchen. Bitte „Geräte in der Nähe“ erlauben.")
+            report(L.permScan)
             return
         }
         scanning = true
@@ -154,7 +155,7 @@ class BleTransport(private val context: Context, private val address: String, pr
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
                     connected = true
                 } else {
-                    if (!connected && failure == null) failure = "Verbindung mit $name fehlgeschlagen (Status $status)."
+                    if (!connected && failure == null) failure = L.bleConnectFailed(name, "status $status")
                     connected = false
                     isOpen = false
                 }
@@ -162,7 +163,7 @@ class BleTransport(private val context: Context, private val address: String, pr
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
-            main.post { if (status == BluetoothGatt.GATT_SUCCESS) servicesDone = true else failure = "$name: Dienste nicht lesbar." }
+            main.post { if (status == BluetoothGatt.GATT_SUCCESS) servicesDone = true else failure = L.bleNoServices(name) }
         }
 
         override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
@@ -170,7 +171,7 @@ class BleTransport(private val context: Context, private val address: String, pr
         }
 
         override fun onDescriptorWrite(g: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
-            main.post { if (status == BluetoothGatt.GATT_SUCCESS) notifying = true else failure = "$name: Benachrichtigungen abgelehnt." }
+            main.post { if (status == BluetoothGatt.GATT_SUCCESS) notifying = true else failure = L.bleNoNotify(name) }
         }
 
         override fun onCharacteristicWrite(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
@@ -198,22 +199,22 @@ class BleTransport(private val context: Context, private val address: String, pr
     }
 
     override suspend fun open() {
-        val adapter = BluetoothTransport.adapter(context) ?: throw ObdError.NotConnected("Dieses Gerät hat kein Bluetooth.")
-        if (!adapter.isEnabled) throw ObdError.NotConnected("Bluetooth ist ausgeschaltet.")
+        val adapter = BluetoothTransport.adapter(context) ?: throw ObdError.NotConnected(L.obdNoBluetooth)
+        if (!adapter.isEnabled) throw ObdError.NotConnected(L.bleOff)
         val device = try {
             adapter.getRemoteDevice(address)
         } catch (_: IllegalArgumentException) {
-            throw ObdError.NotConnected("Kein gültiger Adapter gewählt. Unter „Verbindung“ neu suchen.")
+            throw ObdError.NotConnected(L.bleInvalid)
         }
         val g = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
-            ?: throw ObdError.NotConnected("Verbindung mit $name nicht möglich.")
+            ?: throw ObdError.NotConnected(L.bleCannotConnect(name))
         gatt = g
-        waitFor(12_000, "$name antwortet nicht. Dongle eingesteckt, Zündung an?") { connected }
+        waitFor(12_000, L.bleNoAnswer(name)) { connected }
         g.discoverServices()
-        waitFor(8_000, "$name: Dienste nicht lesbar.") { servicesDone }
+        waitFor(8_000, L.bleNoServices(name)) { servicesDone }
         val (notify, write) = BleLayout.pick(g.services) ?: run {
             close()
-            throw ObdError.NotConnected("$name ist kein bekannter OBD-Adapter (keine serielle Schnittstelle gefunden).")
+            throw ObdError.NotConnected(L.bleNotObd(name))
         }
         writeChar = write
         writeType = if (write.properties and BleLayout.PROP_WRITE_NR != 0) BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
@@ -222,7 +223,7 @@ class BleTransport(private val context: Context, private val address: String, pr
         g.setCharacteristicNotification(notify, true)
         val cccd = notify.getDescriptor(CCCD) ?: run {
             close()
-            throw ObdError.NotConnected("$name: Benachrichtigungen werden nicht angeboten.")
+            throw ObdError.NotConnected(L.bleNoNotifySupport(name))
         }
         val enable = if (notify.properties and BleLayout.PROP_NOTIFY != 0) BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
         else BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
@@ -234,7 +235,7 @@ class BleTransport(private val context: Context, private val address: String, pr
             @Suppress("DEPRECATION")
             g.writeDescriptor(cccd)
         }
-        waitFor(5_000, "$name: Benachrichtigungen lassen sich nicht einschalten.") { notifying }
+        waitFor(5_000, L.bleNoNotify(name)) { notifying }
         // Longer writes are fine but not needed; ask anyway, commands then go out in one piece.
         g.requestMtu(185)
         delay(300)

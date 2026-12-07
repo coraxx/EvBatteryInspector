@@ -20,12 +20,12 @@ enum OBDError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .timeout: "Keine Antwort vom Dongle (Zeitüberschreitung)."
+        case .timeout: L.obdTimeout
         case .notConnected(let why): why
-        case .adapter(let text): "Dongle meldet: \(text)"
-        case .negative(let code): String(format: "Steuergerät lehnt ab (NRC %02X).", code)
-        case .noData: "Keine Daten vom Fahrzeug."
-        case .malformed(let text): "Unerwartete Antwort: \(text)"
+        case .adapter(let text): L.obdAdapter(text)
+        case .negative(let code): L.obdNegative(String(format: "%02X", code))
+        case .noData: L.obdNoData
+        case .malformed(let text): L.obdMalformed(text)
         }
     }
 }
@@ -45,7 +45,7 @@ final class ELMClient {
     /// Sends one command and returns everything up to the adapter's prompt.
     @discardableResult
     func send(_ command: String, timeout: Double = 4) async throws -> String {
-        guard transport.isOpen else { throw OBDError.notConnected("Verbindung zum Dongle getrennt.") }
+        guard transport.isOpen else { throw OBDError.notConnected(L.obdDisconnected) }
         buffer = ""
         transport.write(command + "\r")
         let raw = try await waitForPrompt(timeout: timeout)
@@ -57,7 +57,7 @@ final class ELMClient {
         let deadline = Date().addingTimeInterval(timeout)
         while !buffer.contains(">") {
             if Date() > deadline { throw OBDError.timeout }
-            guard transport.isOpen else { throw OBDError.notConnected("Verbindung zum Dongle getrennt.") }
+            guard transport.isOpen else { throw OBDError.notConnected(L.obdDisconnected) }
             try await Task.sleep(nanoseconds: 4_000_000)
         }
         let raw = buffer.replacingOccurrences(of: ">", with: "")
@@ -120,7 +120,7 @@ final class ELMClient {
 
     /// Listens to broadcast traffic for a while (STN adapters) and returns the raw frame lines.
     func monitor(seconds: Double) async throws -> [String] {
-        guard transport.isOpen else { throw OBDError.notConnected("Verbindung zum Dongle getrennt.") }
+        guard transport.isOpen else { throw OBDError.notConnected(L.obdDisconnected) }
         buffer = ""
         transport.write("STM\r")
         try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
@@ -129,8 +129,8 @@ final class ELMClient {
         let lines = raw.components(separatedBy: CharacterSet(charactersIn: "\r\n"))
             .map { $0.replacingOccurrences(of: " ", with: "").uppercased() }
             .filter { !$0.isEmpty }
-        log("> STM  < \(lines.count) Zeilen")
-        if lines.count <= 2, let first = lines.first, first.contains("?") { throw OBDError.adapter("STM wird nicht unterstützt") }
+        log("> STM  < \(lines.count) lines")
+        if lines.count <= 2, let first = lines.first, first.contains("?") { throw OBDError.adapter("STM not supported") }
         return lines
     }
 

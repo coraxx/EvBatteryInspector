@@ -8,6 +8,8 @@ current and charge level, live and as recordings over time.
 - **Open source** under the [MIT licence](LICENSE).
 - **iOS** (with CarPlay) in [`iOS/`](iOS), **Android** in [`Android/`](Android). Both apps
   share the same vehicle support, screens and file formats.
+- **13 languages:** English, German, French, Spanish, Italian, Dutch, Norwegian, Swedish,
+  Danish, Finnish, Polish, Portuguese and Czech.
 
 ## Supported vehicles
 
@@ -46,11 +48,12 @@ and tested without an adapter.
 
 | Folder | Content |
 |---|---|
+| `i18n/` | All app texts in every language; `Tools/i18n/generate.py` writes the iOS and Android files |
 | `vehicles/` | One JSON file per vehicle platform, shared by both apps ([format](vehicles/README.md)) |
 | `iOS/` | SwiftUI app with CarPlay |
 | `Android/` | Kotlin / Jetpack Compose app |
 | `Logs/` | Anonymised OBD logs and recordings from real cars and the demo mode, used for testing |
-| `Tools/` | Helper scripts: `anonymize-logs.py`, `replay/` (plays logs through the vehicle files) |
+| `Tools/` | Helper scripts: `anonymize-logs.py`, `replay/` (plays logs through the vehicle files), `i18n/` |
 | `Design/` | App icon source |
 
 ## Contributing

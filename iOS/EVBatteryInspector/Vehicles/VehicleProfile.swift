@@ -7,9 +7,16 @@ protocol VehicleProfile: AnyObject {
     func poll(_ client: ELMClient, previous: BatterySnapshot, cycle: Int) async throws -> BatterySnapshot
 }
 
-enum ProfileStatus: String {
-    case community = "Community-Daten, ungetestet"
-    case experimental = "Experimentell"
+enum ProfileStatus {
+    case community
+    case experimental
+
+    var text: String {
+        switch self {
+        case .community: L.profileStatusCommunity
+        case .experimental: L.profileStatusExperimental
+        }
+    }
 }
 
 /// What the app shows about a platform, plus how to build its profile and its demo car.
@@ -26,6 +33,8 @@ struct ProfileInfo: Identifiable {
     let scanRx: String
     let scanProtocol: String
     let demo: SimulatedCar
+    /// Where the identifiers come from, shown under "About".
+    let sources: [String]
     let make: @MainActor (_ nominalKWh: Double?) -> VehicleProfile
 
     /// Every vehicle file bundled with the app (vehicles/*.vehicle.json), Smart Car first.
@@ -59,6 +68,7 @@ struct ProfileInfo: Identifiable {
         scanTx = def.scan.tx
         scanRx = def.scan.rx
         scanProtocol = def.scan.protocol
+        sources = def.sources ?? []
         switch def.demo.kind {
         case "meb": demo = .meb
         case "tesla": demo = .tesla

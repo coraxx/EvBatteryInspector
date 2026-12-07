@@ -107,13 +107,13 @@ final class BLEScanner: NSObject, CBCentralManagerDelegate {
             case .poweredOn: startIfReady()
             case .unauthorized:
                 wantScan = false
-                report("Die App darf Bluetooth nicht nutzen. In den iOS-Einstellungen › EV Battery erlauben.")
+                report(L.bleUnauthorized)
             case .poweredOff:
                 wantScan = false
-                report("Bluetooth ist ausgeschaltet.")
+                report(L.bleOff)
             case .unsupported:
                 wantScan = false
-                report("Dieses Gerät kann kein Bluetooth LE.")
+                report(L.bleUnsupported)
             default: break
             }
         }
@@ -158,24 +158,24 @@ final class BLETransport: NSObject, OBDTransport, CBCentralManagerDelegate, CBPe
     func open() async throws {
         let central = CBCentralManager(delegate: self, queue: .main)
         self.central = central
-        try await wait(5, "Bluetooth ist nicht bereit. Ist es eingeschaltet und für die App erlaubt?") { central.state == .poweredOn }
+        try await wait(5, L.bleNotReady) { central.state == .poweredOn }
         guard let peripheral = central.retrievePeripherals(withIdentifiers: [id]).first else {
-            throw OBDError.notConnected("\(name) nicht gefunden. Unter „Verbindung“ neu suchen.")
+            throw OBDError.notConnected(L.bleNotFound(name))
         }
         self.peripheral = peripheral
         peripheral.delegate = self
         central.connect(peripheral)
-        try await wait(12, "\(name) antwortet nicht. Dongle eingesteckt, Zündung an?") { self.connected }
+        try await wait(12, L.bleNoAnswer(name)) { self.connected }
         peripheral.discoverServices(nil)
-        try await wait(8, "\(name): Dienste nicht lesbar.") { self.servicesDone }
+        try await wait(8, L.bleNoServices(name)) { self.servicesDone }
         guard let pick = BLELayout.pick(peripheral.services ?? []) else {
             close()
-            throw OBDError.notConnected("\(name) ist kein bekannter OBD-Adapter (keine serielle Schnittstelle gefunden).")
+            throw OBDError.notConnected(L.bleNotObd(name))
         }
         notifyChar = pick.notify
         writeChar = pick.write
         peripheral.setNotifyValue(true, for: pick.notify)
-        try await wait(5, "\(name): Benachrichtigungen lassen sich nicht einschalten.") { self.notifying }
+        try await wait(5, L.bleNoNotify(name)) { self.notifying }
         isOpen = true
     }
 
@@ -221,8 +221,8 @@ final class BLETransport: NSObject, OBDTransport, CBCentralManagerDelegate, CBPe
 
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
         MainActor.assumeIsolated {
-            if central.state == .unauthorized { failure = "Die App darf Bluetooth nicht nutzen. In den iOS-Einstellungen › EV Battery erlauben." }
-            if central.state == .poweredOff { failure = "Bluetooth ist ausgeschaltet."; isOpen = false }
+            if central.state == .unauthorized { failure = L.bleUnauthorized }
+            if central.state == .poweredOff { failure = L.bleOff; isOpen = false }
         }
     }
 
@@ -231,8 +231,8 @@ final class BLETransport: NSObject, OBDTransport, CBCentralManagerDelegate, CBPe
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        let text = error?.localizedDescription ?? "unbekannt"
-        MainActor.assumeIsolated { failure = "Verbindung mit \(name) fehlgeschlagen (\(text))." }
+        let text = error?.localizedDescription ?? L.commonUnknown
+        MainActor.assumeIsolated { failure = L.bleConnectFailed(name, text) }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
@@ -262,7 +262,7 @@ final class BLETransport: NSObject, OBDTransport, CBCentralManagerDelegate, CBPe
         let ok = error == nil && characteristic.isNotifying
         let text = error?.localizedDescription
         MainActor.assumeIsolated {
-            if ok { notifying = true } else { failure = "\(name): Benachrichtigungen abgelehnt (\(text ?? "unbekannt"))." }
+            if ok { notifying = true } else { failure = L.bleNotifyRefused(name, text ?? L.commonUnknown) }
         }
     }
 

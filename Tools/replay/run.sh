@@ -10,7 +10,7 @@ SRC=iOS/EVBatteryInspector
 BIN=${TMPDIR:-/tmp}/evbi-replay
 swiftc -O -swift-version 5 -o $BIN Tools/replay/main.swift $SRC/OBD/ELMClient.swift \
   $SRC/Model/BatterySnapshot.swift $SRC/Vehicles/VehicleProfile.swift $SRC/Vehicles/VehicleDefinition.swift \
-  $SRC/Vehicles/TeslaProfile.swift $SRC/OBD/SimulatedTransport.swift 2>&1 | grep -v "warning" || true
+  $SRC/Vehicles/TeslaProfile.swift $SRC/OBD/SimulatedTransport.swift $SRC/Localization/L.swift 2>&1 | grep -v "warning" || true
 [ -x $BIN ] || exit 1
 LOGS=(Logs/obd-log-*.txt Tools/replay/obd-log-*.txt)
 case $MODE in

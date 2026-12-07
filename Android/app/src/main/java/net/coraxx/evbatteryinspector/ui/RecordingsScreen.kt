@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.ui
 
+import net.coraxx.evbatteryinspector.i18n.L
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,21 +65,21 @@ fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> 
     val context = LocalContext.current
     val recordings = AppModel.recordings.recordings
     var confirmDelete by remember { mutableStateOf<RecordingMeta?>(null) }
-    Screen("Aufnahmen") {
+    Screen(L.recTitle) {
         item {
-            Section("Aktuelle Sitzung") {
+            Section(L.recCurrent) {
                 Row(Modifier.fillMaxWidth().clickable(onClick = openHistory).padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.ShowChart, null, tint = Theme.accent)
                     Spacer(Modifier.width(12.dp))
-                    Text(if (AppModel.history.isEmpty()) "Noch keine Daten" else "Verlauf seit Verbindungsstart")
+                    Text(if (AppModel.history.isEmpty()) L.commonNoData else L.recSinceStart)
                 }
             }
         }
         item {
-            Section("Gespeichert") {
+            Section(L.recSaved, info = L.recSavedInfo) {
                 if (recordings.isEmpty()) {
-                    Text("Jede Sitzung wird automatisch aufgenommen und erscheint hier.", color = Theme.secondary,
+                    Text(L.recEmpty, color = Theme.secondary,
                         modifier = Modifier.padding(vertical = 10.dp))
                 }
                 recordings.forEachIndexed { i, meta ->
@@ -93,12 +94,12 @@ fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> 
     confirmDelete?.let { meta ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("Aufnahme löschen?") },
+            title = { Text(L.recDeleteConfirm) },
             text = { Text("${dateTimeText(meta.start)} · ${meta.profileName}") },
             confirmButton = {
-                TextButton(onClick = { AppModel.recordings.delete(meta); confirmDelete = null }) { Text("Löschen", color = Theme.red) }
+                TextButton(onClick = { AppModel.recordings.delete(meta); confirmDelete = null }) { Text(L.commonDelete, color = Theme.red) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(L.commonCancel) } },
         )
     }
 }
@@ -120,18 +121,18 @@ private fun RecordingRow(meta: RecordingMeta, onOpen: () -> Unit, onShare: () ->
                 Text(durationText(meta.durationSeconds), color = Theme.secondary, style = MaterialTheme.typography.bodySmall.merge(Tabular))
             }
             Text(meta.profileName, style = MaterialTheme.typography.bodyMedium)
-            Text((listOf(meta.vin ?: "VIN unbekannt") + listOfNotNull(meta.odometerKm?.let { fmt(it, 0, "km") })).joinToString(" · "),
+            Text((listOf(meta.vin ?: L.recVinUnknown) + listOfNotNull(meta.odometerKm?.let { fmt(it, 0, "km") })).joinToString(" · "),
                 color = Theme.secondary, style = MaterialTheme.typography.bodySmall.merge(Tabular), maxLines = 1)
             if (summary.isNotEmpty()) {
                 Text(summary, color = Theme.secondary, style = MaterialTheme.typography.bodySmall.merge(Tabular), maxLines = 1)
             }
         }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Mehr", tint = Theme.secondary) }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, L.commonMore, tint = Theme.secondary) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("Teilen") }, leadingIcon = { Icon(Icons.Default.Share, null) },
+                DropdownMenuItem(text = { Text(L.commonShare) }, leadingIcon = { Icon(Icons.Default.Share, null) },
                     onClick = { menu = false; onShare() })
-                DropdownMenuItem(text = { Text("Löschen", color = Theme.red) }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = Theme.red) },
+                DropdownMenuItem(text = { Text(L.commonDelete, color = Theme.red) }, leadingIcon = { Icon(Icons.Default.Delete, null, tint = Theme.red) },
                     onClick = { menu = false; onDelete() })
             }
         }
@@ -184,7 +185,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
 
     Screen(dateTimeText(meta.start), onBack = onBack, actions = {
         IconButton(onClick = { share(context, AppModel.recordings.exportFile(meta, AppModel.cacheDir)) }) {
-            Icon(Icons.Default.Share, "Teilen")
+            Icon(Icons.Default.Share, L.commonShare)
         }
     }, bottom = {
         if (snapshots.size > 1) {
@@ -197,7 +198,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { playing = !playing }) {
-                        Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, if (playing) "Pause" else "Abspielen",
+                        Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, if (playing) L.recPause else L.recPlay,
                             tint = Theme.accent, modifier = Modifier.size(28.dp))
                     }
                     Column {
@@ -229,16 +230,16 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
                         if (meta.isDemo) Text("Demo", color = Theme.yellow, style = MaterialTheme.typography.bodySmall)
                     }
                     val info = MaterialTheme.typography.bodyMedium.merge(Tabular)
-                    Text("VIN: ${meta.vin ?: "unbekannt"}", color = Theme.secondary, style = info)
-                    meta.odometerKm?.let { Text("Kilometerstand: ${fmt(it, 0, "km")}", color = Theme.secondary, style = info) }
-                    Text("Dauer: ${durationText(meta.durationSeconds)} · ${meta.samples} Messpunkte", color = Theme.secondary, style = info)
+                    Text(L.recVin(meta.vin ?: L.commonUnknown), color = Theme.secondary, style = info)
+                    meta.odometerKm?.let { Text(L.recOdometer(fmt(it, 0, "km")), color = Theme.secondary, style = info) }
+                    Text(L.recDuration(durationText(meta.durationSeconds), meta.samples), color = Theme.secondary, style = info)
                     if (totalKm >= 0.1) {
-                        Text("Strecke: ${fmt(totalKm, if (kmFromSpeed) 1 else 0, "km")}" + if (kmFromSpeed) "" else " (laut Kilometerstand)",
+                        Text(if (kmFromSpeed) L.recDistance(fmt(totalKm, 1, "km")) else L.recDistanceOdo(fmt(totalKm, 0, "km")),
                             color = Theme.secondary, style = info)
                     }
                     energyKWh?.let { e ->
                         if (e > 0.05) {
-                            Text("Energie aus dem Akku: ${fmt(e, 2, "kWh")}" + (consumption?.let { " · ${fmt(it, 1, "kWh/100 km")}" } ?: ""),
+                            Text(L.recEnergy(fmt(e, 2, "kWh")) + (consumption?.let { " · ${fmt(it, 1, "kWh/100 km")}" } ?: ""),
                                 color = Theme.secondary, style = info)
                         }
                     }
@@ -261,7 +262,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
                 Card {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${if (showSOC) "SoC" else "Zell-Delta"} über ${if (useKm) "Strecke" else "Zeit"}",
+                            Text(if (showSOC) (if (useKm) L.recSocOverDistance else L.recSocOverTime) else (if (useKm) L.recDeltaOverDistance else L.recDeltaOverTime),
                                 fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             SingleChoiceSegmentedButtonRow(Modifier.width(140.dp)) {
                                 SegmentedButton(showSOC, { showSOC = true }, SegmentedButtonDefaults.itemShape(0, 2), colors = segmentColors, icon = {}) { Text("SoC") }
@@ -276,7 +277,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
             }
             item { HeatmapCard(current, pins) }
         } else if (loaded) {
-            item { Card { Text("Diese Aufnahme enthält keine lesbaren Daten.", color = Theme.secondary) } }
+            item { Card { Text(L.recNoData, color = Theme.secondary) } }
         } else {
             item { Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
         }

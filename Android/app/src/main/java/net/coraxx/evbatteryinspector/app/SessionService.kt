@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.app
 
+import net.coraxx.evbatteryinspector.i18n.L
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
@@ -39,8 +40,8 @@ class SessionService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Aufnahme", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Wird angezeigt, solange die App mit dem Auto verbunden ist."
+                NotificationChannel(CHANNEL, L.serviceChannel, NotificationManager.IMPORTANCE_LOW).apply {
+                    description = L.serviceChannelInfo
                 })
         }
         val open = PendingIntent.getActivity(
@@ -48,7 +49,7 @@ class SessionService : Service() {
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("EV Battery Inspector")
-            .setContentText("Verbunden – die Sitzung wird aufgenommen.")
+            .setContentText(L.serviceText)
             .setOngoing(true)
             .setContentIntent(open)
             .build()
@@ -58,7 +59,7 @@ class SessionService : Service() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0)
         } catch (e: Exception) {
             // Not allowed right now (e.g. missing permission): the session still runs in the foreground.
-            AppModel.log("! Hintergrund-Aufnahme nicht möglich: ${e.message}")
+            AppModel.log("! Background recording not possible: ${e.message}")
             stopSelf()
             return START_NOT_STICKY
         }
@@ -97,7 +98,7 @@ class SessionService : Service() {
             try {
                 ContextCompat.startForegroundService(context, Intent(context, SessionService::class.java))
             } catch (e: Exception) {
-                AppModel.log("! Hintergrund-Aufnahme nicht möglich: ${e.message}")
+                AppModel.log("! Background recording not possible: ${e.message}")
             }
         }
 

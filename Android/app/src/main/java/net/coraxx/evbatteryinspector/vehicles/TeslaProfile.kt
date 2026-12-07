@@ -84,18 +84,18 @@ class TeslaProfile : VehicleProfile {
                     s.reportedTempMin = f.unsigned(24, 8) * 0.5 - 40
                 }
                 0x312 -> {
-                    s.set("Kühlung", "Pack-Temperatur min.", fmt(f.unsigned(44, 9) * 0.25 - 25, 1, "°C"))
-                    s.set("Kühlung", "Pack-Temperatur max.", fmt(f.unsigned(53, 9) * 0.25 - 25, 1, "°C"))
+                    s.setByKey("cooling", "packTempMin", fmt(f.unsigned(44, 9) * 0.25 - 25, 1, "°C"))
+                    s.setByKey("cooling", "packTempMax", fmt(f.unsigned(53, 9) * 0.25 - 25, 1, "°C"))
                 }
                 0x3D2 -> {
-                    s.set("Historie", "Energie entladen (gesamt)", fmt(f.unsigned(0, 32) * 0.001, 0, "kWh"))
-                    s.set("Historie", "Energie geladen (gesamt)", fmt(f.unsigned(32, 32) * 0.001, 0, "kWh"))
+                    s.setByKey("history", "energyDischarged", fmt(f.unsigned(0, 32) * 0.001, 0, "kWh"))
+                    s.setByKey("history", "energyCharged", fmt(f.unsigned(32, 32) * 0.001, 0, "kWh"))
                 }
                 0x261 -> if (f.unsigned(0, 2) == 1.0) s.aux12V = f.unsigned(32, 12) * 0.00544368
-                0x212 -> s.set("Sicherheit", "Isolationswiderstand", fmt(f.unsigned(19, 10) * 10, 0, "kΩ"))
+                0x212 -> s.setByKey("safety", "insulation", fmt(f.unsigned(19, 10) * 10, 0, "kΩ"))
                 0x252 -> {
-                    s.set("Grenzen", "Rekuperation max.", fmt(f.unsigned(0, 16) * 0.01, 0, "kW"))
-                    s.set("Grenzen", "Entladeleistung max.", fmt(f.unsigned(16, 16) * 0.013, 0, "kW"))
+                    s.setByKey("limits", "regenPowerMax", fmt(f.unsigned(0, 16) * 0.01, 0, "kW"))
+                    s.setByKey("limits", "dischargePowerMax", fmt(f.unsigned(16, 16) * 0.013, 0, "kW"))
                 }
             }
         }

@@ -27,6 +27,10 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
   allows it; record them in `NOTICE.md`. Do not mention or use data taken from closed commercial
   apps.
 - **Strings** shown to users are short; longer explanations belong behind an info button.
+  All app texts live in `i18n/strings.json` (give every language); run
+  `python3 Tools/i18n/generate.py` after editing, never edit the generated `Localizable.xcstrings`,
+  `L.swift`, `L.kt` or `values*/strings.xml` by hand. Vehicle value names are in
+  `vehicles/labels.json`. Log comments and CSV headers stay English.
 
 ## Testing
 

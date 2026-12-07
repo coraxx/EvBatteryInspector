@@ -21,7 +21,7 @@ struct OverviewView: View {
                 .padding(.bottom, 24)
             }
             .background(Theme.background)
-            .navigationTitle("Batterie")
+            .navigationTitle(L.overviewTitle)
         }
     }
 }
@@ -57,10 +57,10 @@ private struct StatusBar: View {
 
     private var text: String {
         switch model.phase {
-        case .live: model.notice ?? (model.isDemo ? "Demo-Daten" : "Live")
+        case .live: model.notice ?? (model.isDemo ? L.statusDemo : L.statusLive)
         case .connecting(let step): step
-        case .failed: "Fehler"
-        case .idle: "Nicht verbunden"
+        case .failed: L.statusError
+        case .idle: L.statusIdle
         }
     }
 }
@@ -80,17 +80,20 @@ private struct EmptyState: View {
                     ProgressView()
                     Text(step).foregroundStyle(.secondary)
                 } else {
-                    Text("Noch keine Daten").font(.title3.weight(.semibold))
+                    Text(L.commonNoData).font(.title3.weight(.semibold))
                     if case .failed(let why) = model.phase {
                         Text(why).font(.subheadline).foregroundStyle(.red).multilineTextAlignment(.center)
                     } else {
-                        Text("Dongle einstecken, Zündung einschalten und verbinden. Ohne Auto zeigt der Demo-Modus, wie es aussieht.")
-                            .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(L.overviewEmptyHint)
+                                .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            InfoButton(text: L.overviewEmptyInfo)
+                        }
                     }
-                    Button("Mit Adapter verbinden") { model.start(demo: false) }
+                    Button(L.overviewConnect) { model.start(demo: false) }
                         .buttonStyle(.borderedProminent).foregroundStyle(.black)
-                    Button("Demo starten") { model.start(demo: true) }
-                    Button("Fahrzeug wählen", action: showConnection).font(.subheadline).foregroundStyle(.secondary)
+                    Button(L.overviewDemo) { model.start(demo: true) }
+                    Button(L.overviewChooseVehicle, action: showConnection).font(.subheadline).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -127,14 +130,14 @@ struct HeroCard: View {
                             Text(powerText).font(.system(size: 28, weight: .semibold, design: .rounded)).monospacedDigit()
                         }
                         .foregroundStyle(flow?.charging == true ? Theme.accent : .primary)
-                        Text(flow?.label ?? "Leistung").font(.caption).foregroundStyle(.secondary)
+                        Text(flow?.label ?? L.valuePower).font(.caption).foregroundStyle(.secondary)
                     }
                     HStack(spacing: 16) {
-                        Small(label: "Spannung", value: fmt(snapshot.packVoltage, 1, "V"))
-                        Small(label: "Strom", value: fmt(snapshot.current.map(abs), 1, "A"))
+                        Small(label: L.valueVoltage, value: fmt(snapshot.packVoltage, 1, "V"))
+                        Small(label: L.valueCurrent, value: fmt(snapshot.current.map(abs), 1, "A"))
                     }
                     HStack(spacing: 16) {
-                        Small(label: snapshot.sohIsEstimate ? "SOH (geschätzt)" : "SOH", value: fmt(snapshot.soh, 1, "%"))
+                        Small(label: snapshot.sohIsEstimate ? L.valueSohEstimate : "SOH", value: fmt(snapshot.soh, 1, "%"))
                         if let bms = snapshot.soc, snapshot.socDisplay != nil {
                             Small(label: "SOC BMS", value: fmt(bms, 1, "%"))
                         }
@@ -142,6 +145,7 @@ struct HeroCard: View {
                 }
                 Spacer(minLength: 0)
             }
+            .overlay(alignment: .topTrailing) { InfoButton(text: L.valueOverviewInfo) }
         }
     }
 
@@ -151,8 +155,8 @@ struct HeroCard: View {
     /// pack (charging, or recuperating while the car moves), a white arrow while it comes out.
     private var flow: (symbol: String, label: String, charging: Bool)? {
         guard let p = snapshot.powerKW, abs(p) >= 0.05 else { return nil }
-        if p > 0 { return ("arrow.down", "Entladen", false) }
-        return ("bolt.fill", (snapshot.speedKmh ?? 0) > 1 ? "Rekuperation" : "Laden", true)
+        if p > 0 { return ("arrow.down", L.flowDischarging, false) }
+        return ("bolt.fill", (snapshot.speedKmh ?? 0) > 1 ? L.flowRegen : L.flowCharging, true)
     }
 }
 
@@ -173,9 +177,9 @@ struct StatRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Tile(title: "Zell-Delta", value: fmt(snapshot.cellDeltaMV, 0), unit: "mV", tint: deltaColor)
-            Tile(title: "Zelle min / max", value: "\(fmt(snapshot.cellMin, 3)) / \(fmt(snapshot.cellMax, 3))", unit: "V", tint: .primary)
-            Tile(title: "Temperatur", value: "\(fmt(snapshot.tempMin, 0)) – \(fmt(snapshot.tempMax, 0))", unit: "°C", tint: .primary)
+            Tile(title: L.valueCellDelta, value: fmt(snapshot.cellDeltaMV, 0), unit: "mV", tint: deltaColor)
+            Tile(title: L.valueCellMinMax, value: "\(fmt(snapshot.cellMin, 3)) / \(fmt(snapshot.cellMax, 3))", unit: "V", tint: .primary)
+            Tile(title: L.valueTemperature, value: "\(fmt(snapshot.tempMin, 0)) – \(fmt(snapshot.tempMax, 0))", unit: "°C", tint: .primary)
         }
     }
 

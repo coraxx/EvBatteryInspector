@@ -35,19 +35,19 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            Tab("Übersicht", systemImage: "square.grid.3x3.fill", value: 0) {
+            Tab(L.tabOverview, systemImage: "square.grid.3x3.fill", value: 0) {
                 OverviewView(showConnection: { tab = 3 })
             }
-            Tab("Details", systemImage: "list.bullet.rectangle", value: 1) {
+            Tab(L.tabDetails, systemImage: "list.bullet.rectangle", value: 1) {
                 DetailsView()
             }
-            Tab("Verlauf", systemImage: "chart.line.uptrend.xyaxis", value: 4) {
+            Tab(L.tabTrend, systemImage: "chart.line.uptrend.xyaxis", value: 4) {
                 TrendView()
             }
-            Tab("Aufnahmen", systemImage: "record.circle", value: 2) {
+            Tab(L.tabRecordings, systemImage: "record.circle", value: 2) {
                 RecordingsView()
             }
-            Tab("Verbindung", systemImage: "dot.radiowaves.left.and.right", value: 3) {
+            Tab(L.connectionTitle, systemImage: "dot.radiowaves.left.and.right", value: 3) {
                 ConnectionView()
             }
         }

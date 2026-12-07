@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.ui
 
+import net.coraxx.evbatteryinspector.i18n.L
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -49,6 +50,7 @@ sealed class Route {
     data class Playback(val meta: RecordingMeta) : Route()
     data class Points(val vehicle: Vehicle) : Route()
     object Diagnostics : Route()
+    object About : Route()
 }
 
 class MainActivity : ComponentActivity() {
@@ -105,12 +107,12 @@ class MainActivity : ComponentActivity() {
 
 private data class TabItem(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
-private val tabs = listOf(
-    TabItem("Übersicht", Icons.Default.GridView),
-    TabItem("Details", Icons.Default.ViewList),
-    TabItem("Verlauf", Icons.AutoMirrored.Filled.ShowChart),
-    TabItem("Aufnahmen", Icons.Default.FiberManualRecord),
-    TabItem("Verbindung", Icons.Default.Sensors),
+private val tabs get() = listOf(
+    TabItem(L.tabOverview, Icons.Default.GridView),
+    TabItem(L.tabDetails, Icons.Default.ViewList),
+    TabItem(L.tabTrend, Icons.AutoMirrored.Filled.ShowChart),
+    TabItem(L.tabRecordings, Icons.Default.FiberManualRecord),
+    TabItem(L.connectionTitle, Icons.Default.Sensors),
 )
 
 @Composable
@@ -156,12 +158,14 @@ private fun Root() {
                 is Route.Playback -> PlaybackScreen(route.meta, onBack = pop)
                 is Route.Points -> PointListScreen(route.vehicle, onBack = pop, openRecording = { stack.add(Route.Playback(it)) })
                 Route.Diagnostics -> DiagnosticsScreen(onBack = pop)
+                Route.About -> AboutScreen(onBack = pop)
                 null -> when (tab) {
                     0 -> OverviewScreen(showConnection = { tab = 4 }, startAdapter = startAdapter)
                     1 -> DetailsScreen()
                     2 -> TrendScreen(openPoints = { stack.add(Route.Points(it)) })
                     3 -> RecordingsScreen(openHistory = { stack.add(Route.History) }, openRecording = { stack.add(Route.Playback(it)) })
-                    else -> ConnectionScreen(startAdapter = startAdapter, askBluetooth = askBluetooth, openDiagnostics = { stack.add(Route.Diagnostics) })
+                    else -> ConnectionScreen(startAdapter = startAdapter, askBluetooth = askBluetooth, openDiagnostics = { stack.add(Route.Diagnostics) },
+                        openAbout = { stack.add(Route.About) })
                 }
             }
         }

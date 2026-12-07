@@ -40,7 +40,7 @@ struct RecordedSample: Codable {
     var tmax: Double?
     var odo: Double?        // odometer in km, only written when it changes
     var spd: Double?        // speed in km/h
-    var x: [[String]]?      // extra values as [group, label, value], only written when they change
+    var x: [[String]]?      // extra values as [group, label, value, groupKey, key], only written when they change
 
     init(_ s: BatterySnapshot, start: Date, extras: [Metric]?, odometer: Double?) {
         func r(_ value: Double?) -> Double? { value.map { ($0 * 1000).rounded() / 1000 } }
@@ -61,7 +61,7 @@ struct RecordedSample: Codable {
         tmax = r(s.reportedTempMax)
         odo = odometer
         spd = s.speedKmh.map { ($0 * 10).rounded() / 10 }
-        x = extras.map { $0.map { [$0.group, $0.label, $0.value] } }
+        x = extras.map { $0.map { m in [m.group, m.label, m.value] + (m.key.map { [m.groupKey ?? "", $0] } ?? []) } }
     }
 
     /// Rebuilds the full picture; extras carry over from the moment before.
@@ -86,7 +86,10 @@ struct RecordedSample: Codable {
         // Older recordings only kept the last reading for the whole session.
         s.odometerKm = odo ?? previous.odometerKm ?? meta.odometerKm
         s.speedKmh = spd
-        s.extras = x.map { $0.compactMap { $0.count == 3 ? Metric(group: $0[0], label: $0[1], value: $0[2]) : nil } } ?? previous.extras
+        s.extras = x.map { $0.compactMap { e in
+            guard e.count >= 3 else { return nil }
+            return Metric(group: e[0], label: e[1], value: e[2], groupKey: e.count >= 5 ? e[3] : nil, key: e.count >= 5 ? e[4] : nil)
+        } } ?? previous.extras
         return s
     }
 }

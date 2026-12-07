@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.vehicles
 
+import net.coraxx.evbatteryinspector.i18n.L
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
 import net.coraxx.evbatteryinspector.obd.ElmClient
 import net.coraxx.evbatteryinspector.obd.ObdError
@@ -11,9 +12,13 @@ interface VehicleProfile {
     suspend fun poll(client: ElmClient, previous: BatterySnapshot, cycle: Int): BatterySnapshot
 }
 
-enum class ProfileStatus(val text: String) {
-    Community("Community-Daten, ungetestet"),
-    Experimental("Experimentell"),
+enum class ProfileStatus {
+    Community, Experimental;
+
+    val text: String get() = when (this) {
+        Community -> L.profileStatusCommunity
+        Experimental -> L.profileStatusExperimental
+    }
 }
 
 /** What the app shows about a platform, plus how to build its profile and its demo car. */
@@ -23,6 +28,7 @@ class ProfileInfo(
     val models: String,
     val status: ProfileStatus,
     val note: String,
+    val sources: List<String>,
     /** Usable capacities to choose from when the car reports no state of health itself. */
     val nominalOptions: List<Double>,
     /** Request and answer address of the battery control unit, used as scan defaults. */
@@ -62,6 +68,7 @@ class ProfileInfo(
             models = def.models,
             status = if (def.status == "experimental") ProfileStatus.Experimental else ProfileStatus.Community,
             note = def.note[LabelCatalog.language] ?: def.note["en"] ?: "",
+            sources = def.sources,
             nominalOptions = def.nominalOptions,
             scanTx = def.scanTx,
             scanRx = def.scanRx,

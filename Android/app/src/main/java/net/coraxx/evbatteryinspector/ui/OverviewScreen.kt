@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.ui
 
+import net.coraxx.evbatteryinspector.i18n.L
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +50,7 @@ import kotlin.math.abs
 @Composable
 fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit) {
     val model = AppModel
-    Screen("Batterie") {
+    Screen(L.overviewTitle) {
         item { StatusBar(showConnection) }
         val s = model.snapshot
         if (s != null) {
@@ -73,10 +74,10 @@ private fun StatusBar(showConnection: () -> Unit) {
         Phase.Idle -> Color.Gray
     }
     val text = when (phase) {
-        Phase.Live -> model.notice ?: if (model.isDemo) "Demo-Daten" else "Live"
+        Phase.Live -> model.notice ?: if (model.isDemo) L.statusDemo else L.statusLive
         is Phase.Connecting -> phase.step
-        is Phase.Failed -> "Fehler"
-        Phase.Idle -> "Nicht verbunden"
+        is Phase.Failed -> L.statusError
+        Phase.Idle -> L.statusIdle
     }
     Row(
         Modifier.fillMaxWidth().background(Theme.card, RoundedCornerShape(50)).clickable(onClick = showConnection)
@@ -104,16 +105,19 @@ private fun EmptyState(showConnection: () -> Unit, startAdapter: () -> Unit) {
                 CircularProgressIndicator(color = Theme.accent)
                 Text(phase.step, color = Theme.secondary)
             } else {
-                Text("Noch keine Daten", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(L.commonNoData, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 if (phase is Phase.Failed) {
                     Text(phase.why, color = Theme.red, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    Text("Dongle einstecken, Zündung einschalten und verbinden. Ohne Auto zeigt der Demo-Modus, wie es aussieht.",
-                        color = Theme.secondary, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(L.overviewEmptyHint, Modifier.weight(1f, fill = false),
+                            color = Theme.secondary, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                        InfoButton(L.overviewEmptyInfo)
+                    }
                 }
-                Button(onClick = startAdapter, colors = accentButton) { Text("Mit Adapter verbinden") }
-                TextButton(onClick = { model.start(demo = true) }) { Text("Demo starten") }
-                TextButton(onClick = showConnection) { Text("Fahrzeug wählen", color = Theme.secondary) }
+                Button(onClick = startAdapter, colors = accentButton) { Text(L.overviewConnect) }
+                TextButton(onClick = { model.start(demo = true) }) { Text(L.overviewDemo) }
+                TextButton(onClick = showConnection) { Text(L.overviewChooseVehicle, color = Theme.secondary) }
             }
         }
     }
@@ -127,10 +131,11 @@ fun HeroCard(snapshot: BatterySnapshot) {
     // recuperating while the car moves), a white arrow while it comes out.
     val flow: Triple<Boolean, String, Boolean>? = when {
         p == null || abs(p) < 0.05 -> null
-        p > 0 -> Triple(false, "Entladen", false)
-        else -> Triple(true, if ((snapshot.speedKmh ?: 0.0) > 1) "Rekuperation" else "Laden", true)
+        p > 0 -> Triple(false, L.flowDischarging, false)
+        else -> Triple(true, if ((snapshot.speedKmh ?: 0.0) > 1) L.flowRegen else L.flowCharging, true)
     }
     Card {
+      Box {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             Box(Modifier.size(118.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(118.dp)) {
@@ -159,19 +164,21 @@ fun HeroCard(snapshot: BatterySnapshot) {
                         Text(fmt(p?.let { abs(it) }, 1, "kW"), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = tint,
                             style = Tabular)
                     }
-                    Text(flow?.second ?: "Leistung", color = Theme.secondary, style = MaterialTheme.typography.labelSmall)
+                    Text(flow?.second ?: L.valuePower, color = Theme.secondary, style = MaterialTheme.typography.labelSmall)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Small("Spannung", fmt(snapshot.packVoltage, 1, "V"))
-                    Small("Strom", fmt(snapshot.current?.let { abs(it) }, 1, "A"))
+                    Small(L.valueVoltage, fmt(snapshot.packVoltage, 1, "V"))
+                    Small(L.valueCurrent, fmt(snapshot.current?.let { abs(it) }, 1, "A"))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Small(if (snapshot.sohIsEstimate) "SOH (geschätzt)" else "SOH", fmt(snapshot.soh, 1, "%"))
+                    Small(if (snapshot.sohIsEstimate) L.valueSohEstimate else "SOH", fmt(snapshot.soh, 1, "%"))
                     val bms = snapshot.soc
                     if (bms != null && snapshot.socDisplay != null) Small("SOC BMS", fmt(bms, 1, "%"))
                 }
             }
         }
+        InfoButton(L.valueOverviewInfo, Modifier.align(Alignment.TopEnd))
+      }
     }
 }
 
@@ -193,9 +200,9 @@ fun StatRow(snapshot: BatterySnapshot) {
         else -> Theme.red
     }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Tile(Modifier.weight(1f), "Zell-Delta", fmt(d, 0), "mV", deltaColor)
-        Tile(Modifier.weight(1f), "Zelle min / max", "${fmt(snapshot.cellMin, 3)} / ${fmt(snapshot.cellMax, 3)}", "V", Color.White)
-        Tile(Modifier.weight(1f), "Temperatur", "${fmt(snapshot.tempMin, 0)} – ${fmt(snapshot.tempMax, 0)}", "°C", Color.White)
+        Tile(Modifier.weight(1f), L.valueCellDelta, fmt(d, 0), "mV", deltaColor)
+        Tile(Modifier.weight(1f), L.valueCellMinMax, "${fmt(snapshot.cellMin, 3)} / ${fmt(snapshot.cellMax, 3)}", "V", Color.White)
+        Tile(Modifier.weight(1f), L.valueTemperature, "${fmt(snapshot.tempMin, 0)} – ${fmt(snapshot.tempMax, 0)}", "°C", Color.White)
     }
 }
 

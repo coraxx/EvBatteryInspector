@@ -7,7 +7,18 @@
   "status": "experimental",
   "note": {
     "de": "Am Auto bestätigt: Zellen, Temperaturen, SOH, Kapazität, Strom und die SOC-Anzeige. SOC der Batterie, Restenergie und Grenzwerte sind noch nicht unabhängig geprüft.",
-    "en": "Confirmed on a real car: cells, temperatures, SOH, capacity, current and the displayed SOC. Battery SOC, remaining energy and limits are not independently checked yet."
+    "en": "Confirmed on a real car: cells, temperatures, SOH, capacity, current and the displayed SOC. Battery SOC, remaining energy and limits are not independently checked yet.",
+    "fr": "Confirmé sur une vraie voiture : cellules, températures, SOH, capacité, courant et SOC affiché. Le SOC de la batterie, l’énergie restante et les limites ne sont pas encore vérifiés de façon indépendante.",
+    "es": "Confirmado en un coche real: celdas, temperaturas, SOH, capacidad, corriente y SOC mostrado. El SOC de la batería, la energía restante y los límites aún no se han comprobado de forma independiente.",
+    "it": "Confermato su un’auto reale: celle, temperature, SOH, capacità, corrente e SOC visualizzato. SOC della batteria, energia residua e limiti non sono ancora verificati in modo indipendente.",
+    "nl": "Bevestigd op een echte auto: cellen, temperaturen, SOH, capaciteit, stroom en de getoonde SOC. De SOC van de accu, resterende energie en grenzen zijn nog niet onafhankelijk gecontroleerd.",
+    "nb": "Bekreftet på en ekte bil: celler, temperaturer, SOH, kapasitet, strøm og vist SOC. Batteriets SOC, gjenværende energi og grenser er ennå ikke uavhengig kontrollert.",
+    "sv": "Bekräftat på en riktig bil: celler, temperaturer, SOH, kapacitet, ström och visad SOC. Batteriets SOC, återstående energi och gränser är ännu inte oberoende kontrollerade.",
+    "da": "Bekræftet på en rigtig bil: celler, temperaturer, SOH, kapacitet, strøm og vist SOC. Batteriets SOC, resterende energi og grænser er endnu ikke uafhængigt kontrolleret.",
+    "fi": "Vahvistettu oikealla autolla: kennot, lämpötilat, SOH, kapasiteetti, virta ja näytetty SOC. Akun SOC:ta, jäljellä olevaa energiaa ja rajoja ei ole vielä tarkistettu itsenäisesti.",
+    "pl": "Potwierdzone na prawdziwym aucie: ogniwa, temperatury, SOH, pojemność, prąd i wyświetlany SOC. SOC akumulatora, pozostała energia i limity nie są jeszcze niezależnie sprawdzone.",
+    "pt": "Confirmado num carro real: células, temperaturas, SOH, capacidade, corrente e SOC mostrado. O SOC da bateria, a energia restante e os limites ainda não foram verificados de forma independente.",
+    "cs": "Ověřeno na skutečném autě: články, teploty, SOH, kapacita, proud a zobrazený SOC. SOC baterie, zbývající energie a limity zatím nejsou nezávisle ověřeny."
   },
   "nominalOptions": [],
   "scan": { "tx": "6B4", "rx": "694", "protocol": "6" },

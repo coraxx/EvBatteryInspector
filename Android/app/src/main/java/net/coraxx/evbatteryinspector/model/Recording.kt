@@ -76,7 +76,7 @@ object RecordedSample {
             .putOpt("tmin", r(s.reportedTempMin)).putOpt("tmax", r(s.reportedTempMax))
             .putOpt("odo", odometer).putOpt("spd", s.speedKmh?.let { (it * 10).roundToLong() / 10.0 })
         if (extras != null) {
-            o.put("x", JSONArray().also { a -> extras.forEach { a.put(JSONArray(listOf(it.group, it.label, it.value))) } })
+            o.put("x", JSONArray().also { a -> extras.forEach { m -> a.put(JSONArray(listOf(m.group, m.label, m.value) + (m.key?.let { listOf(m.groupKey ?: "", it) } ?: emptyList()))) } })
         }
         return o.toString()
     }
@@ -101,7 +101,7 @@ object RecordedSample {
             extras = o.optJSONArray("x")?.let { x ->
                 (0 until x.length()).mapNotNull { i ->
                     val a = x.getJSONArray(i).strings()
-                    if (a.size == 3) Metric(a[0], a[1], a[2]) else null
+                    if (a.size >= 3) Metric(a[0], a[1], a[2], a.getOrNull(3).takeIf { a.size >= 5 }, a.getOrNull(4)) else null
                 }
             } ?: previous.extras,
         )

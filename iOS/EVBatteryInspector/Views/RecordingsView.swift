@@ -9,11 +9,11 @@ struct RecordingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Aktuelle Sitzung") {
+                Section(L.recCurrent) {
                     NavigationLink {
                         HistoryView()
                     } label: {
-                        Label(model.history.isEmpty ? "Noch keine Daten" : "Verlauf seit Verbindungsstart",
+                        Label(model.history.isEmpty ? L.commonNoData : L.recSinceStart,
                               systemImage: "chart.xyaxis.line")
                     }
                 }
@@ -21,7 +21,7 @@ struct RecordingsView: View {
 
                 Section {
                     if model.recordings.recordings.isEmpty {
-                        Text("Jede Sitzung wird automatisch aufgenommen und erscheint hier.")
+                        Text(L.recEmpty)
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     ForEach(model.recordings.recordings) { meta in
@@ -31,21 +31,25 @@ struct RecordingsView: View {
                             RecordingRow(meta: meta)
                         }
                         .swipeActions(edge: .trailing) {
-                            Button("Löschen", systemImage: "trash", role: .destructive) { model.recordings.delete(meta) }
+                            Button(L.commonDelete, systemImage: "trash", role: .destructive) { model.recordings.delete(meta) }
                         }
                         .swipeActions(edge: .leading) {
-                            Button("Teilen", systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
+                            Button(L.commonShare, systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
                                 .tint(Theme.low)
                         }
                     }
                 } header: {
-                    Text("Gespeichert")
+                    HStack {
+                        Text(L.recSaved)
+                        Spacer()
+                        InfoButton(text: L.recSavedInfo).textCase(nil)
+                    }
                 }
                 .listRowBackground(Theme.card)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle("Aufnahmen")
+            .navigationTitle(L.recTitle)
             .sheet(item: $share) { ShareSheet(url: $0) }
         }
     }
@@ -82,7 +86,7 @@ private struct RecordingRow: View {
                 Text(durationText(meta.duration)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
             }
             Text(meta.profileName).font(.subheadline)
-            Text(([meta.vin ?? "VIN unbekannt"] + (meta.odometerKm.map { [fmt($0, 0, "km")] } ?? [])).joined(separator: " · "))
+            Text(([meta.vin ?? L.recVinUnknown] + (meta.odometerKm.map { [fmt($0, 0, "km")] } ?? [])).joined(separator: " · "))
                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
             Text(summary).font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -119,7 +123,7 @@ struct PlaybackView: View {
                     trendCard
                     HeatmapCard(snapshot: s, pins: pins)
                 } else if loaded {
-                    Card { Text("Diese Aufnahme enthält keine lesbaren Daten.").foregroundStyle(.secondary) }
+                    Card { Text(L.recNoData).foregroundStyle(.secondary) }
                 } else {
                     ProgressView().padding(.top, 40)
                 }
@@ -132,7 +136,7 @@ struct PlaybackView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
-            Button("Teilen", systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
+            Button(L.commonShare, systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
         }
         .sheet(item: $share) { ShareSheet(url: $0) }
         .safeAreaInset(edge: .bottom) { if snapshots.count > 1 { transport } }
@@ -164,14 +168,14 @@ struct PlaybackView: View {
                     if meta.isDemo { Text("Demo").font(.caption).foregroundStyle(.yellow) }
                 }
                 Group {
-                    Text("VIN: \(meta.vin ?? "unbekannt")")
-                    if let km = meta.odometerKm { Text("Kilometerstand: \(fmt(km, 0, "km"))") }
-                    Text("Dauer: \(durationText(meta.duration)) · \(meta.samples) Messpunkte")
+                    Text(L.recVin(meta.vin ?? L.commonUnknown))
+                    if let km = meta.odometerKm { Text(L.recOdometer(fmt(km, 0, "km"))) }
+                    Text(L.recDuration(durationText(meta.duration), meta.samples))
                     if totalKm >= 0.1 {
-                        Text("Strecke: \(fmt(totalKm, kmFromSpeed ? 1 : 0, "km"))" + (kmFromSpeed ? "" : " (laut Kilometerstand)"))
+                        Text(kmFromSpeed ? L.recDistance(fmt(totalKm, 1, "km")) : L.recDistanceOdo(fmt(totalKm, 0, "km")))
                     }
                     if let energyKWh, energyKWh > 0.05 {
-                        Text("Energie aus dem Akku: \(fmt(energyKWh, 2, "kWh"))" + (consumption.map { " · \(fmt($0, 1, "kWh/100 km"))" } ?? ""))
+                        Text(L.recEnergy(fmt(energyKWh, 2, "kWh")) + (consumption.map { " · \(fmt($0, 1, "kWh/100 km"))" } ?? ""))
                     }
                 }
                 .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
@@ -219,10 +223,10 @@ struct PlaybackView: View {
         return Card {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(trendShowsSOC ? "SoC über \(useKm ? "Strecke" : "Zeit")" : "Zell-Delta über \(useKm ? "Strecke" : "Zeit")")
+                    Text(trendShowsSOC ? (useKm ? L.recSocOverDistance : L.recSocOverTime) : (useKm ? L.recDeltaOverDistance : L.recDeltaOverTime))
                         .font(.subheadline.weight(.semibold))
                     Spacer()
-                    Picker("Wert", selection: $trendShowsSOC) {
+                    Picker(L.recValue, selection: $trendShowsSOC) {
                         Text("SoC").tag(true)
                         Text("Δ mV").tag(false)
                     }
@@ -236,7 +240,7 @@ struct PlaybackView: View {
                             .foregroundStyle(trendShowsSOC ? Theme.accent : Theme.high)
                     }
                     if !snapshots.isEmpty {
-                        RuleMark(x: .value("Jetzt", x(index))).foregroundStyle(.white.opacity(0.8))
+                        RuleMark(x: .value(L.recNow, x(index))).foregroundStyle(.white.opacity(0.8))
                     }
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
@@ -257,7 +261,7 @@ struct PlaybackView: View {
                 } label: {
                     Image(systemName: playing ? "pause.fill" : "play.fill").font(.title3).frame(width: 44, height: 32)
                 }
-                .accessibilityLabel(playing ? "Pause" : "Abspielen")
+                .accessibilityLabel(playing ? L.recPause : L.recPlay)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(current?.timestamp.formatted(date: .omitted, time: .standard) ?? "")
                         .font(.subheadline.monospacedDigit())
@@ -267,7 +271,7 @@ struct PlaybackView: View {
                 }
                 Spacer()
                 Text("\(index + 1) / \(snapshots.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                Picker("Tempo", selection: $speed) {
+                Picker(L.recPlaybackSpeed, selection: $speed) {
                     Text("1×").tag(1.0)
                     Text("10×").tag(10.0)
                     Text("60×").tag(60.0)

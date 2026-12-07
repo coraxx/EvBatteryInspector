@@ -152,8 +152,8 @@ class SessionSummary {
     fun point(id: String): LogPoint? {
         val first = first ?: return null
         val last = last ?: return null
-        fun number(group: String, label: String): Double? {
-            val text = last.extras.firstOrNull { it.group == group && it.label == label }?.value ?: return null
+        fun number(key: String): Double? {
+            val text = last.extra(key)?.value ?: return null
             return text.takeWhile { it.isDigit() }.toDoubleOrNull()
         }
         val socEnd = last.socDisplay ?: last.soc
@@ -171,12 +171,12 @@ class SessionSummary {
         return LogPoint(
             id = id, date = first.timestamp, duration = (last.timestamp - first.timestamp) / 1000.0, kind = kind,
             odometerKm = last.odometerKm, soh = if (last.sohIsEstimate) null else last.soh,
-            sohResistance = number("Batterie", "SOH (Innenwiderstand)"),
-            capacityKWh = last.capacityKWh, cycles = number("Batterie", "Vollzyklen"),
+            sohResistance = number("sohResistance"),
+            capacityKWh = last.capacityKWh, cycles = number("fullCycles"),
             cellDeltaMV = if (calmDeltaCount > 0) calmDeltaSum / calmDeltaCount else if (deltaCount > 0) deltaSum / deltaCount else null,
             tempC = if (tempCount > 0) tempSum / tempCount else null,
             aux12V = last.aux12V,
-            software = last.extras.firstOrNull { it.label == "Software Fahrzeugsteuerung" }?.value,
+            software = last.extra("unitSoftware")?.value,
             socStart = socStart, socEnd = socEnd,
             kmDriven = km?.takeIf { it >= 1 },
             energyKWh = energy, maxChargeKW = if (kind == PointKind.Charge) maxChargeKW else null,
@@ -290,15 +290,15 @@ class GarageStore(base: File) {
 
     fun exportCSV(vehicle: Vehicle, cache: File): File? {
         val text = StringBuilder(
-            "Datum;Art;km-Stand;SOH %;SOH Innenwiderstand %;Kapazität kWh;Vollzyklen;Zell-Delta mV;Akkutemperatur °C;12 V;" +
-                "SOC Start %;SOC Ende %;Strecke km;Energie kWh;Verbrauch kWh/100 km;Ladeleistung max. kW;Software\n")
+            "Date;Kind;Odometer km;SOH %;SOH resistance %;Capacity kWh;Full cycles;Cell delta mV;Battery temp °C;12 V;" +
+                "SOC start %;SOC end %;Distance km;Energy kWh;Consumption kWh/100 km;Max. charge power kW;Software\n")
         for (p in points(vehicle.id)) {
             text.append(listOf(isoDate(p.date), p.kind.raw, plain(p.odometerKm, 0), plain(p.soh, 1), plain(p.sohResistance, 0),
                 plain(p.capacityKWh, 2), plain(p.cycles, 0), plain(p.cellDeltaMV, 1), plain(p.tempC, 1), plain(p.aux12V, 2),
                 plain(p.socStart, 1), plain(p.socEnd, 1), plain(p.kmDriven, 0), plain(p.energyKWh, 2), plain(p.consumption, 1),
                 plain(p.maxChargeKW, 1), p.software ?: "").joinToString(";")).append("\n")
         }
-        val file = File(cache, "verlauf-${vehicle.id}.csv")
+        val file = File(cache, "history-${vehicle.id}.csv")
         return try { file.writeText(text.toString()); file } catch (_: Exception) { null }
     }
 

@@ -51,7 +51,7 @@ final class ExternalAccessoryTransport: NSObject, OBDTransport, @preconcurrency 
     func open() async throws {
         guard let session = EASession(accessory: accessory, forProtocol: protocolString),
               let input = session.inputStream, let output = session.outputStream else {
-            throw OBDError.notConnected("Sitzung mit \(accessory.name) konnte nicht geöffnet werden (\(protocolString)).")
+            throw OBDError.notConnected(L.obdSessionFailed(accessory.name, protocolString))
         }
         self.session = session
         for stream in [input, output] as [Stream] {

@@ -19,7 +19,24 @@ contains and what never leaves your phone.
   `python3 Tools/anonymize-logs.py <folder-with-logs> <output-folder>`. That shortens the
   vehicle identification number to its first 11 characters. Do not post the full VIN.
 
-## 2. Code
+## 2. Translations
+
+The apps are available in English, German, French, Spanish, Italian, Dutch, Norwegian, Swedish,
+Danish, Finnish, Polish, Portuguese and Czech. Corrections and new languages are welcome, and they
+need no Swift or Kotlin either:
+
+- All app texts are in [`i18n/strings.json`](i18n/strings.json), one entry per text with one line
+  per language. Add or fix the text there, then run `python3 Tools/i18n/generate.py`; it writes the
+  iOS and Android files. Keep `{0}`, `{1}` placeholders as they are.
+- A new language: add its code to `languages` and a text for every entry. A missing text falls back
+  to English; the generator lists how many are missing per language. Also add it to `labels.json` and each vehicle's `note` (below), and to
+  `knownRegions` in the Xcode project.
+- Names of the extra vehicle values are in [`vehicles/labels.json`](vehicles/labels.json); the short
+  note per vehicle is the `note` in each `vehicles/*.vehicle.json`.
+- Keep texts short: they must fit on a phone. Longer explanations belong in the texts behind the ⓘ
+  buttons (keys ending in `.info`).
+
+## 3. Code
 
 Pull requests for iOS, Android or both are welcome.
 

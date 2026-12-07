@@ -6,6 +6,9 @@ struct Metric: Identifiable, Hashable {
     let group: String
     let label: String
     let value: String
+    /// Keys from vehicles/labels.json, so code can find a value whatever language it is shown in.
+    var groupKey: String? = nil
+    var key: String? = nil
 }
 
 /// Everything known about the pack at one moment. Missing values stay nil.
@@ -50,10 +53,18 @@ struct BatterySnapshot {
     var tempMin: Double? { temperatures.min() ?? reportedTempMin }
     var tempMax: Double? { temperatures.max() ?? reportedTempMax }
 
-    mutating func set(_ group: String, _ label: String, _ value: String) {
-        let m = Metric(group: group, label: label, value: value)
+    mutating func set(_ group: String, _ label: String, _ value: String, groupKey: String? = nil, key: String? = nil) {
+        let m = Metric(group: group, label: label, value: value, groupKey: groupKey, key: key)
         if let i = extras.firstIndex(where: { $0.id == m.id }) { extras[i] = m } else { extras.append(m) }
     }
+
+    /// Sets an extra value by its keys in vehicles/labels.json, named in the user's language.
+    mutating func set(groupKey: String, key: String, _ value: String, labels: LabelCatalog = .shared) {
+        set(labels.group(groupKey), labels.label(key), value, groupKey: groupKey, key: key)
+    }
+
+    /// The extra value with this label key, e.g. "fullCycles".
+    func extra(_ key: String) -> Metric? { extras.first { $0.key == key } }
 }
 
 /// One point of the session history used for charts and CSV export.

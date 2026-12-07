@@ -76,18 +76,18 @@ final class TeslaProfile: VehicleProfile {
                     s.reportedTempMin = f.unsigned(24, 8) * 0.5 - 40
                 }
             case 0x312:
-                s.set("Kühlung", "Pack-Temperatur min.", fmt(f.unsigned(44, 9) * 0.25 - 25, 1, "°C"))
-                s.set("Kühlung", "Pack-Temperatur max.", fmt(f.unsigned(53, 9) * 0.25 - 25, 1, "°C"))
+                s.set(groupKey: "cooling", key: "packTempMin", fmt(f.unsigned(44, 9) * 0.25 - 25, 1, "°C"))
+                s.set(groupKey: "cooling", key: "packTempMax", fmt(f.unsigned(53, 9) * 0.25 - 25, 1, "°C"))
             case 0x3D2:
-                s.set("Historie", "Energie entladen (gesamt)", fmt(f.unsigned(0, 32) * 0.001, 0, "kWh"))
-                s.set("Historie", "Energie geladen (gesamt)", fmt(f.unsigned(32, 32) * 0.001, 0, "kWh"))
+                s.set(groupKey: "history", key: "energyDischarged", fmt(f.unsigned(0, 32) * 0.001, 0, "kWh"))
+                s.set(groupKey: "history", key: "energyCharged", fmt(f.unsigned(32, 32) * 0.001, 0, "kWh"))
             case 0x261:
                 if f.unsigned(0, 2) == 1 { s.aux12V = f.unsigned(32, 12) * 0.00544368 }
             case 0x212:
-                s.set("Sicherheit", "Isolationswiderstand", fmt(f.unsigned(19, 10) * 10, 0, "kΩ"))
+                s.set(groupKey: "safety", key: "insulation", fmt(f.unsigned(19, 10) * 10, 0, "kΩ"))
             case 0x252:
-                s.set("Grenzen", "Rekuperation max.", fmt(f.unsigned(0, 16) * 0.01, 0, "kW"))
-                s.set("Grenzen", "Entladeleistung max.", fmt(f.unsigned(16, 16) * 0.013, 0, "kW"))
+                s.set(groupKey: "limits", key: "regenPowerMax", fmt(f.unsigned(0, 16) * 0.01, 0, "kW"))
+                s.set(groupKey: "limits", key: "dischargePowerMax", fmt(f.unsigned(16, 16) * 0.013, 0, "kW"))
             default:
                 break
             }

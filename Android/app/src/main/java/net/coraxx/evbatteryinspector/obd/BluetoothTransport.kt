@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.obd
 
+import net.coraxx.evbatteryinspector.i18n.L
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -32,8 +33,8 @@ class BluetoothTransport(private val context: Context, private val address: Stri
     private var reader: Thread? = null
 
     override suspend fun open() {
-        val adapter = adapter(context) ?: throw ObdError.NotConnected("Dieses Gerät hat kein Bluetooth.")
-        if (!adapter.isEnabled) throw ObdError.NotConnected("Bluetooth ist ausgeschaltet.")
+        val adapter = adapter(context) ?: throw ObdError.NotConnected(L.obdNoBluetooth)
+        if (!adapter.isEnabled) throw ObdError.NotConnected(L.bleOff)
         val device: BluetoothDevice = adapter.getRemoteDevice(address)
         val opened = withContext(Dispatchers.IO) {
             // A running discovery slows the connect down. Stopping it needs BLUETOOTH_SCAN on
@@ -61,7 +62,7 @@ class BluetoothTransport(private val context: Context, private val address: Stri
                 }
             }
             throw ObdError.NotConnected(
-                "Verbindung mit ${device.name ?: address} fehlgeschlagen. Dongle eingesteckt, Zündung an? (${last?.message ?: "unbekannt"})")
+                L.btConnectFailed(device.name ?: address, last?.message ?: L.commonUnknown))
         }
         socket = opened
         isOpen = true

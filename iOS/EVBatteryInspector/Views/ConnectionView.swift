@@ -7,89 +7,90 @@ struct ConnectionView: View {
         @Bindable var model = model
         NavigationStack {
             List {
-                Section("Fahrzeug") {
-                    Picker("Profil", selection: calm($model.profileID)) {
+                Section(L.connectionVehicle) {
+                    Picker(L.connectionProfile, selection: calm($model.profileID)) {
                         ForEach(ProfileInfo.all) { Text($0.name).tag($0.id) }
                     }
                     .disabled(model.phase != .idle && !isFailed)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(model.profileInfo.models).font(.subheadline)
-                        Text(model.profileInfo.status.rawValue).font(.caption).foregroundStyle(.yellow)
-                        if !model.profileInfo.note.isEmpty {
-                            Text(model.profileInfo.note).font(.caption).foregroundStyle(.secondary)
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(model.profileInfo.models).font(.subheadline)
+                            Text(model.profileInfo.status.text).font(.caption).foregroundStyle(.yellow)
                         }
+                        Spacer(minLength: 0)
+                        if !model.profileInfo.note.isEmpty { InfoButton(text: model.profileInfo.note) }
                     }
                     if !model.profileInfo.nominalOptions.isEmpty {
-                        Picker("Nennkapazität (netto)", selection: $model.nominalKWh) {
-                            ForEach(model.profileInfo.nominalOptions, id: \.self) { Text("\(Int($0)) kWh").tag($0) }
+                        HStack {
+                            Picker(L.connectionNominalCapacity, selection: $model.nominalKWh) {
+                                ForEach(model.profileInfo.nominalOptions, id: \.self) { Text(verbatim: "\(Int($0)) kWh").tag($0) }
+                            }
+                            InfoButton(text: L.connectionNominalCapacityInfo)
                         }
                     }
                 }
                 .listRowBackground(Theme.card)
 
                 Section {
-                    Picker("Adapter", selection: calm($model.adapterKind)) {
-                        Text("OBDLink (MFi-Bluetooth)").tag("mfi")
-                        Text("Bluetooth LE").tag("ble")
-                        Text("WLAN").tag("wifi")
+                    Picker(L.connectionAdapter, selection: calm($model.adapterKind)) {
+                        Text(L.adapterMfi).tag("mfi")
+                        Text(L.adapterBle).tag("ble")
+                        Text(L.adapterWifi).tag("wifi")
                     }
                     .disabled(model.phase != .idle && !isFailed)
                     if model.adapterKind == "wifi" {
-                        LabeledContent("Adresse") {
-                            TextField("192.168.0.10", text: $model.wifiHost)
+                        LabeledContent(L.connectionAddress) {
+                            TextField(text: $model.wifiHost) { Text(verbatim: "192.168.0.10") }
                                 .multilineTextAlignment(.trailing)
                                 .keyboardType(.numbersAndPunctuation)
                                 .autocorrectionDisabled()
                                 .textInputAutocapitalization(.never)
                         }
-                        LabeledContent("Port") {
-                            TextField("35000", value: $model.wifiPort, format: .number.grouping(.never))
+                        LabeledContent(L.connectionPort) {
+                            TextField(value: $model.wifiPort, format: .number.grouping(.never)) { Text(verbatim: "35000") }
                                 .multilineTextAlignment(.trailing)
                                 .keyboardType(.numberPad)
                         }
                     }
                 } header: {
-                    Text("Adapter")
+                    Text(L.connectionAdapter)
                 } footer: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        switch model.adapterKind {
-                        case "wifi":
-                            Text("Für WLAN-Adapter, z. B. Vgate iCar Pro WiFi. Das iPhone muss mit dem WLAN des Adapters verbunden sein. Die meisten Adapter nutzen 192.168.0.10 und Port 35000.")
-                        case "ble":
-                            Text("Für Adapter mit Bluetooth Low Energy, z. B. Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE oder vLinker. Sie werden nicht in den iOS-Einstellungen gekoppelt, sondern hier gesucht.")
-                        default:
-                            Text("Für den OBDLink MX+ und andere OBDLink-Adapter mit iPhone-Zulassung (MFi).")
-                        }
-                        // iOS lets apps use classic Bluetooth only with MFi accessories.
-                        Text("Klassische Bluetooth-Adapter ohne iPhone-Zulassung funktionieren auf dem iPhone nicht, nimm dafür einen BLE- oder WLAN-Adapter.")
+                    // iOS lets apps use classic Bluetooth only with MFi accessories.
+                    switch model.adapterKind {
+                    case "wifi": HintFooter(hint: L.adapterWifiHint, info: L.adapterWifiInfo + "\n\n" + L.adapterClassicInfo)
+                    case "ble": HintFooter(hint: L.adapterBleHint, info: L.adapterBleInfo + "\n\n" + L.adapterClassicInfo)
+                    default: HintFooter(hint: L.adapterMfiHint, info: L.adapterMfiInfo + "\n\n" + L.adapterClassicInfo)
                     }
                 }
                 .listRowBackground(Theme.card)
 
                 Section {
-                    Toggle("Bildschirm anlassen", isOn: $model.keepAwake)
+                    HStack {
+                        Toggle(L.connectionKeepAwake, isOn: $model.keepAwake)
+                        InfoButton(text: L.connectionKeepAwakeInfo)
+                    }
                     switch model.phase {
                     case .idle, .failed:
                         if case .failed(let why) = model.phase {
                             Text(why).font(.subheadline).foregroundStyle(.red)
                         }
-                        Button("Mit Adapter verbinden", systemImage: "dot.radiowaves.left.and.right") { model.start(demo: false) }
-                        Button("Demo starten", systemImage: "play.circle") { model.start(demo: true) }
+                        Button(L.connectionConnect, systemImage: "dot.radiowaves.left.and.right") { model.start(demo: false) }
+                        Button(L.connectionDemo, systemImage: "play.circle") { model.start(demo: true) }
                     case .connecting(let step):
                         HStack {
                             ProgressView()
                             Text(step).padding(.leading, 6)
                         }
-                        Button("Abbrechen", role: .destructive) { model.stop() }
+                        Button(L.commonCancel, role: .destructive) { model.stop() }
                     case .live:
-                        Label(model.isDemo ? "Demo läuft" : "Verbunden", systemImage: "checkmark.circle.fill")
+                        Label(model.isDemo ? L.connectionDemoRunning : L.connectionConnected, systemImage: "checkmark.circle.fill")
                             .foregroundStyle(Theme.accent)
-                        Button("Trennen", role: .destructive) { model.stop() }
+                        Button(L.connectionDisconnect, role: .destructive) { model.stop() }
                     }
                 } header: {
-                    Text("Verbindung")
+                    Text(L.connectionTitle)
                 } footer: {
-                    Text("„Bildschirm anlassen“ verhindert die automatische Sperre, solange die App verbunden ist. Bei einem Scan bleibt der Bildschirm immer an. Mit einem OBDLink über MFi-Bluetooth nimmt die App auch bei gesperrtem iPhone oder in einer anderen App weiter auf; mit einem WLAN-Adapter muss sie im Vordergrund bleiben. Die App liest nur; sie löscht keine Fehler und schreibt nichts ins Fahrzeug.")
+                    Text(L.connectionReadOnly)
                 }
                 .listRowBackground(Theme.card)
 
@@ -99,7 +100,7 @@ struct ConnectionView: View {
                         Text(problem).font(.subheadline).foregroundStyle(.red)
                     }
                     if model.bleDevices.isEmpty, !model.bleID.isEmpty {
-                        Label(model.bleName.isEmpty ? "Gewählter Adapter" : model.bleName, systemImage: "checkmark.circle.fill")
+                        Label(model.bleName.isEmpty ? L.bleChosen : model.bleName, systemImage: "checkmark.circle.fill")
                             .foregroundStyle(Theme.accent)
                     }
                     ForEach(model.bleDevices) { device in
@@ -111,7 +112,7 @@ struct ConnectionView: View {
                                     .foregroundStyle(device.id.uuidString == model.bleID ? Theme.accent : .secondary)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(device.name).foregroundStyle(.primary)
-                                    Text("Signal \(device.rssi) dBm").font(.caption).foregroundStyle(.secondary)
+                                    Text(L.bleSignal(device.rssi)).font(.caption).foregroundStyle(.secondary)
                                 }
                             }
                         }
@@ -120,16 +121,16 @@ struct ConnectionView: View {
                     if model.bleScanning {
                         HStack {
                             ProgressView()
-                            Text("Suche läuft …").padding(.leading, 6).foregroundStyle(.secondary)
+                            Text(L.bleSearching).padding(.leading, 6).foregroundStyle(.secondary)
                         }
                     } else {
-                        Button("Nach Adaptern suchen", systemImage: "magnifyingglass") { model.scanBLE() }
+                        Button(L.bleSearch, systemImage: "magnifyingglass") { model.scanBLE() }
                             .disabled(model.phase != .idle && !isFailed)
                     }
                 } header: {
-                    Text("Bluetooth-LE-Adapter")
+                    Text(L.bleTitle)
                 } footer: {
-                    Text("Dongle einstecken, Zündung an, dann suchen und den Adapter antippen. Mit Bluetooth LE nimmt die App nur zuverlässig auf, solange sie im Vordergrund ist.")
+                    Text(L.bleHint)
                 }
                 .listRowBackground(Theme.card)
                 }
@@ -137,7 +138,7 @@ struct ConnectionView: View {
                 if model.adapterKind == "mfi" {
                 Section {
                     if model.accessories.isEmpty {
-                        Text("Kein Zubehör verbunden").foregroundStyle(.secondary)
+                        Text(L.mfiNone).foregroundStyle(.secondary)
                     }
                     ForEach(model.accessories) { accessory in
                         VStack(alignment: .leading, spacing: 2) {
@@ -146,37 +147,30 @@ struct ConnectionView: View {
                             Text(accessory.protocols.joined(separator: ", ")).font(.caption.monospaced()).foregroundStyle(.secondary)
                         }
                     }
-                    Button("Aktualisieren", systemImage: "arrow.clockwise") { model.refreshAccessories() }
+                    Button(L.commonRefresh, systemImage: "arrow.clockwise") { model.refreshAccessories() }
                 } header: {
-                    Text("Erkanntes Zubehör")
+                    Text(L.mfiTitle)
                 } footer: {
-                    Text("Der OBDLink muss in den iOS-Bluetooth-Einstellungen verbunden sein. Erwartete Kennung: \(ExternalAccessoryTransport.declaredProtocols.joined(separator: " / "))")
+                    HintFooter(hint: L.adapterMfiHint,
+                               info: L.mfiInfo(ExternalAccessoryTransport.declaredProtocols.joined(separator: " / ")))
                 }
                 .listRowBackground(Theme.card)
                 }
 
-                Section("Werkzeuge") {
-                    NavigationLink("Diagnose und Scanner") { DiagnosticsView() }
-                }
-                .listRowBackground(Theme.card)
-
-                Section("App") {
-                    LabeledContent("Version", value: appVersion)
+                Section {
+                    NavigationLink { DiagnosticsView() } label: {
+                        Label(L.connectionDiagnostics, systemImage: "stethoscope")
+                    }
+                    NavigationLink { AboutView() } label: {
+                        Label(L.connectionAbout, systemImage: "info.circle")
+                    }
                 }
                 .listRowBackground(Theme.card)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle("Verbindung")
+            .navigationTitle(L.connectionTitle)
         }
-    }
-
-    /// Marketing version and build number from the bundle, e.g. "1.8 (29)".
-    private var appVersion: String {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(version) (\(build))"
     }
 
     /// Applies a picker choice without animating the list. The rows below change height with
@@ -214,10 +208,10 @@ struct DiagnosticsView: View {
                 if model.fullScanRunning {
                     Text(model.scanPhase).font(.subheadline.weight(.semibold))
                     ProgressView(value: model.scanProgress)
-                    Text("\(model.scanResults.count) Treffer bisher").font(.caption).foregroundStyle(.secondary)
-                    Button("Abbrechen", role: .destructive) { model.cancelScan() }
+                    Text(L.diagHitsSoFar(model.scanResults.count)).font(.caption).foregroundStyle(.secondary)
+                    Button(L.commonCancel, role: .destructive) { model.cancelScan() }
                 } else {
-                    Button("Komplett-Scan starten", systemImage: "magnifyingglass") {
+                    Button(L.diagFullScan, systemImage: "magnifyingglass") {
                         Task { await model.fullScan() }
                     }
                     .disabled(!model.isConnected || model.scanRunning)
@@ -226,34 +220,32 @@ struct DiagnosticsView: View {
                     }
                     .disabled(!model.isConnected || model.scanRunning || model.extendedScanNext > 0xFFFF)
                     if model.extendedScanNext > 0 {
-                        Button("Erweiterten Scan von vorn beginnen", role: .destructive) { model.extendedScanNext = 0 }
+                        Button(L.diagExtendedRestart, role: .destructive) { model.extendedScanNext = 0 }
                     }
                 }
             } header: {
-                Text("Unbekanntes Fahrzeug erkunden")
+                Text(L.diagExplore)
             } footer: {
-                Text("Der Komplett-Scan sucht alle Steuergeräte und fragt Batterie und Fahrzeugsteuerung im üblichen Bereich ab (etwa 15 Minuten). Der erweiterte Scan fragt die Fahrzeugsteuerung vollständig ab (etwa 70 Minuten); er merkt sich seine Position und lässt sich fortsetzen. Zündung an und App geöffnet lassen. Nur lesend.")
+                HintFooter(hint: L.diagExploreHint, info: L.diagExploreInfo)
             }
             .listRowBackground(Theme.card)
 
             Section {
-                Toggle("Live-Abfrage pausieren", isOn: $model.pollingPaused)
+                Toggle(L.diagPause, isOn: $model.pollingPaused)
                     .disabled(model.fullScanRunning)
             } footer: {
-                Text(model.isConnected || model.pollingPaused
-                     ? "Terminal und Scanner brauchen eine pausierte Live-Abfrage."
-                     : "Erst unter „Verbindung“ verbinden.")
+                Text(model.isConnected || model.pollingPaused ? L.diagPauseHint : L.diagConnectFirst)
             }
             .listRowBackground(Theme.card)
 
-            Section("Terminal") {
+            Section(L.diagTerminal) {
                 HStack {
-                    TextField("z. B. ATRV oder 22D410", text: $command)
+                    TextField(L.diagTerminalPlaceholder, text: $command)
                         .font(.body.monospaced())
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .onSubmit(run)
-                    Button("Senden", action: run).disabled(command.isEmpty || !model.pollingPaused)
+                    Button(L.diagSend, action: run).disabled(command.isEmpty || !model.pollingPaused)
                 }
                 if !output.isEmpty {
                     Text(output).font(.footnote.monospaced()).textSelection(.enabled)
@@ -262,50 +254,50 @@ struct DiagnosticsView: View {
             .listRowBackground(Theme.card)
 
             Section {
-                LabeledContent("Protokoll (ATSP)") { field($protocolNumber) }
-                LabeledContent("Anfrage-Adresse") { field($tx) }
-                LabeledContent("Antwort-Adresse") { field($rx) }
-                LabeledContent("Bereich von") { field($from) }
-                LabeledContent("Bereich bis") { field($to) }
+                LabeledContent(L.diagProtocol) { field($protocolNumber) }
+                LabeledContent(L.diagTx) { field($tx) }
+                LabeledContent(L.diagRx) { field($rx) }
+                LabeledContent(L.diagFrom) { field($from) }
+                LabeledContent(L.diagTo) { field($to) }
                 HStack {
                     ForEach(["D400", "D800", "F100"], id: \.self) { start in
-                        Button(start) {
+                        Button {
                             from = start
                             to = String(start.prefix(2)) + "FF"
-                        }
+                        } label: { Text(verbatim: start) }
                         .buttonStyle(.bordered)
                     }
-                    Button("Alles D…") {
+                    Button(L.diagAllD) {
                         from = "D000"
                         to = "DFFF"
                     }
                     .buttonStyle(.bordered)
                 }
                 if model.fullScanRunning {
-                    Text("Komplett-Scan läuft …").foregroundStyle(.secondary)
+                    Text(L.diagFullScanRunning).foregroundStyle(.secondary)
                 } else if model.scanRunning {
                     ProgressView(value: model.scanProgress)
-                    Button("Scan abbrechen", role: .destructive) { model.cancelScan() }
+                    Button(L.diagCancelScan, role: .destructive) { model.cancelScan() }
                 } else {
-                    Button("Datenpunkte scannen") {
+                    Button(L.diagScanIds) {
                         guard let a = UInt16(from, radix: 16), let b = UInt16(to, radix: 16) else { return }
                         Task { await model.scanIdentifiers(protocolNumber: protocolNumber, tx: tx, rx: rx, from: a, to: b) }
                     }
                     .disabled(!model.pollingPaused)
-                    Button("Steuergeräte suchen (ca. 1 min)") {
+                    Button(L.diagScanUnits) {
                         Task { await model.scanControlUnits(protocolNumber: protocolNumber) }
                     }
                     .disabled(!model.pollingPaused)
                 }
             } header: {
-                Text("Scanner")
+                Text(L.diagScanner)
             } footer: {
-                Text("Der Scan fragt nur lesend ab, welche Datenpunkte das Steuergerät kennt. Die Treffer landen auch im Protokoll.")
+                Text(L.diagScannerHint)
             }
             .listRowBackground(Theme.card)
 
             if !model.scanResults.isEmpty {
-                Section("Treffer (\(model.scanResults.count))") {
+                Section(L.diagHits(model.scanResults.count)) {
                     ForEach(Array(model.scanResults.enumerated()), id: \.offset) { _, line in
                         Text(line).font(.caption.monospaced()).textSelection(.enabled)
                     }
@@ -315,21 +307,21 @@ struct DiagnosticsView: View {
 
             Section {
                 if let url = model.logURL {
-                    Button("Protokoll teilen", systemImage: "square.and.arrow.up") { share = url }
+                    Button(L.diagShareLog, systemImage: "square.and.arrow.up") { share = url }
                 }
                 ForEach(Array(model.logTail.suffix(40).enumerated()), id: \.offset) { _, line in
                     Text(line).font(.caption2.monospaced()).lineLimit(3)
                 }
             } header: {
-                Text("Protokoll")
+                Text(L.diagLog)
             } footer: {
-                Text("Alle Protokolle liegen auch in der Dateien-App unter „Auf meinem iPhone“ › EV Battery.")
+                Text(L.diagLogHintIos)
             }
             .listRowBackground(Theme.card)
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .navigationTitle("Diagnose")
+        .navigationTitle(L.diagTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $share) { ShareSheet(url: $0) }
         .onAppear {
@@ -344,14 +336,14 @@ struct DiagnosticsView: View {
 
     private var extendedScanLabel: String {
         switch model.extendedScanNext {
-        case 0: "Erweiterter Scan Fahrzeugsteuerung"
-        case 1...0xFFFF: String(format: "Erweiterten Scan fortsetzen (ab %04X)", model.extendedScanNext)
-        default: "Erweiterter Scan abgeschlossen"
+        case 0: L.diagExtended
+        case 1...0xFFFF: L.diagExtendedContinue(String(format: "%04X", model.extendedScanNext))
+        default: L.diagExtendedDone
         }
     }
 
     private func field(_ text: Binding<String>) -> some View {
-        TextField("", text: text)
+        TextField(text: text) { EmptyView() }
             .font(.body.monospaced())
             .multilineTextAlignment(.trailing)
             .textInputAutocapitalization(.characters)

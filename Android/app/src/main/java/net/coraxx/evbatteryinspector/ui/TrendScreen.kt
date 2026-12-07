@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.ui
 
+import net.coraxx.evbatteryinspector.i18n.L
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -79,10 +80,10 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
     // Without a choice of your own, the car that is connected right now comes first.
     val vehicle = cars.firstOrNull { it.id == selectedVIN } ?: cars.firstOrNull { it.id == AppModel.snapshot?.vin } ?: cars.firstOrNull()
 
-    Screen("Verlauf", actions = {
+    Screen(L.trendTitle, actions = {
         if (vehicle != null) {
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Fahrzeug") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, L.trendVehicle) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (cars.size > 1) {
                         for (car in cars) {
@@ -97,11 +98,11 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
                         }
                         HorizontalDivider()
                     }
-                    DropdownMenuItem(text = { Text("Umbenennen") }, leadingIcon = { Icon(Icons.Default.Edit, null) },
+                    DropdownMenuItem(text = { Text(L.trendRenameShort) }, leadingIcon = { Icon(Icons.Default.Edit, null) },
                         onClick = { newName = vehicle.name; renaming = true; menu = false })
-                    DropdownMenuItem(text = { Text("Als CSV teilen") }, leadingIcon = { Icon(Icons.Default.Share, null) },
+                    DropdownMenuItem(text = { Text(L.trendShareCsv) }, leadingIcon = { Icon(Icons.Default.Share, null) },
                         onClick = { menu = false; share(context, garage.exportCSV(vehicle, AppModel.cacheDir)) })
-                    DropdownMenuItem(text = { Text("Fahrzeug löschen", color = Theme.red) },
+                    DropdownMenuItem(text = { Text(L.trendDeleteVehicle, color = Theme.red) },
                         leadingIcon = { Icon(Icons.Default.Delete, null, tint = Theme.red) },
                         onClick = { menu = false; confirmDelete = true })
                 }
@@ -114,8 +115,8 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(Icons.AutoMirrored.Filled.ShowChart, null, tint = Theme.accent, modifier = Modifier.size(44.dp))
-                        Text("Noch kein Fahrzeug", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("Bei jeder Verbindung merkt sich die App den Zustand der Batterie. Nach einigen Wochen entsteht hier der Verlauf.",
+                        Text(L.trendNoVehicle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(L.trendNoVehicleHint,
                             color = Theme.secondary, textAlign = TextAlign.Center)
                     }
                 }
@@ -134,9 +135,11 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
                             Text(vehicle.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             if (vehicle.isDemo) Badge("DEMO")
                         }
-                        Text("${vehicle.id} · ${points.size} Messpunkte", color = Theme.secondary,
+                        Text(L.trendReadings(vehicle.id, points.size), color = Theme.secondary,
                             style = MaterialTheme.typography.bodySmall.merge(Tabular), maxLines = 1)
                     }
+                    Spacer(Modifier.weight(1f))
+                    InfoButton(L.trendInfo)
                 }
             }
         }
@@ -145,23 +148,23 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
             item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     SegmentedButton(!byTime, { byTime = false; prefs(context).edit().putBoolean("trendAxis", false).apply() },
-                        SegmentedButtonDefaults.itemShape(0, 2), colors = segmentColors, icon = {}) { Text("Über Kilometer") }
+                        SegmentedButtonDefaults.itemShape(0, 2), colors = segmentColors, icon = {}) { Text(L.trendByKm) }
                     SegmentedButton(byTime, { byTime = true; prefs(context).edit().putBoolean("trendAxis", true).apply() },
-                        SegmentedButtonDefaults.itemShape(1, 2), colors = segmentColors, icon = {}) { Text("Über Zeit") }
+                        SegmentedButtonDefaults.itemShape(1, 2), colors = segmentColors, icon = {}) { Text(L.trendByTime) }
                 }
             }
         }
-        item { TrendChart("Kapazität", "kWh", 1, Theme.accent, points, overTime) { it.capacityKWh } }
+        item { TrendChart(L.valueCapacity, "kWh", 1, Theme.accent, points, overTime) { it.capacityKWh } }
         item { TrendChart("SOH", "%", 0, Theme.low, points, overTime, stepped = true) { it.soh } }
         item { ConsumptionChart(points) }
-        item { TrendChart("Zell-Delta", "mV", 0, Theme.high, points, overTime) { it.cellDeltaMV } }
-        item { TrendChart("Vollzyklen", "", 0, Theme.cool, points, overTime, stepped = true) { it.cycles } }
+        item { TrendChart(L.valueCellDelta, "mV", 0, Theme.high, points, overTime) { it.cellDeltaMV } }
+        item { TrendChart(L.valueFullCycles, "", 0, Theme.cool, points, overTime, stepped = true) { it.cycles } }
         item {
             Card(onClick = { openPoints(vehicle) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.AutoMirrored.Filled.List, null, tint = Theme.accent)
                     Spacer(Modifier.width(12.dp))
-                    Text("Alle Messpunkte", Modifier.weight(1f))
+                    Text(L.trendAllPoints, Modifier.weight(1f))
                     Icon(Icons.Default.ChevronRight, null, tint = Theme.tertiary)
                 }
             }
@@ -171,19 +174,19 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
     if (renaming && vehicle != null) {
         AlertDialog(
             onDismissRequest = { renaming = false },
-            title = { Text("Fahrzeug umbenennen") },
-            text = { OutlinedTextField(newName, { newName = it }, singleLine = true, label = { Text("Name") }) },
-            confirmButton = { TextButton(onClick = { garage.rename(vehicle.id, newName); renaming = false }) { Text("Sichern") } },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text("Abbrechen") } },
+            title = { Text(L.trendRename) },
+            text = { OutlinedTextField(newName, { newName = it }, singleLine = true, label = { Text(L.commonName) }) },
+            confirmButton = { TextButton(onClick = { garage.rename(vehicle.id, newName); renaming = false }) { Text(L.commonSave) } },
+            dismissButton = { TextButton(onClick = { renaming = false }) { Text(L.commonCancel) } },
         )
     }
     if (confirmDelete && vehicle != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Verlauf dieses Fahrzeugs löschen?") },
-            text = { Text("Die Aufnahmen bleiben erhalten.") },
-            confirmButton = { TextButton(onClick = { garage.delete(vehicle); confirmDelete = false }) { Text("Löschen", color = Theme.red) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Abbrechen") } },
+            title = { Text(L.trendDeleteTitle) },
+            text = { Text(L.trendDeleteKeeps) },
+            confirmButton = { TextButton(onClick = { garage.delete(vehicle); confirmDelete = false }) { Text(L.commonDelete, color = Theme.red) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(L.commonCancel) } },
         )
     }
 }
@@ -192,18 +195,18 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
 private fun Tiles(points: List<LogPoint>) {
     fun change(value: (LogPoint) -> Double?, digits: Int): String {
         val values = points.mapNotNull(value)
-        if (values.size < 2) return "erster Wert"
+        if (values.size < 2) return L.trendFirstValue
         val d = values.last() - values.first()
-        return (if (d > 0) "+" else if (d < 0) "−" else "±") + fmt(abs(d), digits) + " seit Start"
+        return L.trendSinceStart((if (d > 0) "+" else if (d < 0) "−" else "±") + fmt(abs(d), digits))
     }
     val drives = points.filter { it.consumption != null }
     val km = drives.mapNotNull { it.kmDriven }.sum()
     val energy = drives.mapNotNull { it.energyKWh }.sum()
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         TrendTile(Modifier.weight(1f), "SOH", fmt(points.mapNotNull { it.soh }.lastOrNull(), 0, "%"), change({ it.soh }, 0))
-        TrendTile(Modifier.weight(1f), "Kapazität", fmt(points.mapNotNull { it.capacityKWh }.lastOrNull(), 1, "kWh"), change({ it.capacityKWh }, 1))
-        TrendTile(Modifier.weight(1f), "Verbrauch", if (km > 0) fmt(energy / km * 100, 1) else "–",
-            if (km > 0) "kWh/100 km" else "noch keine Fahrt")
+        TrendTile(Modifier.weight(1f), L.valueCapacity, fmt(points.mapNotNull { it.capacityKWh }.lastOrNull(), 1, "kWh"), change({ it.capacityKWh }, 1))
+        TrendTile(Modifier.weight(1f), L.valueConsumption, if (km > 0) fmt(energy / km * 100, 1) else "–",
+            if (km > 0) "kWh/100 km" else L.trendNoTrip)
     }
 }
 
@@ -246,13 +249,13 @@ private fun TrendChart(
                 }
             }
             if (entries.size < 2) {
-                Text(if (entries.isEmpty()) "Dieses Fahrzeug liefert den Wert nicht." else "Ab dem zweiten Messpunkt entsteht hier eine Kurve.",
+                Text(if (entries.isEmpty()) L.trendNotReported else L.trendNeedTwo,
                     color = Theme.secondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 6.dp))
             } else {
                 LineChart(
                     entries.map { it.x(overTime) to it.y }, color, height = 150.dp, stepped = stepped, dots = true,
                     dotRadius = if (stepped) 2.dp else 3.dp, marker = hit?.x(overTime),
-                    xLabel = if (overTime) { x -> shortDate((x * 86_400_000).toLong()) } else { km -> fmt(km / 1000, if (km < 5000) 1 else 0) + " Tkm" },
+                    xLabel = if (overTime) { x -> shortDate((x * 86_400_000).toLong()) } else { km -> L.trendThousandKm(fmt(km / 1000, if (km < 5000) 1 else 0)) },
                     onPick = { picked = it },
                 )
             }
@@ -269,14 +272,14 @@ private fun ConsumptionChart(points: List<LogPoint>) {
     val trips = points.mapNotNull { p -> p.consumption?.let { c -> p.tempC?.let { it to c } } }
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Verbrauch je Fahrt nach Akkutemperatur", fontWeight = FontWeight.SemiBold)
+            Text(L.trendByTemp, fontWeight = FontWeight.SemiBold)
             if (trips.size < 2) {
-                Text("Erscheint nach zwei aufgezeichneten Fahrten ab 5 km.", color = Theme.secondary,
+                Text(L.trendByTempEmpty, color = Theme.secondary,
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 6.dp))
             } else {
                 LineChart(trips.sortedBy { it.first }, Theme.low, height = 150.dp, line = false, dotRadius = 4.dp,
                     xLabel = { fmt(it, 0, "°C") })
-                Text("kWh/100 km, nur aufgezeichnete Fahrten", color = Theme.secondary, fontSize = 11.sp)
+                Text(L.trendByTempNote, color = Theme.secondary, fontSize = 11.sp)
             }
         }
     }
@@ -288,7 +291,7 @@ fun PointListScreen(vehicle: Vehicle, onBack: () -> Unit, openRecording: (Record
     @Suppress("UNUSED_VARIABLE") val revision = AppModel.garage.revision
     val points = AppModel.garage.points(vehicle.id).reversed()
     var confirm by remember { mutableStateOf<LogPoint?>(null) }
-    Screen("Messpunkte", onBack = onBack) {
+    Screen(L.trendPoints, onBack = onBack) {
         item {
             Section {
                 points.forEachIndexed { i, point ->
@@ -297,7 +300,7 @@ fun PointListScreen(vehicle: Vehicle, onBack: () -> Unit, openRecording: (Record
                     Row(Modifier.fillMaxWidth().let { if (meta != null) it.clickable { openRecording(meta) } else it }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         PointRow(point, Modifier.weight(1f))
-                        IconButton(onClick = { confirm = point }) { Icon(Icons.Default.Delete, "Löschen", tint = Theme.tertiary) }
+                        IconButton(onClick = { confirm = point }) { Icon(Icons.Default.Delete, L.commonDelete, tint = Theme.tertiary) }
                     }
                 }
             }
@@ -306,12 +309,12 @@ fun PointListScreen(vehicle: Vehicle, onBack: () -> Unit, openRecording: (Record
     confirm?.let { point ->
         AlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text("Messpunkt löschen?") },
+            title = { Text(L.trendDeletePointConfirm) },
             text = { Text(dateTimeText(point.date)) },
             confirmButton = {
-                TextButton(onClick = { AppModel.garage.remove(point, vehicle.id); confirm = null }) { Text("Löschen", color = Theme.red) }
+                TextButton(onClick = { AppModel.garage.remove(point, vehicle.id); confirm = null }) { Text(L.commonDelete, color = Theme.red) }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(L.commonCancel) } },
         )
     }
 }
@@ -320,11 +323,11 @@ fun PointListScreen(vehicle: Vehicle, onBack: () -> Unit, openRecording: (Record
 private fun PointRow(point: LogPoint, modifier: Modifier) {
     val soc = if (point.socStart != null && point.socEnd != null) "${fmt(point.socStart, 0)} → ${fmt(point.socEnd, 0)} %" else null
     val session = when (point.kind) {
-        PointKind.Drive -> (listOf("Fahrt") + listOfNotNull(point.kmDriven?.let { fmt(it, 0, "km") }, point.energyKWh?.let { fmt(it, 1, "kWh") },
+        PointKind.Drive -> (listOf(L.trendDrive) + listOfNotNull(point.kmDriven?.let { fmt(it, 0, "km") }, point.energyKWh?.let { fmt(it, 1, "kWh") },
             point.consumption?.let { fmt(it, 1, "kWh/100 km") })).joinToString(" · ")
-        PointKind.Charge -> (listOf("Laden") + listOfNotNull(point.energyKWh?.let { "+" + fmt(-it, 1, "kWh") },
-            point.maxChargeKW?.let { "max. " + fmt(it, 1, "kW") }, soc)).joinToString(" · ")
-        PointKind.Parked -> (listOf("Stand") + listOfNotNull(soc)).joinToString(" · ")
+        PointKind.Charge -> (listOf(L.trendCharge) + listOfNotNull(point.energyKWh?.let { "+" + fmt(-it, 1, "kWh") },
+            point.maxChargeKW?.let { L.trendMax(fmt(it, 1, "kW")) }, soc)).joinToString(" · ")
+        PointKind.Parked -> (listOf(L.trendParked) + listOfNotNull(soc)).joinToString(" · ")
     }
     val state = listOfNotNull(point.odometerKm?.let { fmt(it, 0, "km") }, point.soh?.let { "SOH " + fmt(it, 0, "%") },
         point.capacityKWh?.let { fmt(it, 1, "kWh") }, point.tempC?.let { fmt(it, 0, "°C") }).joinToString(" · ")

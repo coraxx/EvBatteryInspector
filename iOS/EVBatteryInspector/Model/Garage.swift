@@ -103,8 +103,8 @@ struct SessionSummary {
 
     func point(id: String) -> LogPoint? {
         guard let first, let last else { return nil }
-        func number(_ group: String, _ label: String) -> Double? {
-            guard let text = last.extras.first(where: { $0.group == group && $0.label == label })?.value else { return nil }
+        func number(_ key: String) -> Double? {
+            guard let text = last.extra(key)?.value else { return nil }
             return Double(text.prefix { $0.isNumber })
         }
         let socEnd = last.socDisplay ?? last.soc
@@ -123,12 +123,12 @@ struct SessionSummary {
         return LogPoint(
             id: id, date: first.timestamp, duration: last.timestamp.timeIntervalSince(first.timestamp), kind: kind,
             odometerKm: last.odometerKm, soh: last.sohIsEstimate ? nil : last.soh,
-            sohResistance: number("Batterie", "SOH (Innenwiderstand)"),
-            capacityKWh: last.capacityKWh, cycles: number("Batterie", "Vollzyklen"),
+            sohResistance: number("sohResistance"),
+            capacityKWh: last.capacityKWh, cycles: number("fullCycles"),
             cellDeltaMV: calmDeltaCount > 0 ? calmDeltaSum / calmDeltaCount : deltaCount > 0 ? deltaSum / deltaCount : nil,
             tempC: tempCount > 0 ? tempSum / tempCount : nil,
             aux12V: last.aux12V,
-            software: last.extras.first { $0.label == "Software Fahrzeugsteuerung" }?.value,
+            software: last.extra("unitSoftware")?.value,
             socStart: socStart, socEnd: socEnd,
             kmDriven: km.flatMap { $0 >= 1 ? $0 : nil },
             energyKWh: energy, maxChargeKW: kind == .charge ? maxChargeKW : nil)
@@ -232,15 +232,15 @@ final class GarageStore {
 
     func exportCSV(_ vehicle: Vehicle) -> URL? {
         func n(_ v: Double?, _ digits: Int) -> String { v.map { String(format: "%.\(digits)f", $0) } ?? "" }
-        var text = "Datum;Art;km-Stand;SOH %;SOH Innenwiderstand %;Kapazität kWh;Vollzyklen;Zell-Delta mV;Akkutemperatur °C;12 V;"
-            + "SOC Start %;SOC Ende %;Strecke km;Energie kWh;Verbrauch kWh/100 km;Ladeleistung max. kW;Software\n"
+        var text = "Date;Kind;Odometer km;SOH %;SOH resistance %;Capacity kWh;Full cycles;Cell delta mV;Battery temp °C;12 V;"
+            + "SOC start %;SOC end %;Distance km;Energy kWh;Consumption kWh/100 km;Max. charge power kW;Software\n"
         for p in points(vehicle.id) {
             text += [p.date.formatted(.iso8601), p.kind.rawValue, n(p.odometerKm, 0), n(p.soh, 1), n(p.sohResistance, 0),
                      n(p.capacityKWh, 2), n(p.cycles, 0), n(p.cellDeltaMV, 1), n(p.tempC, 1), n(p.aux12V, 2),
                      n(p.socStart, 1), n(p.socEnd, 1), n(p.kmDriven, 0), n(p.energyKWh, 2), n(p.consumption, 1),
                      n(p.maxChargeKW, 1), p.software ?? ""].joined(separator: ";") + "\n"
         }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("verlauf-\(vehicle.id).csv")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("history-\(vehicle.id).csv")
         return (try? text.write(to: url, atomically: true, encoding: .utf8)) == nil ? nil : url
     }
 

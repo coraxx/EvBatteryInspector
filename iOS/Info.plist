@@ -15,9 +15,9 @@
 		<string>bluetooth-central</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Die App verbindet sich per Bluetooth mit deinem OBD-Adapter.</string>
+	<string>The app connects to your OBD adapter via Bluetooth.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Die App verbindet sich im lokalen Netzwerk mit deinem WLAN-OBD-Adapter.</string>
+	<string>The app connects to your Wi-Fi OBD adapter on the local network.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

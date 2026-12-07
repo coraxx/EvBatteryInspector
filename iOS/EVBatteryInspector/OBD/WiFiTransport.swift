@@ -17,7 +17,7 @@ final class WiFiTransport: OBDTransport {
 
     func open() async throws {
         let unreachable = OBDError.notConnected(
-            "Adapter unter \(host):\(port) nicht erreichbar. Ist das iPhone mit dem WLAN des Adapters verbunden und der Zugriff auf das lokale Netzwerk erlaubt?")
+            L.obdWifiUnreachable("\(host):\(port)"))
         guard port > 0, port < 65536, let endpointPort = NWEndpoint.Port(rawValue: UInt16(port)) else { throw unreachable }
 
         let connection = NWConnection(host: NWEndpoint.Host(host), port: endpointPort, using: .tcp)

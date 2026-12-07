@@ -137,13 +137,13 @@ final class AppModel {
         // Marks the log, so a gap shows whether iOS froze the app in between.
         observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification,
                                                                 object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in if self?.sessionActive == true { self?.log("# App wieder im Vordergrund") } }
+            Task { @MainActor in if self?.sessionActive == true { self?.log("# App back in the foreground") } }
         })
     }
 
     private func enteredBackground() {
         guard sessionActive else { return }
-        log("# App im Hintergrund")
+        log("# App in the background")
         recorder?.checkpoint()
         saveLogPoint()
         try? logHandle?.synchronize()
@@ -170,7 +170,7 @@ final class AppModel {
             transport = SimulatedTransport(car: info.demo)
         } else if adapterKind == "ble" {
             guard let id = UUID(uuidString: bleID) else {
-                phase = .failed("Kein Bluetooth-LE-Adapter gewählt. Unter „Verbindung“ suchen und antippen.")
+                phase = .failed(L.appNoBleAdapter)
                 return
             }
             transport = BLETransport(id: id, name: bleName.isEmpty ? "Adapter" : bleName)
@@ -179,7 +179,7 @@ final class AppModel {
         } else if let (accessory, proto) = ExternalAccessoryTransport.findDongle() {
             transport = ExternalAccessoryTransport(accessory: accessory, protocolString: proto)
         } else {
-            phase = .failed("Kein OBDLink gefunden. Dongle einstecken, Zündung an und in den Bluetooth-Einstellungen verbinden.")
+            phase = .failed(L.appNoObdlink)
             return
         }
 
@@ -220,9 +220,9 @@ final class AppModel {
 
     private func run(client: ELMClient, profile: VehicleProfile) async {
         do {
-            phase = .connecting("Dongle wird geöffnet …")
+            phase = .connecting(L.appOpening)
             try await client.transport.open()
-            phase = .connecting("Fahrzeug wird abgefragt …")
+            phase = .connecting(L.appQuerying)
             try await profile.setup(client)
             var cycle = 0
             var failures = 0
@@ -259,14 +259,14 @@ final class AppModel {
                         // Before any data arrived this is a setup problem; afterwards the car is
                         // probably just refusing for a while, so keep trying.
                         guard snapshot != nil else {
-                            throw OBDError.notConnected("Das Fahrzeug antwortet nicht. Zündung an? Passt das gewählte Fahrzeugprofil?")
+                            throw OBDError.notConnected(L.appNoResponse)
                         }
-                        notice = "Fahrzeug antwortet gerade nicht"
+                        notice = L.appNotResponding
                         // In the background the session only lives for the recording. Once the
                         // car has been silent for two minutes (ignition off, parked), end it, so
                         // that iOS can suspend the app instead of it asking the dongle forever.
                         if UIApplication.shared.applicationState == .background, Date().timeIntervalSince(lastData) > 120 {
-                            log("# Fahrzeug antwortet seit 2 Minuten nicht, Aufnahme im Hintergrund beendet")
+                            log("# Vehicle silent for 2 minutes, background recording stopped")
                             stop()
                             return
                         }
@@ -307,8 +307,8 @@ final class AppModel {
 
     /// Runs one terminal command. Only works while live polling is paused.
     func terminal(_ command: String) async -> String {
-        guard let client, pollingPaused else { return "Erst verbinden und die Live-Abfrage pausieren." }
-        guard ELMClient.isReadOnly(command) else { return "Gesperrt: Die App sendet nur lesende Befehle." }
+        guard let client, pollingPaused else { return L.appTerminalNeedsPause }
+        guard ELMClient.isReadOnly(command) else { return L.appTerminalBlocked }
         await waitUntilIdle()
         busy = true
         defer { busy = false }
@@ -340,8 +340,8 @@ final class AppModel {
             var alive = true
             do { _ = try await client.request("22F190") } catch OBDError.negative { } catch { alive = false }
             guard alive else {
-                scanResults.append("\(tx)  keine Antwort, übersprungen")
-                log("# \(tx) keine Antwort, übersprungen")
+                scanResults.append(L.scanNoAnswer(tx))
+                log("# \(tx) no answer, skipped")
                 scanProgress = 1
                 return
             }
@@ -356,7 +356,7 @@ final class AppModel {
                 }
             }
         } catch {
-            scanResults.append("Abbruch: \(error.localizedDescription)")
+            scanResults.append(L.scanStopped(error.localizedDescription))
         }
         scanProgress = 1
     }
@@ -372,7 +372,7 @@ final class AppModel {
             busy = false
             scanRunning = false
         }
-        log("# Steuergeräte-Suche 600–7FF")
+        log("# Control unit search 600–7FF")
         do {
             _ = try await client.reset()
             try await client.at("ATSP" + protocolNumber)
@@ -393,7 +393,7 @@ final class AppModel {
                 }
             }
         } catch {
-            scanResults.append("Abbruch: \(error.localizedDescription)")
+            scanResults.append(L.scanStopped(error.localizedDescription))
         }
         scanProgress = 1
     }
@@ -418,7 +418,7 @@ final class AppModel {
             scanPhase = ""
         }
         var did = extendedScanNext > 0xFFFF ? 0 : extendedScanNext
-        log(String(format: "# Erweiterter Scan 6A2/682 ab %04X", did))
+        log(String(format: "# Extended scan 6A2/682 from %04X", did))
         do {
             _ = try await client.reset()
             try await client.at("ATSP6")
@@ -432,7 +432,7 @@ final class AppModel {
                 guard scanRunning, !scanCancelled, !Task.isCancelled else { break }
                 if did % 64 == 0 {
                     scanProgress = Double(did) / 65536
-                    scanPhase = String(format: "Fahrzeugsteuerung · %04X von FFFF", did)
+                    scanPhase = L.scanExtendedProgress(String(format: "%04X", did))
                     extendedScanNext = did
                 }
                 do {
@@ -450,18 +450,18 @@ final class AppModel {
                     silent += 1
                     if silent >= 15 {
                         did -= silent - 1
-                        scanResults.append("Abbruch: Die Fahrzeugsteuerung antwortet nicht mehr.")
-                        log("# Erweiterter Scan unterbrochen: keine Antwort")
+                        scanResults.append(L.scanUnitSilent)
+                        log("# Extended scan interrupted: no answer")
                         break
                     }
                 }
                 did += 1
             }
         } catch {
-            scanResults.append("Abbruch: \(error.localizedDescription)")
+            scanResults.append(L.scanStopped(error.localizedDescription))
         }
         extendedScanNext = max(0, did)
-        log(String(format: did > 0xFFFF ? "# Erweiterter Scan fertig" : "# Erweiterter Scan angehalten bei %04X", did))
+        log(String(format: did > 0xFFFF ? "# Extended scan done" : "# Extended scan paused at %04X", did))
     }
 
     func cancelScan() {
@@ -483,14 +483,14 @@ final class AppModel {
             fullScanRunning = false
             scanPhase = ""
         }
-        scanPhase = "1/3 · Steuergeräte suchen"
+        scanPhase = L.scanStep1
         await scanControlUnits(protocolNumber: "6")
-        for (step, unit) in [("2/3 · Batterie (6B4)", ("6B4", "694")), ("3/3 · Fahrzeugsteuerung (6A2)", ("6A2", "682"))] {
+        for (step, unit) in [(L.scanStep2, ("6B4", "694")), (L.scanStep3, ("6A2", "682"))] {
             guard !scanCancelled, client != nil else { break }
             scanPhase = step
             await scanIdentifiers(protocolNumber: "6", tx: unit.0, rx: unit.1, from: 0xD000, to: 0xDFFF)
         }
-        log(scanCancelled ? "# Komplett-Scan abgebrochen" : "# Komplett-Scan fertig")
+        log(scanCancelled ? "# Full scan cancelled" : "# Full scan done")
     }
 
     // MARK: - Log and export
@@ -516,7 +516,7 @@ final class AppModel {
 
     /// Writes the session history and the latest cell values to a CSV file and returns it.
     func exportCSV() -> URL? {
-        var text = "Zeit;SOC %;Leistung kW;Spannung V;Strom A;Zelle min V;Zelle max V;Delta mV;Temp min °C;Temp max °C\n"
+        var text = "Time;SOC %;Power kW;Voltage V;Current A;Cell min V;Cell max V;Delta mV;Temp min °C;Temp max °C\n"
         func cell(_ v: Double?, _ digits: Int) -> String { v.map { String(format: "%.\(digits)f", $0) } ?? "" }
         for s in history {
             text += [s.time.formatted(.iso8601), cell(s.soc, 1), cell(s.powerKW, 2), cell(s.packVoltage, 1), cell(s.current, 1),
@@ -524,9 +524,9 @@ final class AppModel {
                 .joined(separator: ";") + "\n"
         }
         if let snapshot {
-            text += "\nZelle;Spannung V\n"
+            text += "\nCell;Voltage V\n"
             for (i, v) in snapshot.cellVoltages.enumerated() { text += "\(i + 1);\(cell(v, 3))\n" }
-            text += "\nFühler;Temperatur °C\n"
+            text += "\nSensor;Temperature °C\n"
             for (i, t) in snapshot.temperatures.enumerated() { text += "\(i + 1);\(cell(t, 1))\n" }
         }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("ev-battery-\(profileID).csv")

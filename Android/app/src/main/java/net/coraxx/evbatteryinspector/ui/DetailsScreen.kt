@@ -1,5 +1,7 @@
 package net.coraxx.evbatteryinspector.ui
 
+import net.coraxx.evbatteryinspector.vehicles.LabelCatalog
+import net.coraxx.evbatteryinspector.i18n.L
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,9 +31,9 @@ import kotlin.math.abs
 @Composable
 fun DetailsScreen() {
     val s = AppModel.snapshot
-    Screen("Details") {
+    Screen(L.detailsTitle) {
         if (s == null) {
-            item { Unavailable("Noch keine Daten", "Verbinde den Dongle oder starte den Demo-Modus.") }
+            item { Unavailable(L.commonNoData, L.detailsEmptyHint) }
             return@Screen
         }
         fun section(title: String, rows: List<Pair<String, String>>) {
@@ -39,38 +41,38 @@ fun DetailsScreen() {
             if (visible.isEmpty()) return
             item { Section(title) { visible.forEach { LabeledRow(it.first, it.second) } } }
         }
-        section("Fahrzeug", listOf(
+        section(LabelCatalog.shared.group("vehicle"), listOf(
             "VIN" to (s.vin ?: "–"),
-            "Kilometerstand" to fmt(s.odometerKm, 0, "km"),
-        ) + listOfNotNull(s.speedKmh?.let { "Geschwindigkeit" to fmt(it, 0, "km/h") })
-            + s.extras.filter { it.group == "Fahrzeug" }.map { it.label to it.value })
-        section("Ladung", listOf(
-            (if (s.socDisplayIsEstimate) "SOC Anzeige (geschätzt)" else "SOC Anzeige") to fmt(s.socDisplay, 1, "%"),
+            L.valueOdometer to fmt(s.odometerKm, 0, "km"),
+        ) + listOfNotNull(s.speedKmh?.let { L.detailsSpeed to fmt(it, 0, "km/h") })
+            + s.extras.filter { it.groupKey == "vehicle" }.map { it.label to it.value })
+        section(L.detailsCharge, listOf(
+            (if (s.socDisplayIsEstimate) L.detailsSocDisplayEstimate else L.detailsSocDisplay) to fmt(s.socDisplay, 1, "%"),
             "SOC BMS" to fmt(s.soc, 1, "%"),
-            "Restenergie" to fmt(s.energyRemainingKWh, 1, "kWh"),
-            "Kapazität aktuell" to fmt(s.capacityKWh, 1, "kWh"),
-            (if (s.sohIsEstimate) "SOH (geschätzt)" else "SOH") to fmt(s.soh, 1, "%"),
+            L.valueEnergyRemaining to fmt(s.energyRemainingKWh, 1, "kWh"),
+            L.detailsCapacityNow to fmt(s.capacityKWh, 1, "kWh"),
+            (if (s.sohIsEstimate) L.valueSohEstimate else "SOH") to fmt(s.soh, 1, "%"),
         ))
-        section("Pack", listOf(
-            "Spannung" to fmt(s.packVoltage, 1, "V"),
-            "Strom" to (s.current?.let { fmt(abs(it), 1, "A") + if (it < 0) " (Laden)" else "" } ?: "–"),
-            "Leistung" to fmt(s.powerKW?.let { abs(it) }, 2, "kW"),
-            "12-V-Batterie" to fmt(s.aux12V, 2, "V"),
+        section(L.detailsPack, listOf(
+            L.valueVoltage to fmt(s.packVoltage, 1, "V"),
+            L.valueCurrent to (s.current?.let { if (it < 0) L.detailsWhileCharging(fmt(abs(it), 1, "A")) else fmt(abs(it), 1, "A") } ?: "–"),
+            L.valuePower to fmt(s.powerKW?.let { abs(it) }, 2, "kW"),
+            L.detailsAux to fmt(s.aux12V, 2, "V"),
         ))
-        section("Zellen", listOf(
-            "Anzahl" to if (s.cellVoltages.isEmpty()) "–" else "${s.cellVoltages.size}",
-            "Minimum" to cellText(s, s.cellMin),
-            "Maximum" to cellText(s, s.cellMax),
-            "Median" to fmt(s.cellMedian, 3, "V"),
-            "Mittelwert" to fmt(s.cellAverage, 3, "V"),
-            "Delta" to fmt(s.cellDeltaMV, 0, "mV"),
+        section(L.detailsCells, listOf(
+            L.detailsCount to if (s.cellVoltages.isEmpty()) "–" else "${s.cellVoltages.size}",
+            L.detailsMinimum to cellText(s, s.cellMin),
+            L.detailsMaximum to cellText(s, s.cellMax),
+            L.detailsMedian to fmt(s.cellMedian, 3, "V"),
+            L.detailsAverage to fmt(s.cellAverage, 3, "V"),
+            L.detailsDelta to fmt(s.cellDeltaMV, 0, "mV"),
         ))
-        section("Temperatur", listOf(
-            "Fühler" to if (s.temperatures.isEmpty()) "–" else "${s.temperatures.size}",
-            "Minimum" to fmt(s.tempMin, 1, "°C"),
-            "Maximum" to fmt(s.tempMax, 1, "°C"),
+        section(L.valueTemperature, listOf(
+            L.detailsSensors to if (s.temperatures.isEmpty()) "–" else "${s.temperatures.size}",
+            L.detailsMinimum to fmt(s.tempMin, 1, "°C"),
+            L.detailsMaximum to fmt(s.tempMax, 1, "°C"),
         ))
-        val groups = s.extras.map { it.group }.filter { it != "Fahrzeug" }.distinct()
+        val groups = s.extras.filter { it.groupKey != "vehicle" }.map { it.group }.distinct()
         for (g in groups) section(g, s.extras.filter { it.group == g }.map { it.label to it.value })
     }
 }
@@ -79,7 +81,7 @@ private fun cellText(s: BatterySnapshot, value: Double?): String {
     value ?: return "–"
     val index = s.cellVoltages.indexOf(value)
     if (index < 0) return "–"
-    return "${fmt(value, 3, "V")} · Zelle ${index + 1}"
+    return L.detailsCellAt(fmt(value, 3, "V"), index + 1)
 }
 
 @Composable
@@ -96,19 +98,19 @@ fun Unavailable(title: String, text: String) {
 fun HistoryScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val history = AppModel.history.toList()
-    Screen("Verlauf", onBack = onBack, actions = {
+    Screen(L.historyTitle, onBack = onBack, actions = {
         IconButton(onClick = { share(context, AppModel.exportCSV()) }, enabled = history.isNotEmpty()) {
-            Icon(Icons.Default.Share, "CSV exportieren")
+            Icon(Icons.Default.Share, L.historyExportCsv)
         }
     }) {
         if (history.size < 2) {
-            item { Unavailable("Noch kein Verlauf", "Der Verlauf füllt sich, sobald Daten ankommen.") }
+            item { Unavailable(L.historyEmpty, L.historyEmptyHint) }
             return@Screen
         }
-        item { SessionChart(history, "Leistung", "kW", Theme.accent) { it.powerKW?.let { p -> abs(p) } } }
-        item { SessionChart(history, "Ladestand", "%", Theme.low) { it.soc } }
-        item { SessionChart(history, "Zell-Delta", "mV", Theme.high) { it.deltaMV } }
-        item { SessionChart(history, "Höchste Temperatur", "°C", Theme.hot) { it.tempMax } }
+        item { SessionChart(history, L.valuePower, "kW", Theme.accent) { it.powerKW?.let { p -> abs(p) } } }
+        item { SessionChart(history, L.valueSoc, "%", Theme.low) { it.soc } }
+        item { SessionChart(history, L.valueCellDelta, "mV", Theme.high) { it.deltaMV } }
+        item { SessionChart(history, L.valueTempMax, "°C", Theme.hot) { it.tempMax } }
     }
 }
 
@@ -124,7 +126,7 @@ private fun SessionChart(history: List<Sample>, title: String, unit: String, col
                 Text(fmt(points.lastOrNull()?.second, 1, unit), fontWeight = FontWeight.SemiBold, style = Tabular)
             }
             if (points.size < 2) {
-                Text("Keine Werte", color = Theme.secondary)
+                Text(L.commonNoValues, color = Theme.secondary)
             } else {
                 val span = points.last().first
                 LineChart(points, color, xLabel = { fmt(it, if (span < 5) 1 else 0, "min") })

@@ -16,9 +16,9 @@ final class CarDashboard {
     private var dataStamp: Date?
     private var lastDataRefresh = Date.distantPast
 
-    private let batteryTab = CPListTemplate(title: "Batterie", sections: [])
-    private let cellsTab = CPListTemplate(title: "Zellen", sections: [])
-    private let connectionTab = CPListTemplate(title: "Verbindung", sections: [])
+    private let batteryTab = CPListTemplate(title: L.overviewTitle, sections: [])
+    private let cellsTab = CPListTemplate(title: L.detailsCells, sections: [])
+    private let connectionTab = CPListTemplate(title: L.connectionTitle, sections: [])
     private var tabs: [ObjectIdentifier: TabState] = [:]
     /// Row actions by id; handlers look them up so in-place updates can change what a row does.
     private var actions: [String: () -> Void] = [:]
@@ -33,13 +33,13 @@ final class CarDashboard {
     }
 
     func start() {
-        batteryTab.tabTitle = "Batterie"
+        batteryTab.tabTitle = L.overviewTitle
         batteryTab.tabImage = UIImage(systemName: "bolt.batteryblock.fill")
-        cellsTab.tabTitle = "Zellen"
+        cellsTab.tabTitle = L.detailsCells
         cellsTab.tabImage = UIImage(systemName: "square.grid.3x3.fill")
-        cellsTab.emptyViewTitleVariants = ["Noch keine Zelldaten"]
-        cellsTab.emptyViewSubtitleVariants = ["Adapter verbinden oder Demo starten"]
-        connectionTab.tabTitle = "Verbindung"
+        cellsTab.emptyViewTitleVariants = [L.cpNoCellData]
+        cellsTab.emptyViewSubtitleVariants = [L.cpConnectOrDemo]
+        connectionTab.tabTitle = L.connectionTitle
         connectionTab.tabImage = UIImage(systemName: "antenna.radiowaves.left.and.right")
 
         refresh(force: true)
@@ -98,7 +98,7 @@ final class CarDashboard {
     private func openDetail(_ cardID: String) {
         guard interface.templates.count <= 1, let page = CarScreens(model: model).detail(cardID) else { return }
         let template = CPListTemplate(title: page.title, sections: [])
-        template.emptyViewTitleVariants = ["Keine Daten"]
+        template.emptyViewTitleVariants = [L.commonNoData]
         apply(page.blocks, to: template)
         detail = (cardID, template)
         interface.pushTemplate(template, animated: true, completion: nil)
@@ -268,20 +268,20 @@ struct CarScreens {
         let charging = (power ?? 0) < -0.05
 
         var cards: [CardSpec] = [
-            CardSpec(id: "soc", title: "Ladestand",
-                     subtitle: s.socDisplay != nil && s.soc != nil ? "BMS \(fmt(s.soc, 1, "%"))" : (s.socDisplayIsEstimate ? "geschätzt" : "Anzeige")) { a, size in
+            CardSpec(id: "soc", title: L.valueSoc,
+                     subtitle: s.socDisplay != nil && s.soc != nil ? L.cpBms(fmt(s.soc, 1, "%")) : (s.socDisplayIsEstimate ? L.commonEstimated : L.cpDisplay)) { a, size in
                 a.socCard(size, soc: soc, charging: charging)
             },
-            CardSpec(id: "power", title: "Leistung", subtitle: powerLabel(power)) { a, size in
+            CardSpec(id: "power", title: L.valuePower, subtitle: powerLabel(power)) { a, size in
                 a.powerCard(size, kW: power)
             },
-            CardSpec(id: "temp", title: "Temperatur",
-                     subtitle: s.temperatures.isEmpty ? "Akku" : "\(s.temperatures.count) Fühler") { a, size in
+            CardSpec(id: "temp", title: L.valueTemperature,
+                     subtitle: s.temperatures.isEmpty ? L.cpPack : L.cpSensors(s.temperatures.count)) { a, size in
                 a.temperatureCard(size, min: s.tempMin, max: s.tempMax)
             },
         ]
         if let soh = s.soh {
-            cards.append(CardSpec(id: "soh", title: "Gesundheit", subtitle: s.sohIsEstimate ? "geschätzt" : "SOH \(fmt(soh, 1, "%"))") { a, size in
+            cards.append(CardSpec(id: "soh", title: L.valueHealth, subtitle: s.sohIsEstimate ? L.commonEstimated : "SOH \(fmt(soh, 1, "%"))") { a, size in
                 a.healthCard(size, soh: soh)
             })
         }
@@ -289,42 +289,42 @@ struct CarScreens {
         var rows: [RowSpec] = []
         if let notice = model.notice {
             rows.append(RowSpec(id: "notice", symbol: "exclamationmark.triangle.fill", tint: CarPalette.yellow, tintKey: "y",
-                                text: notice, detail: "Die Werte sind vom letzten Abruf"))
+                                text: notice, detail: L.statusStale))
         }
         if let v = s.packVoltage {
             rows.append(RowSpec(id: "volt", symbol: "bolt.fill", tint: CarPalette.blue, tintKey: "b",
-                                text: fmt(v, 1, "V"), detail: "Akkuspannung"))
+                                text: fmt(v, 1, "V"), detail: L.valuePackVoltage))
         }
         if let a = s.current {
             rows.append(RowSpec(id: "amp", symbol: "arrow.left.arrow.right", tint: CarPalette.teal, tintKey: "t",
-                                text: fmt(abs(a), 1, "A"), detail: a < -0.05 ? "Ladestrom" : "Entladestrom"))
+                                text: fmt(abs(a), 1, "A"), detail: a < -0.05 ? L.valueChargeCurrent : L.valueDischargeCurrent))
         }
         if let e = s.energyRemainingKWh {
-            let of = s.capacityKWh.map { " von \(fmt($0, 1, "kWh"))" } ?? ""
+            let detail = s.capacityKWh.map { L.cpEnergyOf(fmt($0, 1, "kWh")) } ?? L.valueEnergyRemaining
             rows.append(RowSpec(id: "energy", symbol: "battery.75percent", tint: CarPalette.green, tintKey: "g",
-                                text: fmt(e, 1, "kWh"), detail: "Restenergie" + of))
+                                text: fmt(e, 1, "kWh"), detail: detail))
         } else if let c = s.capacityKWh {
             rows.append(RowSpec(id: "energy", symbol: "battery.100percent", tint: CarPalette.green, tintKey: "g",
-                                text: fmt(c, 1, "kWh"), detail: "Kapazität laut BMS"))
+                                text: fmt(c, 1, "kWh"), detail: L.valueCapacityBms))
         }
         if let aux = s.aux12V {
             rows.append(RowSpec(id: "aux", symbol: "minus.plus.batteryblock.fill", tint: CarPalette.yellow, tintKey: "y",
-                                text: fmt(aux, 2, "V"), detail: "12-V-Bordnetz"))
+                                text: fmt(aux, 2, "V"), detail: L.cpAux))
         }
         if let km = s.odometerKm {
             rows.append(RowSpec(id: "odo", symbol: "road.lanes", tint: CarPalette.gray, tintKey: "g",
-                                text: "\(Int(km).formatted()) km", detail: "Kilometerstand"))
+                                text: "\(Int(km).formatted()) km", detail: L.valueOdometer))
         }
 
         var blocks: [Block] = [.cards(nil, cards)]
-        if !rows.isEmpty { blocks.append(.rows("Akku", rows)) }
+        if !rows.isEmpty { blocks.append(.rows(L.cpPack, rows)) }
         return blocks
     }
 
     private func powerLabel(_ kW: Double?) -> String {
         guard let kW else { return "–" }
-        if abs(kW) < 0.05 { return "Ruhe" }
-        return kW < 0 ? "Laden" : "Entladen"
+        if abs(kW) < 0.05 { return L.flowIdle }
+        return kW < 0 ? L.flowCharging : L.flowDischarging
     }
 
     // MARK: - Cells
@@ -333,16 +333,16 @@ struct CarScreens {
         guard let s = model.snapshot, !s.cellVoltages.isEmpty || !s.temperatures.isEmpty else { return [] }
         var cards: [CardSpec] = []
         if !s.cellVoltages.isEmpty {
-            cards.append(CardSpec(id: "map", title: "\(s.cellVoltages.count) Zellen",
-                                  subtitle: "Median \(fmt(s.cellMedian, 3, "V"))") { a, size in
+            cards.append(CardSpec(id: "map", title: L.heatmapCells(s.cellVoltages.count),
+                                  subtitle: L.heatmapMedian(fmt(s.cellMedian, 3, "V"))) { a, size in
                 a.cellMapCard(size, values: s.cellVoltages, mode: .voltage)
             })
-            cards.append(CardSpec(id: "spread", title: "Zell-Delta", subtitle: balanceText(s.cellDeltaMV)) { a, size in
+            cards.append(CardSpec(id: "spread", title: L.valueCellDelta, subtitle: balanceText(s.cellDeltaMV)) { a, size in
                 a.spreadCard(size, cells: s.cellVoltages, deltaMV: s.cellDeltaMV)
             })
         }
         if !s.temperatures.isEmpty {
-            cards.append(CardSpec(id: "temps", title: "\(s.temperatures.count) Fühler",
+            cards.append(CardSpec(id: "temps", title: L.cpSensors(s.temperatures.count),
                                   subtitle: "\(fmt(s.tempMin, 0)) – \(fmt(s.tempMax, 0)) °C") { a, size in
                 a.cellMapCard(size, values: s.temperatures, mode: .temperature)
             })
@@ -352,28 +352,28 @@ struct CarScreens {
         let cells = s.cellVoltages
         if let lo = cells.indices.min(by: { cells[$0] < cells[$1] }), let hi = cells.indices.max(by: { cells[$0] < cells[$1] }) {
             rows.append(RowSpec(id: "lo", symbol: "arrow.down", tint: CarPalette.blue, tintKey: "b",
-                                text: fmt(cells[lo], 3, "V"), detail: "Niedrigste Zelle · Nr. \(lo + 1)"))
+                                text: fmt(cells[lo], 3, "V"), detail: L.cpLowestCell(lo + 1)))
             rows.append(RowSpec(id: "hi", symbol: "arrow.up", tint: CarPalette.drain, tintKey: "o",
-                                text: fmt(cells[hi], 3, "V"), detail: "Höchste Zelle · Nr. \(hi + 1)"))
+                                text: fmt(cells[hi], 3, "V"), detail: L.cpHighestCell(hi + 1)))
             rows.append(RowSpec(id: "avg", symbol: "equal", tint: CarPalette.gray, tintKey: "g",
-                                text: fmt(s.cellMedian, 3, "V"), detail: "Median"))
+                                text: fmt(s.cellMedian, 3, "V"), detail: L.detailsMedian))
         }
         let temps = s.temperatures
         if let cold = temps.indices.min(by: { temps[$0] < temps[$1] }), let warm = temps.indices.max(by: { temps[$0] < temps[$1] }) {
             rows.append(RowSpec(id: "cold", symbol: "snowflake", tint: CarPalette.teal, tintKey: "t",
-                                text: fmt(temps[cold], 0, "°C"), detail: "Kältester Fühler · Nr. \(cold + 1)"))
+                                text: fmt(temps[cold], 0, "°C"), detail: L.cpColdestSensor(cold + 1)))
             rows.append(RowSpec(id: "warm", symbol: "flame.fill", tint: CarPalette.red, tintKey: "r",
-                                text: fmt(temps[warm], 0, "°C"), detail: "Wärmster Fühler · Nr. \(warm + 1)"))
+                                text: fmt(temps[warm], 0, "°C"), detail: L.cpWarmestSensor(warm + 1)))
         }
 
         var blocks: [Block] = [.cards(nil, cards)]
-        if !rows.isEmpty { blocks.append(.rows("Extremwerte", rows)) }
+        if !rows.isEmpty { blocks.append(.rows(L.cpExtremes, rows)) }
         return blocks
     }
 
     private func balanceText(_ delta: Double?) -> String {
         guard let delta else { return "–" }
-        return delta < 30 ? "gut" : delta < 80 ? "erhöht" : "hoch"
+        return delta < 30 ? L.cpBalanceGood : delta < 80 ? L.cpBalanceRaised : L.cpBalanceHigh
     }
 
     // MARK: - Connection
@@ -387,46 +387,46 @@ struct CarScreens {
         let status: CardSpec
         switch model.phase {
         case .idle:
-            status = statusCard("Nicht verbunden", info.name, "bolt.car", CarPalette.gray)
+            status = statusCard(L.statusIdle, info.name, "bolt.car", CarPalette.gray)
         case .connecting(let step):
-            status = statusCard("Verbinde …", step, "antenna.radiowaves.left.and.right", CarPalette.yellow, busy: true)
+            status = statusCard(L.statusConnecting, step, "antenna.radiowaves.left.and.right", CarPalette.yellow, busy: true)
         case .live:
             if let notice = model.notice {
                 status = statusCard(notice, info.name, "exclamationmark.triangle.fill", CarPalette.yellow)
             } else if model.isDemo {
-                status = statusCard("Demo-Daten", info.name, "play.circle.fill", CarPalette.yellow)
+                status = statusCard(L.statusDemo, info.name, "play.circle.fill", CarPalette.yellow)
             } else {
-                status = statusCard("Live", info.name, "checkmark.circle.fill", CarPalette.green)
+                status = statusCard(L.statusLive, info.name, "checkmark.circle.fill", CarPalette.green)
             }
         case .failed(let why):
-            status = statusCard("Verbindung fehlgeschlagen", why, "xmark.octagon.fill", CarPalette.red)
+            status = statusCard(L.statusFailed, why, "xmark.octagon.fill", CarPalette.red)
         }
 
         let active = model.phase == .live || { if case .connecting = model.phase { true } else { false } }()
         var rows: [RowSpec] = []
         if active {
             rows.append(RowSpec(id: "stop", symbol: "stop.fill", tint: CarPalette.red, tintKey: "r",
-                                text: model.isDemo ? "Demo beenden" : "Trennen", detail: "Abfrage stoppen") { [model] in
+                                text: model.isDemo ? L.cpStopDemo : L.connectionDisconnect, detail: L.cpStopReading) { [model] in
                 model.stop()
             })
         } else {
             rows.append(RowSpec(id: "connect", symbol: "dot.radiowaves.left.and.right", tint: CarPalette.green, tintKey: "g",
-                                text: "Mit Adapter verbinden",
-                                detail: model.adapterKind == "wifi" ? "WLAN-Adapter" : model.adapterKind == "ble" ? "Bluetooth-LE-Adapter" : "OBDLink über Bluetooth") { [model] in
+                                text: L.overviewConnect,
+                                detail: model.adapterKind == "wifi" ? L.cpWifiAdapter : model.adapterKind == "ble" ? L.cpBleAdapter : L.cpMfiAdapter) { [model] in
                 model.start(demo: false)
             })
             #if DEBUG
             // Only for trying the car screen in the simulator; release builds show no demo in the car.
             rows.append(RowSpec(id: "demo", symbol: "play.fill", tint: CarPalette.purple, tintKey: "p",
-                                text: "Demo starten", detail: "Simulierte Werte ohne Auto") { [model] in
+                                text: L.overviewDemo, detail: L.cpDemoHint) { [model] in
                 model.start(demo: true)
             })
             #endif
         }
         // Read only: Apple's guide keeps settings off the car screen, the profile is chosen on the phone.
         rows.append(RowSpec(id: "profile", symbol: "car.fill", tint: CarPalette.blue, tintKey: "b",
-                            text: info.name, detail: "Fahrzeugprofil · auf dem iPhone ändern"))
-        return [.cards(nil, [status]), .rows("Aktionen", rows)]
+                            text: info.name, detail: L.cpProfileHint))
+        return [.cards(nil, [status]), .rows(L.cpActions, rows)]
     }
 
     private func statusCard(_ title: String, _ subtitle: String, _ symbol: String, _ tint: Color, busy: Bool = false) -> CardSpec {
@@ -444,7 +444,7 @@ struct CarScreens {
 
     /// The page behind a card, or nil when a card has nothing more to show.
     func detail(_ cardID: String) -> DetailPage? {
-        guard let s = model.snapshot else { return cardID == "status" ? nil : DetailPage(title: "Details", blocks: []) }
+        guard let s = model.snapshot else { return cardID == "status" ? nil : DetailPage(title: L.detailsTitle, blocks: []) }
         switch cardID {
         case "soc": return socDetail(s)
         case "power": return powerDetail(s)
@@ -460,19 +460,19 @@ struct CarScreens {
         var rows: [RowSpec] = []
         if let v = s.socDisplay {
             rows.append(row("disp", "gauge.with.dots.needle.67percent", CarPalette.green, "g",
-                            fmt(v, 1, "%"), s.socDisplayIsEstimate ? "Anzeige im Auto (geschätzt)" : "Anzeige im Auto"))
+                            fmt(v, 1, "%"), s.socDisplayIsEstimate ? L.cpShownInCarEstimate : L.cpShownInCar))
         }
         if let v = s.soc {
-            rows.append(row("bms", "cpu", CarPalette.teal, "t", fmt(v, 1, "%"), "Ladestand laut Batterie (BMS)"))
+            rows.append(row("bms", "cpu", CarPalette.teal, "t", fmt(v, 1, "%"), L.cpSocBms))
         }
         if let e = s.energyRemainingKWh {
-            rows.append(row("energy", "battery.75percent", CarPalette.green, "g", fmt(e, 1, "kWh"), "Restenergie"))
+            rows.append(row("energy", "battery.75percent", CarPalette.green, "g", fmt(e, 1, "kWh"), L.valueEnergyRemaining))
         }
         if let c = s.capacityKWh {
-            rows.append(row("cap", "battery.100percent", CarPalette.blue, "b", fmt(c, 1, "kWh"), "Kapazität laut BMS"))
+            rows.append(row("cap", "battery.100percent", CarPalette.blue, "b", fmt(c, 1, "kWh"), L.valueCapacityBms))
         }
-        rows += metrics("Batterie", labels: ["Zell-SOC min. / max."])
-        return DetailPage(title: "Ladestand", blocks: [.rows(nil, rows)])
+        rows += metrics("battery", keys: ["cellSocMin", "cellSocMax"])
+        return DetailPage(title: L.valueSoc, blocks: [.rows(nil, rows)])
     }
 
     private func powerDetail(_ s: BatterySnapshot) -> DetailPage {
@@ -483,105 +483,105 @@ struct CarScreens {
         }
         if let a = s.current {
             rows.append(row("amp", "arrow.left.arrow.right", CarPalette.teal, "t", fmt(abs(a), 1, "A"),
-                            a < -0.05 ? "Ladestrom" : "Entladestrom"))
+                            a < -0.05 ? L.valueChargeCurrent : L.valueDischargeCurrent))
         }
         if let v = s.packVoltage {
-            rows.append(row("volt", "bolt.horizontal.fill", CarPalette.blue, "b", fmt(v, 1, "V"), "Akkuspannung"))
+            rows.append(row("volt", "bolt.horizontal.fill", CarPalette.blue, "b", fmt(v, 1, "V"), L.valuePackVoltage))
         }
         var blocks: [Block] = [.rows(nil, rows)]
-        let limits = metrics("Grenzen")
-        if !limits.isEmpty { blocks.append(.rows("Grenzen der Batterie", limits)) }
-        return DetailPage(title: "Leistung", blocks: blocks)
+        let limits = metrics("limits")
+        if !limits.isEmpty { blocks.append(.rows(L.cpLimits, limits)) }
+        return DetailPage(title: L.valuePower, blocks: blocks)
     }
 
     private func temperatureDetail(_ s: BatterySnapshot) -> DetailPage {
         var summary: [RowSpec] = []
         if let hi = s.tempMax {
-            summary.append(row("warm", "flame.fill", CarPalette.red, "r", fmt(hi, 1, "°C"), "Wärmster Fühler"))
+            summary.append(row("warm", "flame.fill", CarPalette.red, "r", fmt(hi, 1, "°C"), L.cpWarmest))
         }
         if let lo = s.tempMin {
-            summary.append(row("cold", "snowflake", CarPalette.teal, "t", fmt(lo, 1, "°C"), "Kältester Fühler"))
+            summary.append(row("cold", "snowflake", CarPalette.teal, "t", fmt(lo, 1, "°C"), L.cpColdest))
         }
         if let hi = s.tempMax, let lo = s.tempMin {
-            summary.append(row("span", "arrow.up.and.down", CarPalette.gray, "g", fmt(hi - lo, 1, "K"), "Unterschied im Akku"))
+            summary.append(row("span", "arrow.up.and.down", CarPalette.gray, "g", fmt(hi - lo, 1, "K"), L.cpTempSpread))
         }
         var blocks: [Block] = [.rows(nil, summary)]
-        for group in ["Temperaturen Antrieb", "Kühlung"] {
+        for group in ["driveTemps", "cooling"] {
             let rows = metrics(group)
-            if !rows.isEmpty { blocks.append(.rows(group == "Kühlung" ? "Kühlung" : "Antrieb", rows)) }
+            if !rows.isEmpty { blocks.append(.rows(group == "cooling" ? LabelCatalog.shared.group("cooling") : L.cpDrive, rows)) }
         }
         let sensors = s.temperatures.enumerated().map { i, t in
-            swatch("t\(i)", CarPalette.temperature(t), fmt(t, 1, "°C"), "Fühler \(i + 1)")
+            swatch("t\(i)", CarPalette.temperature(t), fmt(t, 1, "°C"), L.heatmapSensor(i + 1))
         }
-        if !sensors.isEmpty { blocks.append(.rows("Alle Fühler", sensors)) }
-        return DetailPage(title: "Temperaturen", blocks: blocks)
+        if !sensors.isEmpty { blocks.append(.rows(L.cpAllSensors, sensors)) }
+        return DetailPage(title: L.cpTemperatures, blocks: blocks)
     }
 
     private func healthDetail(_ s: BatterySnapshot) -> DetailPage {
         var rows: [RowSpec] = []
         if let soh = s.soh {
             rows.append(row("soh", "heart.fill", CarPalette.pink, "p", fmt(soh, 1, "%"),
-                            s.sohIsEstimate ? "Gesundheit (geschätzt aus der Kapazität)" : "Gesundheit laut BMS"))
+                            s.sohIsEstimate ? L.cpSohEstimate : L.cpSohBms))
         }
         if let c = s.capacityKWh {
-            rows.append(row("cap", "battery.100percent", CarPalette.blue, "b", fmt(c, 1, "kWh"), "Kapazität laut BMS"))
+            rows.append(row("cap", "battery.100percent", CarPalette.blue, "b", fmt(c, 1, "kWh"), L.valueCapacityBms))
         }
         if let lo = s.cellHealth.min(), let hi = s.cellHealth.max() {
             rows.append(row("cells", "square.grid.3x3.fill", CarPalette.green, "g",
-                            "\(fmt(lo, 1)) – \(fmt(hi, 1, "%"))", "Gesundheit der Zellen"))
+                            "\(fmt(lo, 1)) – \(fmt(hi, 1, "%"))", L.heatmapHealth))
         }
-        rows += metrics("Batterie", labels: ["SOH (Innenwiderstand)", "Vollzyklen"])
-        rows += metrics("Historie")
-        return DetailPage(title: "Gesundheit", blocks: [.rows(nil, rows)])
+        rows += metrics("battery", keys: ["sohResistance", "fullCycles"])
+        rows += metrics("history")
+        return DetailPage(title: L.valueHealth, blocks: [.rows(nil, rows)])
     }
 
     /// The cells furthest below and above the median, in the colours of the cell map.
     private func cellDetail(_ s: BatterySnapshot) -> DetailPage {
         let cells = s.cellVoltages
-        guard let median = s.cellMedian else { return DetailPage(title: "Zellen", blocks: []) }
+        guard let median = s.cellMedian else { return DetailPage(title: L.detailsCells, blocks: []) }
         let scale = HeatmapScale(values: cells, mode: .voltage)
         let order = cells.indices.sorted { cells[$0] < cells[$1] }
         func cellRow(_ i: Int) -> RowSpec {
             let off = (cells[i] - median) * 1000
             let sign = off >= 0.5 ? "+" : off <= -0.5 ? "−" : "±"
             return swatch("c\(i)", scale.color(cells[i]), fmt(cells[i], 3, "V"),
-                          "Zelle \(i + 1) · \(sign)\(fmt(abs(off), 0, "mV")) zum Median")
+                          L.cpCellOffset(i + 1, sign + fmt(abs(off), 0, "mV")))
         }
         let summary = [
-            row("avg", "equal", CarPalette.gray, "g", fmt(median, 3, "V"), "Median aller \(cells.count) Zellen"),
-            row("delta", "arrow.up.and.down", CarPalette.green, "g", fmt(s.cellDeltaMV, 0, "mV"), "Höchste minus niedrigste Zelle"),
+            row("avg", "equal", CarPalette.gray, "g", fmt(median, 3, "V"), L.cpMedianAll(cells.count)),
+            row("delta", "arrow.up.and.down", CarPalette.green, "g", fmt(s.cellDeltaMV, 0, "mV"), L.cpDeltaExplain),
         ]
         let n = min(4, cells.count / 2)
-        return DetailPage(title: "Zellen", blocks: [
+        return DetailPage(title: L.detailsCells, blocks: [
             .rows(nil, summary),
-            .rows("Am niedrigsten", order.prefix(n).map(cellRow)),
-            .rows("Am höchsten", order.suffix(n).reversed().map(cellRow)),
+            .rows(L.cpLowest, order.prefix(n).map(cellRow)),
+            .rows(L.cpHighest, order.suffix(n).reversed().map(cellRow)),
         ])
     }
 
     private func spreadDetail(_ s: BatterySnapshot) -> DetailPage {
         let cells = s.cellVoltages
         guard let mean = s.cellAverage, let median = s.cellMedian, let lo = s.cellMin, let hi = s.cellMax else {
-            return DetailPage(title: "Zell-Delta", blocks: [])
+            return DetailPage(title: L.valueCellDelta, blocks: [])
         }
         let sd = (cells.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(cells.count)).squareRoot() * 1000
         let near = cells.filter { abs($0 - median) <= 0.005 }.count
         let far = cells.filter { abs($0 - median) > 0.010 }.count
         let rows = [
             row("delta", "arrow.up.and.down", CarPalette.green, "g", fmt(s.cellDeltaMV, 0, "mV"),
-                "Zell-Delta: höchste minus niedrigste Zelle"),
-            row("sd", "waveform.path.ecg", CarPalette.teal, "t", fmt(sd, 1, "mV"), "Typische Abweichung vom Mittel"),
-            row("near", "checkmark.circle.fill", CarPalette.green, "g", "\(near) von \(cells.count)", "Zellen höchstens 5 mV vom Median"),
+                L.cpDeltaFull),
+            row("sd", "waveform.path.ecg", CarPalette.teal, "t", fmt(sd, 1, "mV"), L.cpSd),
+            row("near", "checkmark.circle.fill", CarPalette.green, "g", L.commonNOfM(near, cells.count), L.cpNear),
             row("far", "exclamationmark.circle.fill", far > 0 ? CarPalette.drain : CarPalette.gray, far > 0 ? "o" : "g",
-                "\(far)", "Zellen mehr als 10 mV vom Median"),
+                "\(far)", L.cpFar),
         ]
         let help = [
-            row("read", "chart.bar.fill", CarPalette.purple, "p", "Verteilung, kein Zeitverlauf",
-                "Jeder Balken zählt die Zellen in einem Spannungsbereich"),
-            row("axis", "arrow.left.and.right", CarPalette.gray, "g", "\(fmt(lo, 3)) bis \(fmt(hi, 3, "V"))",
-                "Links die niedrigste, rechts die höchste Zelle"),
+            row("read", "chart.bar.fill", CarPalette.purple, "p", L.cpHistogram,
+                L.cpHistogramHint),
+            row("axis", "arrow.left.and.right", CarPalette.gray, "g", L.cpRange(fmt(lo, 3), fmt(hi, 3, "V")),
+                L.cpRangeHint),
         ]
-        return DetailPage(title: "Zell-Delta", blocks: [.rows(nil, rows), .rows("So liest du die Grafik", help)])
+        return DetailPage(title: L.valueCellDelta, blocks: [.rows(nil, rows), .rows(L.cpHowToRead, help)])
     }
 
     // MARK: - Row helpers
@@ -598,19 +598,19 @@ struct CarScreens {
         return RowSpec(id: id, symbol: "", tint: color, tintKey: key, text: text, detail: detail)
     }
 
-    /// Extra values a profile reports under one group, optionally only some of them.
-    private func metrics(_ group: String, labels: [String]? = nil) -> [RowSpec] {
+    /// Extra values a profile reports under one group key of vehicles/labels.json, optionally only some keys.
+    private func metrics(_ group: String, keys: [String]? = nil) -> [RowSpec] {
         guard let s = model.snapshot else { return [] }
         let symbol: String, tint: Color, key: String
         switch group {
-        case "Grenzen": (symbol, tint, key) = ("gauge.with.dots.needle.67percent", CarPalette.drain, "o")
-        case "Temperaturen Antrieb": (symbol, tint, key) = ("thermometer.medium", CarPalette.teal, "t")
-        case "Kühlung": (symbol, tint, key) = ("snowflake", CarPalette.blue, "b")
-        case "Historie": (symbol, tint, key) = ("clock.arrow.circlepath", CarPalette.purple, "p")
+        case "limits": (symbol, tint, key) = ("gauge.with.dots.needle.67percent", CarPalette.drain, "o")
+        case "driveTemps": (symbol, tint, key) = ("thermometer.medium", CarPalette.teal, "t")
+        case "cooling": (symbol, tint, key) = ("snowflake", CarPalette.blue, "b")
+        case "history": (symbol, tint, key) = ("clock.arrow.circlepath", CarPalette.purple, "p")
         default: (symbol, tint, key) = ("info.circle.fill", CarPalette.gray, "g")
         }
         return s.extras
-            .filter { $0.group == group && (labels?.contains($0.label) ?? true) }
+            .filter { m in m.groupKey == group && (keys.map { k in m.key.map(k.contains) ?? false } ?? true) }
             .map { RowSpec(id: "x:" + $0.id, symbol: symbol, tint: tint, tintKey: key, text: $0.value, detail: $0.label) }
     }
 }

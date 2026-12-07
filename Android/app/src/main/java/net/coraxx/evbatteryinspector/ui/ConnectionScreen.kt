@@ -1,5 +1,8 @@
 package net.coraxx.evbatteryinspector.ui
 
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.filled.MedicalServices
+import net.coraxx.evbatteryinspector.i18n.L
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
@@ -66,43 +69,51 @@ import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
 private val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
 
 @Composable
-fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDiagnostics: () -> Unit) {
+fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDiagnostics: () -> Unit, openAbout: () -> Unit) {
     val model = AppModel
     val context = LocalContext.current
     val phase = model.phase
     val editable = phase == Phase.Idle || phase is Phase.Failed
     val info = model.profileInfo
 
-    Screen("Verbindung") {
+    Screen(L.connectionTitle) {
         item {
-            Section("Fahrzeug") {
-                Picker("Profil", info.name, ProfileInfo.all.map { it.id to it.name }, enabled = editable) {
+            Section(L.connectionVehicle) {
+                Picker(L.connectionProfile, info.name, ProfileInfo.all.map { it.id to it.name }, enabled = editable) {
                     model.profileID = it
                     model.saveSettings()
                 }
-                Column(Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(info.models, style = MaterialTheme.typography.bodyMedium)
-                    Text(info.status.text, color = Theme.yellow, style = MaterialTheme.typography.bodySmall)
-                    if (info.note.isNotEmpty()) Text(info.note, color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(info.models, style = MaterialTheme.typography.bodyMedium)
+                        Text(info.status.text, color = Theme.yellow, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (info.note.isNotEmpty()) InfoButton(info.note)
                 }
                 if (info.nominalOptions.isNotEmpty()) {
                     HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
-                    Picker("Nennkapazität (netto)", "${model.nominalKWh.toInt()} kWh",
-                        info.nominalOptions.map { it.toString() to "${it.toInt()} kWh" }) {
-                        model.nominalKWh = it.toDouble()
-                        model.saveSettings()
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) {
+                            Picker(L.connectionNominalCapacity, "${model.nominalKWh.toInt()} kWh",
+                                info.nominalOptions.map { it.toString() to "${it.toInt()} kWh" }) {
+                                model.nominalKWh = it.toDouble()
+                                model.saveSettings()
+                            }
+                        }
+                        InfoButton(L.connectionNominalCapacityInfo)
                     }
                 }
             }
         }
         item {
-            val kinds = listOf("bt" to "Bluetooth (klassisch)", "ble" to "Bluetooth LE", "wifi" to "WLAN")
-            Section("Adapter", footer = when (model.adapterKind) {
-                "wifi" -> "Für WLAN-Adapter, z. B. Vgate iCar Pro WiFi. Das Handy muss mit dem WLAN des Adapters verbunden sein. Die meisten Adapter nutzen 192.168.0.10 und Port 35000."
-                "ble" -> "Für Adapter mit Bluetooth Low Energy, z. B. Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE oder vLinker. Sie werden nicht in den Android-Einstellungen gekoppelt, sondern hier gesucht."
-                else -> "Für klassische Bluetooth-Adapter, z. B. OBDLink MX+, OBDLink LX oder ELM327-Dongles. Sie werden zuerst in den Android-Bluetooth-Einstellungen gekoppelt."
-            }) {
-                Picker("Adapter", kinds.first { it.first == model.adapterKind }.second, kinds, enabled = editable) {
+            val kinds = listOf("bt" to L.adapterClassic, "ble" to L.adapterBle, "wifi" to L.adapterWifi)
+            val (hint, more) = when (model.adapterKind) {
+                "wifi" -> L.adapterWifiHint to L.adapterWifiInfo
+                "ble" -> L.adapterBleHint to L.adapterBleInfoAndroid
+                else -> L.adapterClassicHint to L.adapterClassicInfoAndroid
+            }
+            Section(L.connectionAdapter, footer = hint, info = more) {
+                Picker(L.connectionAdapter, kinds.first { it.first == model.adapterKind }.second, kinds, enabled = editable) {
                     model.stopBLEScan()
                     model.adapterKind = it
                     model.saveSettings()
@@ -110,8 +121,8 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDia
                 }
                 if (model.adapterKind == "wifi") {
                     HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
-                    FieldRow("Adresse", model.wifiHost, KeyboardType.Uri) { model.wifiHost = it; model.saveSettings() }
-                    FieldRow("Port", model.wifiPort.toString(), KeyboardType.Number) {
+                    FieldRow(L.connectionAddress, model.wifiHost, KeyboardType.Uri) { model.wifiHost = it; model.saveSettings() }
+                    FieldRow(L.connectionPort, model.wifiPort.toString(), KeyboardType.Number) {
                         it.toIntOrNull()?.let { p -> model.wifiPort = p; model.saveSettings() }
                     }
                 }
@@ -123,13 +134,12 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDia
                     model.refreshDevices()
                     askBluetooth()
                 }
-                Section("Gekoppelte Geräte",
-                    footer = "Den Bluetooth-Dongle zuerst in den Android-Bluetooth-Einstellungen koppeln (beim OBDLink den Knopf am Dongle drücken; viele andere nutzen die PIN 1234 oder 0000). Hier dann das Gerät antippen, das die App nutzen soll.") {
+                Section(L.pairedTitle, footer = L.pairedHint) {
                     if (!model.bluetoothAllowed) {
-                        Text("Die App braucht die Berechtigung „Geräte in der Nähe“, um gekoppelte Geräte zu sehen.",
+                        Text(L.permNearby,
                             color = Theme.secondary, modifier = Modifier.padding(vertical = 10.dp))
                     } else if (model.pairedDevices.isEmpty()) {
-                        Text("Keine gekoppelten Geräte", color = Theme.secondary, modifier = Modifier.padding(vertical = 10.dp))
+                        Text(L.pairedNone, color = Theme.secondary, modifier = Modifier.padding(vertical = 10.dp))
                     }
                     for (device in model.pairedDevices) {
                         val chosen = device.address == model.btAddress
@@ -146,10 +156,10 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDia
                     }
                     Row {
                         TextButton(onClick = { model.refreshDevices() }) {
-                            Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Aktualisieren")
+                            Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.commonRefresh)
                         }
                         TextButton(onClick = { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }) {
-                            Icon(Icons.Default.Bluetooth, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Bluetooth-Einstellungen")
+                            Icon(Icons.Default.Bluetooth, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.pairedSettings)
                         }
                     }
                 }
@@ -161,16 +171,15 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDia
                     model.refreshDevices()
                     askBluetooth()
                 }
-                Section("Bluetooth-LE-Adapter",
-                    footer = "Dongle einstecken, Zündung an, dann suchen. Adapter mit OBD-typischem Namen stehen oben. Das Gerät antippen, das die App nutzen soll.") {
+                Section(L.bleTitle, footer = L.bleHint) {
                     model.bleProblem?.let { Text(it, color = Theme.red, modifier = Modifier.padding(vertical = 10.dp)) }
                     if (!model.bluetoothAllowed && model.bleProblem == null) {
-                        Text("Die App braucht die Berechtigung „Geräte in der Nähe“, um Adapter zu finden.",
+                        Text(L.permNearby,
                             color = Theme.secondary, modifier = Modifier.padding(vertical = 10.dp))
                     }
                     val devices = model.bleDevices
                     if (model.bleAddress.isNotEmpty() && devices.none { it.address == model.bleAddress }) {
-                        BleRow(model.bleName.ifEmpty { "Adapter" }, model.bleAddress, null, chosen = true, enabled = false) {}
+                        BleRow(model.bleName.ifEmpty { L.bleChosen }, model.bleAddress, null, chosen = true, enabled = false) {}
                     }
                     for (device in devices) {
                         BleRow(device.name, device.address, device.rssi, device.address == model.bleAddress, editable) { model.chooseBLE(device) }
@@ -179,21 +188,21 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDia
                         Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(18.dp), color = Theme.accent, strokeWidth = 2.dp)
                             Spacer(Modifier.width(10.dp))
-                            Text("Suche läuft …", color = Theme.secondary)
+                            Text(L.bleSearching, color = Theme.secondary)
                         }
                     } else {
                         TextButton(onClick = { if (model.bluetoothAllowed) model.scanBLE() else askBluetooth() }, enabled = editable) {
-                            Icon(Icons.Default.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Nach Adaptern suchen")
+                            Icon(Icons.Default.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(L.bleSearch)
                         }
                     }
                 }
             }
         }
         item {
-            Section("Verbindung",
-                footer = "„Bildschirm anlassen“ verhindert die automatische Sperre, solange die App verbunden ist. Bei einem Scan bleibt der Bildschirm immer an. Die App nimmt auch bei gesperrtem Bildschirm oder in einer anderen App weiter auf (Hinweis in der Benachrichtigungsleiste). Die App liest nur; sie löscht keine Fehler und schreibt nichts ins Fahrzeug.") {
+            Section(L.connectionTitle, footer = L.connectionReadOnly) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Bildschirm anlassen", Modifier.weight(1f))
+                    Text(L.connectionKeepAwake, Modifier.weight(1f))
+                    InfoButton(L.connectionKeepAwakeInfo + "\n\n" + L.connectionBackground)
                     Switch(model.keepAwake, { model.keepAwake = it; model.saveSettings() },
                         colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
                 }
@@ -201,8 +210,8 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDia
                 when (phase) {
                     Phase.Idle, is Phase.Failed -> {
                         if (phase is Phase.Failed) Text(phase.why, color = Theme.red, modifier = Modifier.padding(top = 10.dp))
-                        ActionRow(Icons.Default.Sensors, "Mit Adapter verbinden", onClick = startAdapter)
-                        ActionRow(Icons.Default.PlayCircle, "Demo starten") { model.start(demo = true) }
+                        ActionRow(Icons.Default.Sensors, L.connectionConnect, onClick = startAdapter)
+                        ActionRow(Icons.Default.PlayCircle, L.connectionDemo) { model.start(demo = true) }
                     }
                     is Phase.Connecting -> {
                         Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -210,31 +219,36 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openDia
                             Spacer(Modifier.width(12.dp))
                             Text(phase.step)
                         }
-                        ActionRow(null, "Abbrechen", Theme.red) { model.stop() }
+                        ActionRow(null, L.commonCancel, Theme.red) { model.stop() }
                     }
                     Phase.Live -> {
                         Row(Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.CheckCircle, null, tint = Theme.accent)
                             Spacer(Modifier.width(10.dp))
-                            Text(if (model.isDemo) "Demo läuft" else "Verbunden", color = Theme.accent)
+                            Text(if (model.isDemo) L.connectionDemoRunning else L.connectionConnected, color = Theme.accent)
                         }
-                        ActionRow(null, "Trennen", Theme.red) { model.stop() }
+                        ActionRow(null, L.connectionDisconnect, Theme.red) { model.stop() }
                     }
                 }
             }
         }
         item {
-            Section("Werkzeuge") {
-                Row(Modifier.fillMaxWidth().clickable(onClick = openDiagnostics).padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text("Diagnose und Scanner", Modifier.weight(1f))
-                    Icon(Icons.Default.ChevronRight, null, tint = Theme.tertiary)
-                }
+            Section {
+                NavRow(Icons.Default.MedicalServices, L.connectionDiagnostics, openDiagnostics)
+                HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
+                NavRow(Icons.Outlined.Info, L.connectionAbout, openAbout)
             }
         }
-        item {
-            Section("App") { LabeledRow("Version", appVersion(context)) }
-        }
+    }
+}
+
+@Composable
+fun NavRow(icon: ImageVector, text: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = Theme.accent)
+        Spacer(Modifier.width(12.dp))
+        Text(text, Modifier.weight(1f))
+        Icon(Icons.Default.ChevronRight, null, tint = Theme.tertiary)
     }
 }
 
@@ -310,85 +324,83 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     var from by remember { mutableStateOf("D400") }
     var to by remember { mutableStateOf("D4FF") }
 
-    Screen("Diagnose", onBack = onBack) {
+    Screen(L.diagTitle, onBack = onBack) {
         item {
-            Section("Unbekanntes Fahrzeug erkunden",
-                footer = "Der Komplett-Scan sucht alle Steuergeräte und fragt Batterie und Fahrzeugsteuerung im üblichen Bereich ab (etwa 15 Minuten). Der erweiterte Scan fragt die Fahrzeugsteuerung vollständig ab (etwa 70 Minuten); er merkt sich seine Position und lässt sich fortsetzen. Zündung an und App geöffnet lassen. Nur lesend.") {
+            Section(L.diagExplore, footer = L.diagExploreHint, info = L.diagExploreInfo) {
                 if (model.fullScanRunning) {
                     Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(model.scanPhase, fontWeight = FontWeight.SemiBold)
                         LinearProgressIndicator({ model.scanProgress.toFloat() }, Modifier.fillMaxWidth(), color = Theme.accent)
-                        Text("${model.scanResults.size} Treffer bisher", color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
+                        Text(L.diagHitsSoFar(model.scanResults.size), color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
                     }
-                    ActionRow(null, "Abbrechen", Theme.red) { model.cancelScan() }
+                    ActionRow(null, L.commonCancel, Theme.red) { model.cancelScan() }
                 } else {
                     val can = model.isConnected && !model.scanRunning
-                    ActionRow(Icons.Default.Search, "Komplett-Scan starten", if (can) Theme.accent else Theme.tertiary) {
+                    ActionRow(Icons.Default.Search, L.diagFullScan, if (can) Theme.accent else Theme.tertiary) {
                         if (can) model.launch { model.fullScan() }
                     }
                     val next = model.extendedScanNext
                     val label = when {
-                        next == 0 -> "Erweiterter Scan Fahrzeugsteuerung"
-                        next <= 0xFFFF -> String.format("Erweiterten Scan fortsetzen (ab %04X)", next)
-                        else -> "Erweiterter Scan abgeschlossen"
+                        next == 0 -> L.diagExtended
+                        next <= 0xFFFF -> L.diagExtendedContinue(String.format("%04X", next))
+                        else -> L.diagExtendedDone
                     }
                     val canExtended = can && next <= 0xFFFF
                     ActionRow(Icons.Default.Sensors, label, if (canExtended) Theme.accent else Theme.tertiary) {
                         if (canExtended) model.launch { model.extendedScan() }
                     }
                     if (next > 0) {
-                        ActionRow(null, "Erweiterten Scan von vorn beginnen", Theme.red) { model.extendedScanNext = 0; model.saveSettings() }
+                        ActionRow(null, L.diagExtendedRestart, Theme.red) { model.extendedScanNext = 0; model.saveSettings() }
                     }
                 }
             }
         }
         item {
-            Section(footer = if (model.isConnected || model.pollingPaused) "Terminal und Scanner brauchen eine pausierte Live-Abfrage."
-                else "Erst unter „Verbindung“ verbinden.") {
+            Section(footer = if (model.isConnected || model.pollingPaused) L.diagPauseHint else L.diagConnectFirst) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Live-Abfrage pausieren", Modifier.weight(1f))
+                    Text(L.diagPause, Modifier.weight(1f))
                     Switch(model.pollingPaused, { model.pollingPaused = it }, enabled = !model.fullScanRunning,
                         colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
                 }
             }
         }
         item {
-            Section("Terminal") {
+            Section(L.diagTerminal) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PlainField(command, { command = it }, Modifier.weight(1f), "z. B. ATRV oder 22D410", caps = true, mono = true)
+                    PlainField(command, { command = it }, Modifier.weight(1f), L.diagTerminalPlaceholder, caps = true, mono = true)
                     TextButton(onClick = { val text = command; model.launch { output = model.terminal(text) } },
-                        enabled = command.isNotEmpty() && model.pollingPaused) { Text("Senden") }
+                        enabled = command.isNotEmpty() && model.pollingPaused) { Text(L.diagSend) }
                 }
                 if (output.isNotEmpty()) Text(output, style = Mono, modifier = Modifier.padding(vertical = 8.dp))
             }
         }
         item {
-            Section("Scanner", footer = "Der Scan fragt nur lesend ab, welche Datenpunkte das Steuergerät kennt. Die Treffer landen auch im Protokoll.") {
-                FieldRow2("Protokoll (ATSP)", protocolNumber) { protocolNumber = it }
-                FieldRow2("Anfrage-Adresse", tx) { tx = it }
-                FieldRow2("Antwort-Adresse", rx) { rx = it }
-                FieldRow2("Bereich von", from) { from = it }
-                FieldRow2("Bereich bis", to) { to = it }
+            Section(L.diagScanner, footer = L.diagScannerHint) {
+                FieldRow2(L.diagProtocol, protocolNumber) { protocolNumber = it }
+                FieldRow2(L.diagTx, tx) { tx = it }
+                FieldRow2(L.diagRx, rx) { rx = it }
+                FieldRow2(L.diagFrom, from) { from = it }
+                FieldRow2(L.diagTo, to) { to = it }
                 Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (start in listOf("D400", "D800", "F100")) {
                         OutlinedButton(onClick = { from = start; to = start.take(2) + "FF" }) { Text(start, fontSize = 12.sp) }
                     }
-                    OutlinedButton(onClick = { from = "D000"; to = "DFFF" }) { Text("Alles D…", fontSize = 12.sp) }
+                    OutlinedButton(onClick = { from = "D000"; to = "DFFF" }) { Text(L.diagAllD, fontSize = 12.sp) }
                 }
                 when {
-                    model.fullScanRunning -> Text("Komplett-Scan läuft …", color = Theme.secondary, modifier = Modifier.padding(vertical = 10.dp))
+                    model.fullScanRunning -> Text(L.diagFullScanRunning, color = Theme.secondary, modifier = Modifier.padding(vertical = 10.dp))
                     model.scanRunning -> {
                         LinearProgressIndicator({ model.scanProgress.toFloat() }, Modifier.fillMaxWidth().padding(vertical = 10.dp), color = Theme.accent)
-                        ActionRow(null, "Scan abbrechen", Theme.red) { model.cancelScan() }
+                        ActionRow(null, L.diagCancelScan, Theme.red) { model.cancelScan() }
                     }
                     else -> {
                         val ok = model.pollingPaused
-                        ActionRow(null, "Datenpunkte scannen", if (ok) Theme.accent else Theme.tertiary) {
+                        ActionRow(null, L.diagScanIds, if (ok) Theme.accent else Theme.tertiary) {
                             val a = from.toIntOrNull(16)
                             val b = to.toIntOrNull(16)
                             if (ok && a != null && b != null) model.launch { model.scanIdentifiers(protocolNumber, tx, rx, a, b) }
                         }
-                        ActionRow(null, "Steuergeräte suchen (ca. 1 min)", if (ok) Theme.accent else Theme.tertiary) {
+                        ActionRow(null, L.diagScanUnits, if (ok) Theme.accent else Theme.tertiary) {
                             if (ok) model.launch { model.scanControlUnits(protocolNumber) }
                         }
                     }
@@ -397,15 +409,15 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
         }
         if (model.scanResults.isNotEmpty()) {
             item {
-                Section("Treffer (${model.scanResults.size})") {
+                Section(L.diagHits(model.scanResults.size)) {
                     for (line in model.scanResults.toList()) Text(line, style = Mono.copy(fontSize = 11.sp), modifier = Modifier.padding(vertical = 2.dp))
                 }
             }
         }
         item {
-            Section("Protokoll", footer = "Alle Protokolle liegen auf dem Handy unter Android/data/net.coraxx.evbatteryinspector/files (per USB oder adb erreichbar).") {
+            Section(L.diagLog, footer = L.diagLogHintAndroid) {
                 model.logFile?.let { file ->
-                    ActionRow(Icons.Default.Share, "Protokoll teilen") { share(context, file) }
+                    ActionRow(Icons.Default.Share, L.diagShareLog) { share(context, file) }
                 }
                 for (line in model.logTail.takeLast(40)) {
                     Text(line, style = Mono.copy(fontSize = 10.sp), maxLines = 3, modifier = Modifier.padding(vertical = 1.dp))
@@ -434,12 +446,12 @@ private fun BleRow(name: String, address: String, rssi: Int?, chosen: Boolean, e
             Text(name)
             Text(address, style = Mono.copy(fontSize = 11.sp), color = Theme.secondary)
         }
-        if (rssi != null) Text("$rssi dBm", style = Tabular, color = Theme.tertiary)
+        if (rssi != null) Text(L.bleSignal(rssi), style = Tabular, color = Theme.tertiary)
     }
 }
 
 /** Version name and build number, e.g. "1.8 (30)". */
-private fun appVersion(context: android.content.Context): String = try {
+fun appVersion(context: android.content.Context): String = try {
     val info = context.packageManager.getPackageInfo(context.packageName, 0)
     "${info.versionName} (${androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(info)})"
 } catch (_: Exception) {
