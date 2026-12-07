@@ -154,7 +154,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(out)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(out)
+        if self.command != "HEAD":
+            self.wfile.write(out)
         log(f"{self.command} {self.path.split('?')[0][:40]} {status} {int((time.time() - self.started) * 1000)} ms")
 
     def do_GET(self):
@@ -163,6 +164,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, {"ok": True})
         else:
             self.reply(404, {"error": "not found"})
+
+    # Status badges and uptime monitors ask with HEAD: same answer as GET, without the body.
+    do_HEAD = do_GET
 
     def do_POST(self):
         self.started = time.time()

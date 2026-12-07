@@ -91,6 +91,9 @@ class ServerTest(unittest.TestCase):
     def test_health(self):
         with urllib.request.urlopen(URL + "/health") as r:
             self.assertEqual(json.load(r), {"ok": True})
+        with urllib.request.urlopen(urllib.request.Request(URL + "/health", method="HEAD")) as r:
+            self.assertEqual(r.status, 200)
+            self.assertEqual(r.read(), b"")
 
 
 if __name__ == "__main__":
