@@ -1,0 +1,9 @@
+{
+  "id" : "cab6d51a-f018-4d12-b91d-a469cdb06927",
+  "targets" : [
+    {
+      "id" : "e797d1d4-e6ba-408a-a4c3-cc21c9dc0f99",
+      "name" : "EVBatteryInspector"
+    }
+  ]
+}
