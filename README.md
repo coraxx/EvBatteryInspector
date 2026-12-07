@@ -1,4 +1,17 @@
-# EV Battery Inspector
+<p align="center">
+  <img src="docs/logo.png" width="128" alt="EV Battery Inspector logo">
+</p>
+
+<h1 align="center">EV Battery Inspector</h1>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/iOS-CarPlay-black?logo=apple" alt="iOS with CarPlay">
+  <img src="https://img.shields.io/badge/Android-Compose-3DDC84?logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/languages-13-informational" alt="13 languages">
+  <a href="https://report.evbi.coraxx.net/health"><img src="https://img.shields.io/website?url=https%3A%2F%2Freport.evbi.coraxx.net%2Fhealth&label=report%20server&up_message=online&down_message=offline" alt="Report server status"></a>
+  <a href="https://ko-fi.com/coraxx"><img src="https://img.shields.io/badge/Ko--fi-support%20the%20app-FF5E5B?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
+</p>
 
 A free, open-source app for iPhone and Android that reads the high-voltage battery of an electric
 car through an OBD-II adapter: every cell voltage, temperature sensor, state of health, capacity,
