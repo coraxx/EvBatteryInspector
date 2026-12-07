@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "tesla",
+  "engine": "tesla-monitor",
+  "name": "Tesla Model 3 / Y",
+  "models": "Braucht ein Adapterkabel für die Mittelkonsole",
+  "status": "community",
+  "note": {
+    "de": "Liest nur mit, sendet nichts ins Fahrzeug. Einzelne Temperaturfühler liefert Tesla nicht, nur Minimum und Maximum.",
+    "en": "Only listens, sends nothing to the car. Tesla does not report single temperature sensors, only minimum and maximum."
+  },
+  "nominalOptions": [],
+  "scan": { "tx": "", "rx": "", "protocol": "6" },
+  "demo": { "kind": "tesla" },
+  "sources": ["model3dbc by Josh Wardell (MIT)"],
+  "comment": "The car broadcasts its battery data on the bus; the app listens with STM. The decoding lives in TeslaProfile.swift / TeslaProfile.kt because it reads CAN signals, not diagnostic answers."
+}

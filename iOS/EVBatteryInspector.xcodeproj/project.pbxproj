@@ -17,6 +17,12 @@
 			path = EVBatteryInspector;
 			sourceTree = "<group>";
 		};
+		A10000000000000000000020 /* vehicles */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = vehicles;
+			path = ../vehicles;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -34,6 +40,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000002 /* EVBatteryInspector */,
+				A10000000000000000000020 /* vehicles */,
 				A1000000000000000000000E /* Info.plist */,
 				A10000000000000000000005 /* Products */,
 			);
@@ -64,6 +71,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000002 /* EVBatteryInspector */,
+				A10000000000000000000020 /* vehicles */,
 			);
 			name = EVBatteryInspector;
 			productName = EVBatteryInspector;

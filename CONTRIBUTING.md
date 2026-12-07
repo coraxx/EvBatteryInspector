@@ -26,11 +26,13 @@ Pull requests for iOS, Android or both are welcome.
 - **One platform only is fine.** The iOS and Android apps are kept feature-equal. If your pull
   request changes only one of them, say so; the change will be ported to the other platform
   in a follow-up.
-- **Vehicle profiles** live in `iOS/EVBatteryInspector/Vehicles/` and
-  `Android/app/src/main/java/net/coraxx/evbatteryinspector/vehicles/`. Please note in the
-  pull request where each identifier and scaling comes from: your own car (with the log), or a
-  public source with its licence. Only use sources whose licence allows it, and add them to
-  [NOTICE.md](NOTICE.md).
+- **Vehicles are JSON files** in [`vehicles/`](vehicles), one per platform, used by both apps.
+  Adding a car or fixing a scaling needs no Swift or Kotlin; the format is described in
+  [vehicles/README.md](vehicles/README.md). Note in each step's `comment` whether the value is
+  confirmed on a real car, and list your sources in `sources`: your own car (with an anonymised
+  log in `Logs/`), or a public source whose licence allows it (also add it to [NOTICE.md](NOTICE.md)).
+- **Check your change** with `Tools/replay/run.sh` (macOS). If readings change on purpose, run
+  `Tools/replay/run.sh expect` and include the updated `Tools/replay/expected.jsonl`.
 - **The app only reads.** The OBD client accepts only reading services; please do not add
   anything that writes to or resets control units.
 - **No personal data** in commits: anonymise logs, no VINs, no names, no locations.

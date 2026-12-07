@@ -28,35 +28,48 @@ struct ProfileInfo: Identifiable {
     let demo: SimulatedCar
     let make: @MainActor (_ nominalKWh: Double?) -> VehicleProfile
 
-    static let all: [ProfileInfo] = [
-        ProfileInfo(
-            id: "ec3", name: "Citroën ë-C3", models: "ë-C3, ë-C3 Aircross, Opel Frontera, Fiat Grande Panda (Smart Car)",
-            status: .experimental,
-            note: "Am Auto bestätigt: Zellen, Temperaturen, SOH, Kapazität, Strom und die SOC-Anzeige. SOC der Batterie, Restenergie und Grenzwerte sind noch nicht unabhängig geprüft.",
-            nominalOptions: [], scanTx: "6B4", scanRx: "694", scanProtocol: "6",
-            demo: .stellantis(cells: 100, temps: 16, lfp: true),
-            make: { _ in SmartCarProfile() }),
-        ProfileInfo(
-            id: "meb", name: "VW-Konzern MEB", models: "Škoda Elroq/Enyaq, VW ID.3/4/5/7/Buzz, Cupra Born/Tavascan, Audi Q4 e-tron",
-            status: .community,
-            note: "SOH wird aus der gemeldeten Kapazität und der gewählten Nennkapazität geschätzt.",
-            nominalOptions: [52, 58, 59, 77, 79], scanTx: "17FC007B", scanRx: "17FE007B", scanProtocol: "7",
-            demo: .meb,
-            make: { MEBProfile(nominalKWh: $0) }),
-        ProfileInfo(
-            id: "ecmp", name: "Stellantis e-CMP", models: "Peugeot e-208/e-2008, Opel Corsa-e/Mokka-e, DS 3 E-Tense, Citroën ë-C4",
-            status: .community, note: "",
-            nominalOptions: [], scanTx: "6B4", scanRx: "694", scanProtocol: "6",
-            demo: .stellantis(cells: 108, temps: 54, lfp: false),
-            make: { _ in StellantisProfile(smartCar: false) }),
-        ProfileInfo(
-            id: "tesla", name: "Tesla Model 3 / Y", models: "Braucht ein Adapterkabel für die Mittelkonsole",
-            status: .community,
-            note: "Liest nur mit, sendet nichts ins Fahrzeug. Einzelne Temperaturfühler liefert Tesla nicht, nur Minimum und Maximum.",
-            nominalOptions: [], scanTx: "", scanRx: "", scanProtocol: "6",
-            demo: .tesla,
-            make: { _ in TeslaProfile() }),
-    ]
+    /// Every vehicle file bundled with the app (vehicles/*.vehicle.json), Smart Car first.
+    static let all: [ProfileInfo] = {
+        if let url = Bundle.main.url(forResource: "labels", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let catalog = try? JSONDecoder().decode(LabelCatalog.self, from: data) {
+            LabelCatalog.shared = catalog
+        }
+        let urls = (Bundle.main.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? [])
+            .filter { $0.lastPathComponent.hasSuffix(".vehicle.json") }
+        let defs = urls.compactMap { url -> VehicleDefinition? in
+            guard let data = try? Data(contentsOf: url) else { return nil }
+            do { return try VehicleDefinition.load(from: data) } catch {
+                print("Vehicle file \(url.lastPathComponent) not readable: \(error)")
+                return nil
+            }
+        }
+        let order = ["ec3", "meb", "ecmp", "tesla"]
+        return defs.sorted { (order.firstIndex(of: $0.id) ?? 99, $0.name) < (order.firstIndex(of: $1.id) ?? 99, $1.name) }
+            .map(ProfileInfo.init)
+    }()
+
+    init(_ def: VehicleDefinition) {
+        id = def.id
+        name = def.name
+        models = def.models
+        status = def.status == "experimental" ? .experimental : .community
+        note = def.note[LabelCatalog.language] ?? def.note["en"] ?? ""
+        nominalOptions = def.nominalOptions
+        scanTx = def.scan.tx
+        scanRx = def.scan.rx
+        scanProtocol = def.scan.protocol
+        switch def.demo.kind {
+        case "meb": demo = .meb
+        case "tesla": demo = .tesla
+        default: demo = .stellantis(cells: def.demo.cells ?? 100, temps: def.demo.temps ?? 16, lfp: def.demo.lfp ?? false)
+        }
+        if def.engine == "tesla-monitor" {
+            make = { _ in TeslaProfile() }
+        } else {
+            make = { DefinitionProfile(def, nominalKWh: $0) }
+        }
+    }
 
     static func find(_ id: String) -> ProfileInfo { all.first { $0.id == id } ?? all[0] }
 }

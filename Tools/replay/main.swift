@@ -1,0 +1,152 @@
+import Foundation
+
+// Plays recorded OBD logs back through the vehicle files without a car. See Tools/replay/run.sh.
+// Each log runs one setup and 15 reading cycles; a request the log does not contain answers NO DATA.
+//
+//   replay expect <vehicles dir> <log>...         prints the readings as JSON lines
+//
+// A log line looks like "18:24:41 > 22D440  < 0CB 0:62D4400C920C 1:930C...": every
+// whitespace-separated token after "<" was one line of the adapter's answer.
+
+@MainActor
+final class ReplayTransport: OBDTransport {
+    var onData: ((String) -> Void)?
+    var isOpen = true
+    private var answers: [String: [String]] = [:]
+    private var next: [String: Int] = [:]
+    private var header = ""
+
+    init(log: String) {
+        var header = ""
+        for line in log.split(separator: "\n") {
+            guard let gt = line.range(of: " > "), let lt = line.range(of: "  < ", range: gt.upperBound..<line.endIndex) else { continue }
+            let command = line[gt.upperBound..<lt.lowerBound].replacingOccurrences(of: " ", with: "").uppercased()
+            let answer = line[lt.upperBound...].split(whereSeparator: \.isWhitespace).joined(separator: "\r")
+            if command.hasPrefix("ATSH") { header = String(command.dropFirst(4)) }
+            if command.hasPrefix("AT") || command.hasPrefix("ST") { continue }
+            answers[header + "|" + command, default: []].append(answer)
+        }
+    }
+
+    func open() async throws {}
+    func close() { isOpen = false }
+
+    func write(_ text: String) {
+        let command = text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: " ", with: "").uppercased()
+        let answer: String
+        if command == "ATZ" {
+            answer = "ELM327 v1.4b"
+        } else if command.hasPrefix("ATSH") {
+            header = String(command.dropFirst(4))
+            answer = "OK"
+        } else if command.hasPrefix("AT") || command.hasPrefix("ST") {
+            answer = "OK"
+        } else if let list = answers[header + "|" + command], !list.isEmpty {
+            let i = next[header + "|" + command, default: 0]
+            answer = list[min(i, list.count - 1)]
+            next[header + "|" + command] = i + 1
+        } else {
+            answer = "NO DATA"
+        }
+        let reply = answer + "\r\r>"
+        DispatchQueue.main.async { self.onData?(reply) }
+    }
+}
+
+struct Reading: Encodable, Equatable {
+    var cycle: Int
+    var error: String?
+    var cells: [Double]?
+    var health: [Double]?
+    var temps: [Double]?
+    var soc, socDisplay, soh, packVoltage, current, energy, capacity, aux12V, tMin, tMax, odometer, speed: Double?
+    var socDisplayEstimate: Bool?
+    var sohEstimate: Bool?
+    var vin: String?
+    var extras: [String: String]?
+
+    init(cycle: Int, _ s: BatterySnapshot?, error: String? = nil) {
+        self.cycle = cycle
+        self.error = error
+        guard let s else { return }
+        func r(_ v: Double?) -> Double? { v.map { ($0 * 10000).rounded() / 10000 } }
+        cells = s.cellVoltages.isEmpty ? nil : s.cellVoltages.map { r($0)! }
+        health = s.cellHealth.isEmpty ? nil : s.cellHealth.map { r($0)! }
+        temps = s.temperatures.isEmpty ? nil : s.temperatures.map { r($0)! }
+        soc = r(s.soc); socDisplay = r(s.socDisplay); soh = r(s.soh); packVoltage = r(s.packVoltage)
+        current = r(s.current); energy = r(s.energyRemainingKWh); capacity = r(s.capacityKWh)
+        aux12V = r(s.aux12V); tMin = r(s.reportedTempMin); tMax = r(s.reportedTempMax)
+        odometer = r(s.odometerKm); speed = r(s.speedKmh)
+        socDisplayEstimate = s.socDisplayIsEstimate ? true : nil
+        sohEstimate = s.sohIsEstimate ? true : nil
+        vin = s.vin
+        extras = s.extras.isEmpty ? nil : Dictionary(s.extras.map { ($0.group + " / " + $0.label, $0.value) }, uniquingKeysWith: { $1 })
+    }
+}
+
+@MainActor
+func play(_ profile: VehicleProfile, log: String, cycles: Int) async -> [Reading] {
+    let client = ELMClient(transport: ReplayTransport(log: log))
+    var out: [Reading] = []
+    do {
+        try await profile.setup(client)
+    } catch {
+        return [Reading(cycle: -1, nil, error: "\(error)")]
+    }
+    var snapshot = BatterySnapshot()
+    for cycle in 0..<cycles {
+        do {
+            snapshot = try await profile.poll(client, previous: snapshot, cycle: cycle)
+            out.append(Reading(cycle: cycle, snapshot))
+        } catch {
+            out.append(Reading(cycle: cycle, nil, error: "\(error)"))
+        }
+    }
+    return out
+}
+
+/// The profile id is the part after "obd-log-" in the file name.
+func profileID(_ path: String) -> String? {
+    let name = (path as NSString).lastPathComponent
+    guard name.hasPrefix("obd-log-") else { return nil }
+    return name.dropFirst(8).split(separator: "-").first.map(String.init)
+}
+
+@MainActor
+func loadDefinitions(_ dir: String) throws -> [String: VehicleDefinition] {
+    let files = try FileManager.default.contentsOfDirectory(atPath: dir)
+    LabelCatalog.languageOverride = "de"
+    LabelCatalog.shared = try JSONDecoder().decode(LabelCatalog.self,
+        from: Data(contentsOf: URL(fileURLWithPath: dir + "/labels.json")))
+    var defs: [String: VehicleDefinition] = [:]
+    for f in files where f.hasSuffix(".vehicle.json") {
+        let def = try VehicleDefinition.load(from: Data(contentsOf: URL(fileURLWithPath: dir + "/" + f)))
+        defs[def.id] = def
+    }
+    return defs
+}
+
+@MainActor
+func main() async {
+    let args = CommandLine.arguments
+    guard args.count >= 4, args[1] == "expect" else {
+        print("usage: replay expect <vehicles dir> <log>...")
+        exit(2)
+    }
+    let defs: [String: VehicleDefinition]
+    do { defs = try loadDefinitions(args[2]) } catch { print("vehicles: \(error)"); exit(1) }
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys]
+
+    for path in args[3...] {
+        guard let id = profileID(path), let def = defs[id], def.engine == "uds",
+              let log = try? String(contentsOfFile: path, encoding: .utf8) else { continue }
+        let readings = await play(DefinitionProfile(def, nominalKWh: def.nominalOptions.last), log: log, cycles: 15)
+        let name = (path as NSString).lastPathComponent
+        for r in readings {
+            print("\(name)\t" + String(decoding: try! encoder.encode(r), as: UTF8.self))
+        }
+    }
+}
+
+await main()

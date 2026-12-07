@@ -12,7 +12,7 @@ their authors.
 | Tesla Model 3 / Y | [model3dbc](https://github.com/joshwardell/model3dbc) by Josh Wardell | MIT |
 
 The Stellantis "Smart Car" platform (Citroën ë-C3 and relatives) was worked out on a real car
-with this app; see `iOS/EVBatteryInspector/Vehicles/SmartCarProfile.swift`.
+with this app; see `vehicles/ec3.vehicle.json`.
 
 Trademarks and vehicle names belong to their owners. This project is not affiliated with or
 endorsed by any vehicle maker or adapter maker.

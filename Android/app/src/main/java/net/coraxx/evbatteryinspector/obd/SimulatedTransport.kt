@@ -123,7 +123,7 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
         is SimulatedCar.Stellantis -> {
             val volts = (0 until c.cells).map { cellVolts(it, c.lfp) }
             if (c.lfp) {
-                // The ë-C3: identifiers and scalings as in SmartCarProfile, values near the real car's.
+                // The ë-C3: identifiers and scalings as in vehicles/ec3.vehicle.json, values near the real car's.
                 val display = 1.0811 * soc - 7.8
                 when (did) {
                     0xF190 -> ascii("VR7DEMO0000000001")

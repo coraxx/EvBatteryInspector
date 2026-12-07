@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": "ec3",
+  "engine": "uds",
+  "name": "Citroën ë-C3",
+  "models": "ë-C3, ë-C3 Aircross, Opel Frontera, Fiat Grande Panda (Smart Car)",
+  "status": "experimental",
+  "note": {
+    "de": "Am Auto bestätigt: Zellen, Temperaturen, SOH, Kapazität, Strom und die SOC-Anzeige. SOC der Batterie, Restenergie und Grenzwerte sind noch nicht unabhängig geprüft.",
+    "en": "Confirmed on a real car: cells, temperatures, SOH, capacity, current and the displayed SOC. Battery SOC, remaining energy and limits are not independently checked yet."
+  },
+  "nominalOptions": [],
+  "scan": { "tx": "6B4", "rx": "694", "protocol": "6" },
+  "demo": { "kind": "stellantis", "cells": 100, "temps": 16, "lfp": true },
+  "sources": ["Worked out on a real car with this app, see Logs/ (ec3)."],
+
+  "units": {
+    "battery": { "protocol": "6", "tx": "6B4", "rx": "694" },
+    "vehicle": { "protocol": "6", "tx": "6A2", "rx": "682" }
+  },
+
+  "setup": [
+    { "unit": "vehicle", "vin": true },
+    { "unit": "vehicle", "did": "F180", "outputs": [
+      { "type": "ascii", "extra": ["vehicle", "unitSoftware"] } ] },
+    { "unit": "vehicle", "did": "F18B", "outputs": [
+      { "type": "dmy", "extra": ["vehicle", "unitDate"] } ] }
+  ],
+
+  "poll": [
+    { "unit": "battery", "did": "D440", "comment": "cell voltages, 2 bytes each in mV, confirmed", "outputs": [
+      { "type": "u16[]", "target": "cellVoltages", "div": 1000, "value": [0.5, 5] } ] },
+    { "unit": "battery", "did": "D442", "comment": "temperature sensors, 1 byte each minus 40, confirmed", "outputs": [
+      { "type": "u8[]", "target": "temperatures", "skipRaw": [0, 255], "add": -40 } ] },
+    { "unit": "battery", "did": "D498", "comment": "battery-side SOC in 0.1 %, unconfirmed", "outputs": [
+      { "type": "u16", "target": "soc", "div": 10, "raw": [0, 1000] } ] },
+    { "unit": "battery", "did": "D40A", "comment": "pack voltage in 0.1 V, unconfirmed", "outputs": [
+      { "type": "u16", "target": "packVoltage", "div": 10, "raw": [1, null] } ] },
+    { "unit": "battery", "did": "D511", "comment": "energy left in steps of 32 Wh, unconfirmed", "outputs": [
+      { "type": "u16", "target": "energyRemainingKWh", "mul": 32, "div": 1000 } ] },
+    { "unit": "battery", "did": "D422", "comment": "speed in 0.01 km/h, every cycle because the distance of a recording is added up from it", "outputs": [
+      { "type": "u16", "target": "speedKmh", "div": 100, "raw": [0, 24999] } ] },
+    { "unit": "battery", "did": "D409", "every": 5, "comment": "state of health in %, confirmed", "outputs": [
+      { "type": "u8", "target": "soh", "raw": [1, 100] } ] },
+    { "unit": "battery", "did": "D4F0", "every": 5, "comment": "total energy capacity in steps of 32 Wh, confirmed", "outputs": [
+      { "type": "u16", "target": "capacityKWh", "mul": 32, "div": 1000, "raw": [1, null] } ] },
+    { "unit": "battery", "did": "D423", "every": 5, "comment": "odometer in km, confirmed; only updated when a drive ends", "outputs": [
+      { "type": "u24", "target": "odometerKm", "raw": [1, 1999999] } ] },
+    { "unit": "battery", "did": "D483", "every": 5, "comment": "resistive state of health in %, unconfirmed", "outputs": [
+      { "type": "u8", "raw": [0, 100], "extra": ["battery", "sohResistance"], "decimals": 0, "unit": "%" } ] },
+    { "unit": "battery", "did": "DA81", "every": 5, "comment": "full charge cycles, unconfirmed", "outputs": [
+      { "type": "u16", "extra": ["battery", "fullCycles"], "format": "integer" } ] },
+    { "unit": "battery", "did": "D50C", "every": 5, "comment": "lowest cell SOC in 0.1 %, unconfirmed", "outputs": [
+      { "type": "u16", "div": 10, "extra": ["battery", "cellSocMin"], "decimals": 1, "unit": "%" } ] },
+    { "unit": "battery", "did": "D50D", "every": 5, "comment": "highest cell SOC in 0.1 %, unconfirmed", "outputs": [
+      { "type": "u16", "div": 10, "extra": ["battery", "cellSocMax"], "decimals": 1, "unit": "%" } ] },
+    { "unit": "battery", "did": "D410", "every": 5, "comment": "discharge current limit in 0.1 A, unconfirmed", "outputs": [
+      { "type": "u16", "div": 10, "extra": ["limits", "dischargeCurrentMax"], "decimals": 0, "unit": "A" } ] },
+    { "unit": "battery", "did": "D4D8", "every": 5, "comment": "charge voltage limit in 0.1 V, unconfirmed", "outputs": [
+      { "type": "u16", "div": 10, "extra": ["limits", "chargeVoltageMax"], "decimals": 1, "unit": "V" } ] },
+    { "unit": "battery", "did": "DA76", "every": 5, "comment": "capacity loss; raw 247 at 4.7 %, formula unknown", "outputs": [
+      { "type": "u16", "extra": ["raw", "6B4 DA76"], "format": "integer" } ] },
+
+    { "unit": "vehicle", "did": "D552", "comment": "battery current in 0.1 A, signed, positive = discharge; confirmed while charging (-26.8 A at 9.4 kW, 343 V)", "outputs": [
+      { "type": "s16", "target": "current", "div": 10 } ] },
+    { "unit": "vehicle", "did": "D457", "unless": "current", "comment": "the same current in 4 bytes, fallback only", "outputs": [
+      { "type": "s32", "target": "current", "div": 10 } ] },
+    { "unit": "vehicle", "did": "D44C", "comment": "SOC as the car shows it, raw x 100 / 8192, confirmed against the dashboard", "outputs": [
+      { "type": "u16", "target": "socDisplay", "mul": 100, "div": 8192, "raw": [0, 8192] } ] },
+    { "unit": "vehicle", "did": "D78A", "every": 5, "comment": "12 V battery in 0.01 V, confirmed", "outputs": [
+      { "type": "u16", "target": "aux12V", "div": 100 } ] },
+    { "unit": "vehicle", "did": "D48D", "every": 5, "comment": "discharge power limit in 0.1 kW, unconfirmed", "outputs": [
+      { "type": "u16", "div": 10, "extra": ["limits", "dischargePowerMax"], "decimals": 1, "unit": "kW" } ] },
+    { "unit": "vehicle", "did": "D48C", "every": 5, "comment": "discharge current limit (30 s) in 1/32 A, unconfirmed", "outputs": [
+      { "type": "u16", "div": 32, "extra": ["limits", "dischargeCurrentMax30s"], "decimals": 0, "unit": "A" } ] },
+    { "unit": "vehicle", "did": "D51B", "every": 5, "comment": "charge current limit in 1/32 A, confirmed (280.8 A)", "outputs": [
+      { "type": "u16", "div": 32, "extra": ["limits", "chargeCurrentMax"], "decimals": 0, "unit": "A" } ] },
+    { "unit": "vehicle", "did": "D562", "every": 5, "comment": "motor temperature, raw / 10 - 274, unconfirmed", "outputs": [
+      { "type": "u16", "div": 10, "add": -274, "raw": [1, null], "extra": ["driveTemps", "motor"], "decimals": 1, "unit": "°C" } ] },
+    { "unit": "vehicle", "did": "D563", "every": 5, "comment": "inverter temperature, unconfirmed", "outputs": [
+      { "type": "u16", "div": 10, "add": -274, "raw": [1, null], "extra": ["driveTemps", "inverter"], "decimals": 1, "unit": "°C" } ] },
+    { "unit": "vehicle", "did": "D564", "every": 5, "comment": "inverter coolant temperature, unconfirmed", "outputs": [
+      { "type": "u16", "div": 10, "add": -274, "raw": [1, null], "extra": ["driveTemps", "inverterCoolant"], "decimals": 1, "unit": "°C" } ] },
+    { "unit": "vehicle", "did": "D40B", "every": 5, "comment": "charge socket pin DC+ in 0.01 °C, unconfirmed; sign below zero unknown", "outputs": [
+      { "type": "s16", "div": 100, "extra": ["driveTemps", "socketDcPlus"], "decimals": 1, "unit": "°C" } ] },
+    { "unit": "vehicle", "did": "D40C", "every": 5, "comment": "charge socket pin DC- in 0.01 °C, unconfirmed", "outputs": [
+      { "type": "s16", "div": 100, "extra": ["driveTemps", "socketDcMinus"], "decimals": 1, "unit": "°C" } ] }
+  ],
+
+  "derived": [
+    { "target": "packVoltage", "op": "sum", "from": "cellVoltages", "when": "missing",
+      "comment": "without a reported pack voltage, the cells add up to it" },
+    { "target": "socDisplay", "op": "linear", "from": "soc", "mul": 1.0811, "add": -7.8, "clamp": [0, 100],
+      "estimate": true, "when": "missing", "comment": "fit between battery and dashboard SOC, used when D44C does not answer" },
+    { "target": "energyRemainingKWh", "op": "percentOf", "from": ["capacityKWh", "socDisplay"], "when": "empty",
+      "comment": "only until the car has reported the remaining energy once" }
+  ]
+}

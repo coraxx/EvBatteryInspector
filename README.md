@@ -46,10 +46,11 @@ and tested without an adapter.
 
 | Folder | Content |
 |---|---|
+| `vehicles/` | One JSON file per vehicle platform, shared by both apps ([format](vehicles/README.md)) |
 | `iOS/` | SwiftUI app with CarPlay |
 | `Android/` | Kotlin / Jetpack Compose app |
 | `Logs/` | Anonymised OBD logs and recordings from real cars and the demo mode, used for testing |
-| `Tools/` | Helper scripts, e.g. `anonymize-logs.py` |
+| `Tools/` | Helper scripts: `anonymize-logs.py`, `replay/` (plays logs through the vehicle files) |
 | `Design/` | App icon source |
 
 ## Contributing

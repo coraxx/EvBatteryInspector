@@ -46,5 +46,8 @@ Profile: `ec3`, `meb`, `ecmp`, `tesla`.
 
 ## Fahrzeugprofile
 
-`app/src/main/java/.../vehicles/` entspricht `iOS/EVBatteryInspector/Vehicles/`. Wird ein Datenpunkt
-oder eine Skalierung geändert, beide Seiten anpassen.
+Die Fahrzeuge stehen als JSON in `../vehicles/` und werden als Assets eingebunden; beide Apps lesen
+dieselben Dateien. `vehicles/VehicleDefinition.kt` entspricht `VehicleDefinition.swift` auf iOS.
+
+`./gradlew testDebugUnitTest` spielt die Logs aus `../Logs/` ab und prüft, dass Android genau
+dieselben Werte liest wie iOS (`../Tools/replay/expected.jsonl`).

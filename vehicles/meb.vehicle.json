@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "meb",
+  "engine": "uds",
+  "name": "VW-Konzern MEB",
+  "models": "Škoda Elroq/Enyaq, VW ID.3/4/5/7/Buzz, Cupra Born/Tavascan, Audi Q4 e-tron",
+  "status": "community",
+  "note": {
+    "de": "SOH wird aus der gemeldeten Kapazität und der gewählten Nennkapazität geschätzt.",
+    "en": "SOH is estimated from the reported capacity and the selected nominal capacity."
+  },
+  "nominalOptions": [52, 58, 59, 77, 79],
+  "scan": { "tx": "17FC007B", "rx": "17FE007B", "protocol": "7" },
+  "demo": { "kind": "meb" },
+  "sources": ["evDash CarVWID3.cpp (MIT)", "OBDb Volkswagen-ID.4 (CC BY-SA 4.0)"],
+
+  "units": {
+    "capacity": { "protocol": "6", "tx": "710", "rx": "77A", "comment": "capacity and 12 V, 11-bit addressing" },
+    "gateway": { "protocol": "7", "tx": "17FC0076", "rx": "17FE0076" },
+    "battery": { "protocol": "7", "tx": "17FC007B", "rx": "17FE007B" }
+  },
+
+  "setup": [
+    { "unit": "capacity", "did": "2AB2", "retryAfter": "1003", "comment": "usable capacity in steps of 50 Wh", "outputs": [
+      { "type": "u16", "target": "capacityKWh", "mul": 50, "div": 1000, "raw": [1, null] } ] },
+    { "unit": "capacity", "did": "2AF7", "comment": "12 V in mV, offset by 4 V", "outputs": [
+      { "type": "u16", "target": "aux12V", "div": 1000, "add": 4 } ] },
+    { "unit": "gateway", "did": "295A", "comment": "odometer, three bytes, whole kilometres", "outputs": [
+      { "type": "u24", "target": "odometerKm" } ] },
+    { "unit": "battery", "vin": true }
+  ],
+
+  "poll": [
+    { "unit": "battery", "did": "028C", "comment": "SOC in 0.4 %; the displayed SOC is a fit of the same value", "outputs": [
+      { "type": "u8", "target": "soc", "div": 2.5 },
+      { "type": "u8", "target": "socDisplay", "mul": 20.4, "div": 46, "add": -6.4, "clamp": [0, 100] } ] },
+    { "unit": "battery", "did": "1E3B", "comment": "pack voltage in 0.25 V", "outputs": [
+      { "type": "u16", "target": "packVoltage", "div": 4 } ] },
+    { "unit": "battery", "did": "1E3D", "comment": "current in 0.01 A with an offset of 150000 counts", "outputs": [
+      { "type": "u32", "target": "current", "div": 100, "add": -1500 } ] },
+
+    { "unit": "battery", "series": [["1E40", "1EAB"]], "every": 3, "remember": true,
+      "comment": "one request per cell, 1 V offset; 0FFE marks a cell slot the pack does not have",
+      "item": { "type": "u16", "target": "cellVoltages", "div": 1000, "add": 1, "skipRaw": [4094] } },
+    { "unit": "battery", "series": [["1EAE", "1EBD"], ["7425", "742C"]], "every": 3, "remember": true,
+      "comment": "one request per temperature sensor, 1/8 °C minus 40",
+      "item": { "type": "u16", "target": "temperatures", "div": 8, "add": -40, "value": [-38.9, 86.9] } },
+
+    { "unit": "battery", "did": "189D", "every": 3, "comment": "coolant outlet and inlet in 1/64 °C", "outputs": [
+      { "type": "s16", "at": 2, "div": 64, "extra": ["cooling", "coolantIn"], "decimals": 1, "unit": "°C" },
+      { "type": "s16", "at": 0, "div": 64, "extra": ["cooling", "coolantOut"], "decimals": 1, "unit": "°C" } ] },
+    { "unit": "battery", "did": "1E1B", "every": 3, "comment": "charge current limit in 0.2 A", "outputs": [
+      { "type": "u16", "div": 5, "extra": ["limits", "chargeCurrentMax"], "decimals": 0, "unit": "A", "needs": "packVoltage" },
+      { "type": "u16", "div": 5, "times": "packVoltage", "mul": 0.001, "needs": "packVoltage", "extra": ["limits", "chargePowerMax"], "decimals": 0, "unit": "kW" } ] },
+    { "unit": "battery", "did": "1E1C", "every": 3, "comment": "discharge current limit in 0.2 A", "outputs": [
+      { "type": "u16", "div": 5, "extra": ["limits", "dischargeCurrentMax"], "decimals": 0, "unit": "A" } ] },
+    { "unit": "battery", "did": "1E32", "every": 3, "comment": "energy counters; 8583.07 counts per kWh", "outputs": [
+      { "type": "u32", "at": 8, "div": 8583.07, "extra": ["history", "energyCharged"], "decimals": 0, "unit": "kWh" },
+      { "type": "s32", "at": 12, "div": 8583.07, "abs": true, "extra": ["history", "energyDischarged"], "decimals": 0, "unit": "kWh" } ] },
+    { "unit": "battery", "did": "7448", "every": 3, "comment": "operating mode", "outputs": [
+      { "type": "u8", "extra": ["status", "mode"], "map": { "1": "modeReady", "4": "modeAcCharging", "6": "modeDcCharging" }, "mapOther": "modeOther" } ] }
+  ],
+
+  "derived": [
+    { "target": "soh", "op": "ratioToNominal", "from": "capacityKWh", "estimate": true, "when": "always" },
+    { "target": "energyRemainingKWh", "op": "percentOf", "from": ["capacityKWh", "soc"], "when": "always" }
+  ]
+}

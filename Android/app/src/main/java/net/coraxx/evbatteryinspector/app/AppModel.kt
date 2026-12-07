@@ -113,7 +113,7 @@ object AppModel {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var recorder: Recorder? = null
     private var summary = SessionSummary()
-    private var sessionProfile = ProfileInfo.all[0]
+    private var sessionProfile: ProfileInfo? = null
     private var client: ElmClient? = null
     private var profile: VehicleProfile? = null
     private var pollJob: Job? = null
@@ -125,6 +125,10 @@ object AppModel {
     fun init(appContext: Context) {
         if (::context.isInitialized) return
         context = appContext.applicationContext
+        val assets = context.assets
+        ProfileInfo.load(assets.list("")?.toList() ?: emptyList()) { name ->
+            assets.open(name).bufferedReader().use { it.readText() }
+        }
         prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         baseDir = context.getExternalFilesDir(null) ?: context.filesDir
         keepAwake = prefs.getBoolean("keepAwake", true)
@@ -400,7 +404,7 @@ object AppModel {
         val vin = snapshot?.vin ?: return
         if (summary.samples < 3) return
         val point = summary.point(recorder.id) ?: return
-        garage.record(point, vin, sessionProfile, isDemo)
+        garage.record(point, vin, sessionProfile ?: return, isDemo)
     }
 
     // Diagnostics

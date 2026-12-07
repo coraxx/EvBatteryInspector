@@ -116,7 +116,7 @@ final class SimulatedTransport: OBDTransport {
         case .stellantis(let cells, let temps, let lfp):
             let volts = (0..<cells).map { cellVolts($0, lfp: lfp) }
             if lfp {
-                // The ë-C3: identifiers and scalings as in SmartCarProfile, values near the real car's.
+                // The ë-C3: identifiers and scalings as in vehicles/ec3.vehicle.json, values near the real car's.
                 let display = 1.0811 * soc - 7.8
                 switch did {
                 case 0xF190: return Array("VR7DEMO0000000001".utf8)

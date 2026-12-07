@@ -8,10 +8,13 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
 - **Both platforms stay feature-equal.** A change on one side (vehicle profile, decoding, screen,
   file format) is mirrored on the other. When a pull request touches only one platform, port it
   in a follow-up pull request and link the two.
-- **Vehicle profiles** exist in both `iOS/EVBatteryInspector/Vehicles/*.swift` and
-  `Android/.../vehicles/*.kt`, with the same identifiers, scalings and comments. The header of
-  each Swift profile documents what is confirmed on a real car and what is not; keep that table
-  current.
+- **Vehicles are data.** Each platform is one `vehicles/<id>.vehicle.json` (format in
+  `vehicles/README.md`), read by `DefinitionProfile` in `VehicleDefinition.swift` and
+  `VehicleDefinition.kt`. Adding or fixing a car means editing JSON, not app code. Each step's
+  `comment` says whether the value is confirmed on a real car; keep that current. Only Tesla
+  (listen-only CAN) is still code: `TeslaProfile.swift` / `.kt`.
+- **Both interpreters must stay identical.** A new key in the format is implemented in both
+  files, documented in `vehicles/README.md`, and covered by a log.
 - **Read only.** `ELMClient` whitelists reading services (`ELMClient.swift`, `ElmClient.kt`).
   Never widen it to writing, resetting or security-access services.
 - **No network, no tracking.** The apps talk only to the OBD adapter.
@@ -26,6 +29,12 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
 - **Strings** shown to users are short; longer explanations belong behind an info button.
 
 ## Testing
+
+- `Tools/replay/run.sh` plays every log in `Logs/` and `Tools/replay/` through the vehicle files on
+  macOS and compares with `Tools/replay/expected.jsonl`. After an intended change run
+  `Tools/replay/run.sh expect` and review the diff of `expected.jsonl`.
+- `cd Android && ./gradlew testDebugUnitTest` checks that Android reads the same logs exactly like
+  iOS (same `expected.jsonl`).
 
 - Demo mode simulates every platform (`SimulatedTransport.swift` / `.kt`).
 - Real logs in `Logs/obd-log-*.txt` show every request and answer; recordings in

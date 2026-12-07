@@ -27,6 +27,17 @@ android {
         compose = true
     }
 
+    // The vehicle files are shared with the iOS app and live at the top of the repository.
+    sourceSets {
+        getByName("main") {
+            assets.srcDirs("../../vehicles")
+        }
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -49,4 +60,14 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.core:core-ktx:1.19.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+}
+
+// The replay test reads the shared vehicle files and logs, so it must rerun when they change.
+tasks.withType<Test>().configureEach {
+    inputs.dir("../../vehicles")
+    inputs.dir("../../Logs")
+    inputs.dir("../../Tools/replay")
 }

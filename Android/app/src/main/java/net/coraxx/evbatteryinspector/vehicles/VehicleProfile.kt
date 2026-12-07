@@ -33,38 +33,45 @@ class ProfileInfo(
     val make: (nominalKWh: Double?) -> VehicleProfile,
 ) {
     companion object {
-        val all: List<ProfileInfo> = listOf(
-            ProfileInfo(
-                id = "ec3", name = "Citroën ë-C3",
-                models = "ë-C3, ë-C3 Aircross, Opel Frontera, Fiat Grande Panda (Smart Car)",
-                status = ProfileStatus.Experimental,
-                note = "Am Auto bestätigt: Zellen, Temperaturen, SOH, Kapazität, Strom und die SOC-Anzeige. SOC der Batterie, Restenergie und Grenzwerte sind noch nicht unabhängig geprüft.",
-                nominalOptions = emptyList(), scanTx = "6B4", scanRx = "694", scanProtocol = "6",
-                demo = SimulatedCar.Stellantis(cells = 100, temps = 16, lfp = true),
-                make = { SmartCarProfile() }),
-            ProfileInfo(
-                id = "meb", name = "VW-Konzern MEB",
-                models = "Škoda Elroq/Enyaq, VW ID.3/4/5/7/Buzz, Cupra Born/Tavascan, Audi Q4 e-tron",
-                status = ProfileStatus.Community,
-                note = "SOH wird aus der gemeldeten Kapazität und der gewählten Nennkapazität geschätzt.",
-                nominalOptions = listOf(52.0, 58.0, 59.0, 77.0, 79.0), scanTx = "17FC007B", scanRx = "17FE007B", scanProtocol = "7",
-                demo = SimulatedCar.Meb,
-                make = { MebProfile(it) }),
-            ProfileInfo(
-                id = "ecmp", name = "Stellantis e-CMP",
-                models = "Peugeot e-208/e-2008, Opel Corsa-e/Mokka-e, DS 3 E-Tense, Citroën ë-C4",
-                status = ProfileStatus.Community, note = "",
-                nominalOptions = emptyList(), scanTx = "6B4", scanRx = "694", scanProtocol = "6",
-                demo = SimulatedCar.Stellantis(cells = 108, temps = 54, lfp = false),
-                make = { StellantisProfile(smartCar = false) }),
-            ProfileInfo(
-                id = "tesla", name = "Tesla Model 3 / Y",
-                models = "Braucht ein Adapterkabel für die Mittelkonsole",
-                status = ProfileStatus.Community,
-                note = "Liest nur mit, sendet nichts ins Fahrzeug. Einzelne Temperaturfühler liefert Tesla nicht, nur Minimum und Maximum.",
-                nominalOptions = emptyList(), scanTx = "", scanRx = "", scanProtocol = "6",
-                demo = SimulatedCar.Tesla,
-                make = { TeslaProfile() }),
+        /** Every vehicle file bundled with the app (vehicles/<id>.vehicle.json), Smart Car first. */
+        var all: List<ProfileInfo> = emptyList()
+            private set
+
+        /**
+         * Reads the vehicle files and labels once at start-up. [names] lists the files that exist,
+         * [read] returns one file's text.
+         */
+        fun load(names: List<String>, read: (String) -> String) {
+            if (all.isNotEmpty()) return
+            if ("labels.json" in names) LabelCatalog.shared = LabelCatalog.parse(read("labels.json"))
+            val order = listOf("ec3", "meb", "ecmp", "tesla")
+            all = names.filter { it.endsWith(".vehicle.json") }
+                .mapNotNull { name ->
+                    try { VehicleDefinition.parse(read(name)) } catch (e: Exception) {
+                        android.util.Log.w("Vehicles", "$name not readable", e)
+                        null
+                    }
+                }
+                .sortedWith(compareBy({ order.indexOf(it.id).let { i -> if (i < 0) 99 else i } }, { it.name }))
+                .map(::from)
+        }
+
+        fun from(def: VehicleDefinition) = ProfileInfo(
+            id = def.id,
+            name = def.name,
+            models = def.models,
+            status = if (def.status == "experimental") ProfileStatus.Experimental else ProfileStatus.Community,
+            note = def.note[LabelCatalog.language] ?: def.note["en"] ?: "",
+            nominalOptions = def.nominalOptions,
+            scanTx = def.scanTx,
+            scanRx = def.scanRx,
+            scanProtocol = def.scanProtocol,
+            demo = when (def.demoKind) {
+                "meb" -> SimulatedCar.Meb
+                "tesla" -> SimulatedCar.Tesla
+                else -> SimulatedCar.Stellantis(cells = def.demoCells ?: 100, temps = def.demoTemps ?: 16, lfp = def.demoLfp ?: false)
+            },
+            make = if (def.engine == "tesla-monitor") { _ -> TeslaProfile() } else { nominal -> DefinitionProfile(def, nominal) },
         )
 
         fun find(id: String): ProfileInfo = all.firstOrNull { it.id == id } ?: all[0]

@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "ecmp",
+  "engine": "uds",
+  "name": "Stellantis e-CMP",
+  "models": "Peugeot e-208/e-2008, Opel Corsa-e/Mokka-e, DS 3 E-Tense, Citroën ë-C4",
+  "status": "community",
+  "note": { "de": "", "en": "" },
+  "nominalOptions": [],
+  "scan": { "tx": "6B4", "rx": "694", "protocol": "6" },
+  "demo": { "kind": "stellantis", "cells": 108, "temps": 54, "lfp": false },
+  "sources": ["EscoEvObdScanner car file by Esa Pelttari (CC BY 4.0)"],
+
+  "units": {
+    "battery": { "protocol": "6", "tx": "6B4", "rx": "694" }
+  },
+
+  "setup": [
+    { "unit": "battery", "vin": true }
+  ],
+
+  "poll": [
+    { "unit": "battery", "did": "D815", "comment": "pack voltage in 1/16 V", "outputs": [
+      { "type": "u16", "target": "packVoltage", "div": 16 } ] },
+    { "unit": "battery", "did": "D816", "comment": "current in 1/64 A, offset 1200 A", "outputs": [
+      { "type": "u32", "target": "current", "div": 64, "add": -1200 } ] },
+    { "unit": "battery", "did": "D410", "comment": "displayed SOC in 1/512 %", "outputs": [
+      { "type": "u16", "target": "socDisplay", "div": 512 } ] },
+    { "unit": "battery", "did": "D440", "comment": "cell voltages, 2 bytes each in mV; unused slots read zero", "outputs": [
+      { "type": "u16[]", "target": "cellVoltages", "div": 1000, "value": [0.5, 5] } ] },
+    { "unit": "battery", "did": "D442", "comment": "temperature sensors, 1 byte each minus 40", "outputs": [
+      { "type": "u8[]", "target": "temperatures", "skipRaw": [0, 255], "add": -40 } ] },
+
+    { "unit": "battery", "did": "D810", "every": 5, "comment": "battery SOC in 1/512 %", "outputs": [
+      { "type": "u16", "target": "soc", "div": 512 } ] },
+    { "unit": "battery", "did": "D860", "every": 5, "comment": "state of health in 1/16 %", "outputs": [
+      { "type": "u16", "at": 1, "target": "soh", "div": 16 } ] },
+    { "unit": "battery", "did": "D4B5", "every": 5, "comment": "health per cell in 1/16 %", "outputs": [
+      { "type": "u16[]", "target": "cellHealth", "div": 16, "value": [0.001, 110] } ] },
+    { "unit": "battery", "did": "D865", "every": 5, "comment": "remaining energy in 1/64 kWh", "outputs": [
+      { "type": "u16", "target": "energyRemainingKWh", "div": 64 } ] },
+    { "unit": "battery", "did": "D822", "every": 5, "comment": "12 V in mV", "outputs": [
+      { "type": "u16", "target": "aux12V", "div": 1000 } ] },
+    { "unit": "battery", "did": "D87D", "every": 5, "unless": "temperatures", "comment": "lowest temperature, only when single sensors are missing", "outputs": [
+      { "type": "u8", "target": "reportedTempMin", "add": -40 } ] },
+    { "unit": "battery", "did": "D817", "every": 5, "unless": "temperatures", "comment": "highest temperature", "outputs": [
+      { "type": "u8", "target": "reportedTempMax", "add": -40 } ] },
+    { "unit": "battery", "did": "D42E", "every": 5, "comment": "energy counters in 1/16 kWh", "outputs": [
+      { "type": "u32", "at": 0, "div": 16, "extra": ["history", "energyCharged"], "decimals": 0, "unit": "kWh" },
+      { "type": "u32", "at": 4, "div": 16, "extra": ["history", "energyDischarged"], "decimals": 0, "unit": "kWh" } ] },
+    { "unit": "battery", "did": "D871", "every": 5, "comment": "charge power limit (10 s), 1/128 kW offset 500", "outputs": [
+      { "type": "u32", "div": 128, "add": -500, "abs": true, "extra": ["limits", "chargePowerMax10s"], "decimals": 1, "unit": "kW" } ] },
+    { "unit": "battery", "did": "D873", "every": 5, "comment": "discharge power limit (10 s)", "outputs": [
+      { "type": "u32", "div": 128, "add": -500, "abs": true, "extra": ["limits", "dischargePowerMax10s"], "decimals": 1, "unit": "kW" } ] },
+    { "unit": "battery", "did": "D87B", "every": 5, "comment": "insulation resistance + in kOhm", "outputs": [
+      { "type": "u32", "extra": ["safety", "insulationPlus"], "decimals": 0, "unit": "kΩ" } ] },
+    { "unit": "battery", "did": "D87C", "every": 5, "comment": "insulation resistance - in kOhm", "outputs": [
+      { "type": "u32", "extra": ["safety", "insulationMinus"], "decimals": 0, "unit": "kΩ" } ] },
+    { "unit": "battery", "did": "D49C", "every": 5, "comment": "odometer in 1/1024 km", "outputs": [
+      { "type": "u32", "target": "odometerKm", "div": 1024, "raw": [1, null], "value": [0, 1999999.999] } ] },
+    { "unit": "battery", "did": "D416", "every": 5, "comment": "contactor switching count, 2 or 4 bytes", "outputs": [
+      { "type": "uint", "extra": ["history", "contactorCycles"], "format": "integer" } ] }
+  ],
+
+  "derived": [
+    { "target": "packVoltage", "op": "sum", "from": "cellVoltages", "when": "missing" }
+  ]
+}
