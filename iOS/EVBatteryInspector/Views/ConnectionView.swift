@@ -166,6 +166,9 @@ struct ConnectionView: View {
                     NavigationLink { DiagnosticsView() } label: {
                         Label(L.connectionDiagnostics, systemImage: "stethoscope")
                     }
+                    NavigationLink { BackupView() } label: {
+                        Label(L.backupTitle, systemImage: "externaldrive")
+                    }
                     NavigationLink { AboutView() } label: {
                         Label(L.connectionAbout, systemImage: "info.circle")
                     }

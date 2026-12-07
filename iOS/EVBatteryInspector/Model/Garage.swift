@@ -148,7 +148,7 @@ final class GarageStore {
 
     private(set) var vehicles: [Vehicle] = []
     private var files: [String: CarFile] = [:]
-    @ObservationIgnored private let folder: URL
+    @ObservationIgnored let folder: URL
 
     init() {
         folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -215,6 +215,30 @@ final class GarageStore {
         files[vehicle.id] = nil
         try? FileManager.default.removeItem(at: folder.appendingPathComponent(vehicle.id + ".json"))
         refresh()
+    }
+
+    /// Takes in a car file from a backup. A car already here keeps its name and gets the points
+    /// it lacks; points removed on either phone stay removed.
+    func restore(_ data: Data) -> Bool {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let incoming = try? decoder.decode(CarFile.self, from: data), Backup.isSafeName(incoming.vehicle.id) else { return false }
+        let vin = incoming.vehicle.id
+        if var mine = files[vin] {
+            let removed = mine.removed + incoming.removed.filter { !mine.removed.contains($0) }
+            var points = mine.points.filter { !removed.contains($0.id) }
+            for point in incoming.points where !removed.contains(point.id) && !points.contains(where: { $0.id == point.id }) {
+                points.append(point)
+            }
+            mine.points = points.sorted { $0.date < $1.date }
+            mine.removed = removed
+            files[vin] = mine
+        } else {
+            files[vin] = incoming
+        }
+        refresh()
+        write(vin)
+        return true
     }
 
     /// Reads recordings made before this view existed. Each one is only looked at once.

@@ -121,6 +121,13 @@ final class AppModel {
     @ObservationIgnored private var busy = false
     @ObservationIgnored private var scanCancelled = false
     @ObservationIgnored private var sessionActive = false
+    /// A car (or the demo) is connected or connecting; its data is being written meanwhile.
+    var carSessionRunning: Bool {
+        switch phase {
+        case .live, .connecting: true
+        default: false
+        }
+    }
 
     private func updateIdleTimer() {
         UIApplication.shared.isIdleTimerDisabled = sessionActive && (keepAwake || fullScanRunning || scanRunning || reportRunning)

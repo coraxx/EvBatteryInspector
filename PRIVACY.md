@@ -12,6 +12,9 @@ advertising, no crash reporting service and no tracking of any kind.
   report you send yourself (below); nothing else ever goes to the internet.
 - You can export logs and recordings yourself, for example to send them to someone. Nothing is
   sent automatically.
+- "Backup & restore" (Connection screen) writes your cars, their history, the recordings and a
+  few settings into one file, to take them to a new phone. The file contains the full vehicle
+  identification numbers; it goes only where you send or save it yourself.
 - The app does not use your location.
 
 ## Car reports

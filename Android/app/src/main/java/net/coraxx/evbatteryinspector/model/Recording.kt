@@ -175,6 +175,19 @@ class RecordingStore(base: File) {
         recordings = recordings.filter { it.id != meta.id }
     }
 
+    /**
+     * Takes in a recording from a backup unless it is already here. Returns whether it was new.
+     * [id] comes from the archive and was checked by the caller; the description must match it.
+     */
+    fun restore(id: String, metaBytes: ByteArray, packed: ByteArray): Boolean {
+        val meta = try { RecordingMeta.fromJson(JSONObject(String(metaBytes))) } catch (_: Exception) { null } ?: return false
+        if (meta.id != id || recordings.any { it.id == meta.id }) return false
+        try { writeAtomic(packedFile(meta.id), packed) } catch (_: Exception) { return false }
+        save(meta)
+        recordings = recordings.sortedByDescending { it.start }
+        return true
+    }
+
     /** Shrinks a finished recording; the plain file is kept only while it is being written. */
     fun pack(id: String) {
         val plain = try { liveFile(id).readBytes() } catch (_: Exception) { return }

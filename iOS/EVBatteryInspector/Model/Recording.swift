@@ -168,6 +168,19 @@ final class RecordingStore {
         recordings.removeAll { $0.id == meta.id }
     }
 
+    /// Takes in a recording from a backup unless it is already here. Returns whether it was new.
+    /// `id` comes from the archive and was checked by the caller; the description must match it.
+    func restore(id: String, meta metaData: Data, packed: Data) -> Bool {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let meta = try? decoder.decode(RecordingMeta.self, from: metaData), meta.id == id,
+              !recordings.contains(where: { $0.id == meta.id }),
+              (try? packed.write(to: packedURL(meta.id), options: .atomic)) != nil else { return false }
+        save(meta)
+        recordings.sort { $0.start > $1.start }
+        return true
+    }
+
     /// Shrinks a finished recording; the plain file is kept only while it is being written.
     nonisolated func pack(_ id: String) {
         guard let plain = try? Data(contentsOf: liveURL(id)),

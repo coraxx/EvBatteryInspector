@@ -75,6 +75,30 @@ enum L {
     static var appTerminalBlocked: String { tr("app.terminalBlocked") }
     /// Connect first and pause live reading.
     static var appTerminalNeedsPause: String { tr("app.terminalNeedsPause") }
+    /// {0} cars, {1} recordings
+    static func backupContents(_ a0: Any, _ a1: Any) -> String { tr("backup.contents", a0, a1) }
+    /// Create backup
+    static var backupCreate: String { tr("backup.create") }
+    /// Cars, history, recordings and settings in one file.
+    static var backupCreateHint: String { tr("backup.createHint") }
+    /// Disconnect from the car first.
+    static var backupDisconnectFirst: String { tr("backup.disconnectFirst") }
+    /// The backup could not be written.
+    static var backupFailed: String { tr("backup.failed") }
+    /// Save the file where the new phone can reach it, e.g. in a cloud drive or by e-mail to yourself. On the new phone, install the app and tap Restore backup. This works between iPhone and Android.  The file contains the full vehicle identification numbers. It never leaves the phone unless you send it somewhere yourself. Adapter pairings are not included: connect the adapter again on the new phone.
+    static var backupInfo: String { tr("backup.info") }
+    /// This file is not a backup of this app.
+    static var backupInvalid: String { tr("backup.invalid") }
+    /// This backup is from a newer app version. Please update the app.
+    static var backupNewer: String { tr("backup.newer") }
+    /// Restore backup
+    static var backupRestore: String { tr("backup.restore") }
+    /// Existing data stays, missing data is added.
+    static var backupRestoreHint: String { tr("backup.restoreHint") }
+    /// Restored: {0} cars, {1} new recordings
+    static func backupRestored(_ a0: Any, _ a1: Any) -> String { tr("backup.restored", a0, a1) }
+    /// Backup & restore
+    static var backupTitle: String { tr("backup.title") }
     /// Cannot connect to {0}.
     static func bleCannotConnect(_ a0: Any) -> String { tr("ble.cannotConnect", a0) }
     /// Chosen adapter

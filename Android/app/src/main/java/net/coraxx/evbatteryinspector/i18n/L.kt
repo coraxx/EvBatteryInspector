@@ -81,6 +81,30 @@ object L {
     val appTerminalBlocked: String get() = tr(R.string.app_terminalblocked, "app.terminalBlocked")
     /** Connect first and pause live reading. */
     val appTerminalNeedsPause: String get() = tr(R.string.app_terminalneedspause, "app.terminalNeedsPause")
+    /** {0} cars, {1} recordings */
+    fun backupContents(a0: Any, a1: Any): String = tr(R.string.backup_contents, "backup.contents", a0, a1)
+    /** Create backup */
+    val backupCreate: String get() = tr(R.string.backup_create, "backup.create")
+    /** Cars, history, recordings and settings in one file. */
+    val backupCreateHint: String get() = tr(R.string.backup_createhint, "backup.createHint")
+    /** Disconnect from the car first. */
+    val backupDisconnectFirst: String get() = tr(R.string.backup_disconnectfirst, "backup.disconnectFirst")
+    /** The backup could not be written. */
+    val backupFailed: String get() = tr(R.string.backup_failed, "backup.failed")
+    /** Save the file where the new phone can reach it, e.g. in a cloud drive or by e-mail to yourself. On the new phone, install the app and tap Restore backup. This works between iPhone and Android.  The file contains the full vehicle identification numbers. It never leaves the phone unless you send it somewhere yourself. Adapter pairings are not included: connect the adapter again on the new phone. */
+    val backupInfo: String get() = tr(R.string.backup_info, "backup.info")
+    /** This file is not a backup of this app. */
+    val backupInvalid: String get() = tr(R.string.backup_invalid, "backup.invalid")
+    /** This backup is from a newer app version. Please update the app. */
+    val backupNewer: String get() = tr(R.string.backup_newer, "backup.newer")
+    /** Restore backup */
+    val backupRestore: String get() = tr(R.string.backup_restore, "backup.restore")
+    /** Existing data stays, missing data is added. */
+    val backupRestoreHint: String get() = tr(R.string.backup_restorehint, "backup.restoreHint")
+    /** Restored: {0} cars, {1} new recordings */
+    fun backupRestored(a0: Any, a1: Any): String = tr(R.string.backup_restored, "backup.restored", a0, a1)
+    /** Backup & restore */
+    val backupTitle: String get() = tr(R.string.backup_title, "backup.title")
     /** Cannot connect to {0}. */
     fun bleCannotConnect(a0: Any): String = tr(R.string.ble_cannotconnect, "ble.cannotConnect", a0)
     /** Chosen adapter */

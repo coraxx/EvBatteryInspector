@@ -194,7 +194,7 @@ class GarageStore(base: File) {
     var revision by mutableIntStateOf(0)
         private set
     private val files = mutableMapOf<String, CarFile>()
-    private val folder = File(base, "Fahrzeuge").apply { mkdirs() }
+    val folder = File(base, "Fahrzeuge").apply { mkdirs() }
 
     init {
         for (f in folder.listFiles() ?: emptyArray()) {
@@ -270,6 +270,40 @@ class GarageStore(base: File) {
         files.remove(vehicle.id)
         File(folder, vehicle.id + ".json").delete()
         refresh()
+    }
+
+    /**
+     * Takes in a car file from a backup. A car already here keeps its name and gets the points
+     * it lacks; points removed on either phone stay removed.
+     */
+    fun restore(bytes: ByteArray): Boolean {
+        val incoming = try {
+            val o = JSONObject(String(bytes))
+            val pts = o.getJSONArray("points")
+            CarFile(
+                Vehicle.fromJson(o.getJSONObject("vehicle")),
+                (0 until pts.length()).map { LogPoint.fromJson(pts.getJSONObject(it)) },
+                o.getJSONArray("removed").strings(),
+            )
+        } catch (_: Exception) {
+            return false
+        }
+        val vin = incoming.vehicle.id
+        if (!Backup.isSafeName(vin)) return false
+        val mine = files[vin]
+        files[vin] = if (mine != null) {
+            val removed = mine.removed + incoming.removed.filter { it !in mine.removed }
+            val points = mine.points.filter { it.id !in removed }.toMutableList()
+            for (point in incoming.points) {
+                if (point.id !in removed && points.none { it.id == point.id }) points.add(point)
+            }
+            mine.copy(points = points.sortedBy { it.date }, removed = removed)
+        } else {
+            incoming
+        }
+        refresh()
+        write(vin)
+        return true
     }
 
     /** Reads recordings made before this view existed. Each one is only looked at once. */

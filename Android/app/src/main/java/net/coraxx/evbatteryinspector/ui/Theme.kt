@@ -215,6 +215,7 @@ fun share(context: Context, file: File?) {
     val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
     val type = when (file.extension) {
         "csv" -> "text/csv"
+        "zip" -> "application/zip"
         else -> "text/plain"
     }
     val intent = Intent(Intent.ACTION_SEND).apply {

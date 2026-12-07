@@ -23,6 +23,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import net.coraxx.evbatteryinspector.model.Backup
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
 import net.coraxx.evbatteryinspector.model.ChargeAnalysis
 import net.coraxx.evbatteryinspector.model.ChargeInput
@@ -163,6 +164,23 @@ object AppModel {
         garage = GarageStore(baseDir)
         garage.importRecordings(recordings) { ProfileInfo.find(it) }
         refreshDevices()
+    }
+
+    /** The settings a backup takes to another phone; adapter pairings belong to this one. */
+    fun backupSettings() = Backup.Settings(profileID, nominalKWh, keepAwake, wifiHost, wifiPort)
+
+    /** Takes an unpacked backup into the stores and applies its settings; on the main thread. */
+    fun restoreBackup(entries: Map<String, ByteArray>): Backup.Restored {
+        val (done, s) = Backup.restore(entries, garage, recordings)
+        // Recordings whose car file was missing still give their point.
+        garage.importRecordings(recordings) { ProfileInfo.find(it) }
+        s.profileID?.let { id -> if (ProfileInfo.all.any { it.id == id }) profileID = id }
+        s.nominalKWh?.let { if (it > 0) nominalKWh = it }
+        s.keepAwake?.let { keepAwake = it }
+        s.wifiHost?.let { if (it.isNotEmpty()) wifiHost = it }
+        s.wifiPort?.let { if (it in 1..65535) wifiPort = it }
+        saveSettings()
+        return done
     }
 
     /** Stores the settings; called by the screens after a change. */

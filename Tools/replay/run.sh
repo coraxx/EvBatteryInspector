@@ -11,6 +11,8 @@ cd "$(dirname "$0")/../.."
 MODE=${1:-check}
 SRC=iOS/EVBatteryInspector
 BIN=${TMPDIR:-/tmp}/evbi-replay
+# A binary left from an earlier run must not hide a compile error.
+rm -f $BIN
 swiftc -O -swift-version 5 -o $BIN Tools/replay/main.swift $SRC/OBD/ELMClient.swift \
   $SRC/Model/BatterySnapshot.swift $SRC/Vehicles/VehicleProfile.swift $SRC/Vehicles/VehicleDefinition.swift \
   $SRC/Vehicles/TeslaProfile.swift $SRC/OBD/SimulatedTransport.swift $SRC/Localization/L.swift \

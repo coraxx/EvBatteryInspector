@@ -52,6 +52,7 @@ sealed class Route {
     object Report : Route()
     object Diagnostics : Route()
     object About : Route()
+    object Backup : Route()
 }
 
 class MainActivity : ComponentActivity() {
@@ -161,13 +162,14 @@ private fun Root() {
                 Route.Report -> ReportScreen(onBack = pop)
                 Route.Diagnostics -> DiagnosticsScreen(onBack = pop)
                 Route.About -> AboutScreen(onBack = pop)
+                Route.Backup -> BackupScreen(onBack = pop)
                 null -> when (tab) {
                     0 -> OverviewScreen(showConnection = { tab = 4 }, startAdapter = startAdapter, openReport = { stack.add(Route.Report) })
                     1 -> DetailsScreen()
                     2 -> TrendScreen(openPoints = { stack.add(Route.Points(it)) })
                     3 -> RecordingsScreen(openHistory = { stack.add(Route.History) }, openRecording = { stack.add(Route.Playback(it)) })
                     else -> ConnectionScreen(startAdapter = startAdapter, askBluetooth = askBluetooth, openReport = { stack.add(Route.Report) }, openDiagnostics = { stack.add(Route.Diagnostics) },
-                        openAbout = { stack.add(Route.About) })
+                        openBackup = { stack.add(Route.Backup) }, openAbout = { stack.add(Route.About) })
                 }
             }
         }
