@@ -73,6 +73,13 @@ An adapter with an STN chip (OBDLink) is the safe choice.
   can keep the app up to date with the repository address. Each APK comes with a `.sha256` file to
   check the download.
 
+  Every APK from this project is signed with the same key. Its SHA-256 certificate fingerprint
+  (for Obtainium, AppVerifier or `apksigner verify --print-certs`):
+
+  ```
+  87:A4:A3:1B:E8:1E:37:B2:2A:AF:05:86:24:16:90:03:18:1D:72:F1:B5:4F:50:62:41:98:20:74:EA:55:02:07
+  ```
+
   If you installed an APK you built yourself or got from someone before, uninstall it once first:
   Android only accepts updates signed with the same key.
 

@@ -67,8 +67,8 @@ into the repository (`*.jks` is in `.gitignore`).
 
    Pull requests from forks get no access to these secrets.
 
-3. Optional: show the key's fingerprint in the README, so users (and Obtainium or AppVerifier) can
-   check that an APK is really from this project:
+3. The key's fingerprint is shown in the README (Installation), so users (and Obtainium or
+   AppVerifier) can check that an APK is really from this project. With a new key, update it:
 
    ```bash
    "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool" -list -v -keystore ~/evbi-release.jks -alias evbi | grep SHA256
