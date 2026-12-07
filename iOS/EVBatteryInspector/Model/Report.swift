@@ -82,6 +82,14 @@ enum ReportRunner {
             d.raw = Array(captured.items.prefix(300))
         }
 
+        // 3. "Other car": which control units answer, what they are, and whether one of the
+        // vehicle files already fits.
+        if info.adapterOnly {
+            step(L.reportStepUnits)
+            d.units = await UnitSearch.units(client)
+            d.fileChecks = await UnitSearch.fileChecks(client, ProfileInfo.all)
+        }
+
         if d.vin == nil, !info.listenOnly {
             d.vin = await obdVIN(client)
         }
@@ -137,6 +145,116 @@ enum ReportRunner {
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
         return "\(version) (\(build))"
+    }
+}
+
+/// Finds the control units of a car nobody has described yet. It only sends "tester present"
+/// (3E00) and reads identification (service 22), both reading services.
+@MainActor
+enum UnitSearch {
+    private struct Found {
+        let tx: String
+        let rx: String
+        let protocolNumber: String
+    }
+
+    static let maxUnits = 24
+
+    static func units(_ client: ELMClient) async -> [ReportUnit] {
+        var found: [Found] = []
+        do {
+            _ = try await client.reset()
+            try await client.at("ATH1")
+            try await client.at("ATAT0")
+            try await client.at("ATST19")       // 100 ms: an absent unit costs little
+            // 11-bit: every request address 600–7FF, answers from anywhere in 600–7FF.
+            try await client.at("ATSP6")
+            try await client.at("ATCF600")
+            try await client.at("ATCM600")
+            for id in 0x600...0x7FF where id != 0x7DF {
+                guard !Task.isCancelled, found.count < maxUnits else { break }
+                let tx = String(format: "%03X", id)
+                try await client.at("ATSH" + tx)
+                if let rx = await answerer(client, idLength: 3) { found.append(Found(tx: tx, rx: rx, protocolNumber: "6")) }
+            }
+            // 29-bit normal addressing: 18DA<unit>F1, answers 18DAF1<unit>.
+            try await client.at("ATSP7")
+            try await client.at("ATCF18DAF100")
+            try await client.at("ATCM1FFFFF00")
+            for unit in 0...0xFF where unit != 0xF1 {
+                guard !Task.isCancelled, found.count < maxUnits else { break }
+                let tx = String(format: "18DA%02XF1", unit)
+                try await client.at("ATSH" + tx)
+                if let rx = await answerer(client, idLength: 8) { found.append(Found(tx: tx, rx: rx, protocolNumber: "7")) }
+            }
+        } catch {
+            // The adapter stopped answering: report what was found so far.
+        }
+
+        var out: [ReportUnit] = []
+        guard !found.isEmpty, (try? await client.reset()) != nil else {
+            return found.map { ReportUnit(tx: $0.tx, rx: $0.rx) }
+        }
+        var current = ""
+        for f in found {
+            var u = ReportUnit(tx: f.tx, rx: f.rx)
+            if !Task.isCancelled {
+                do {
+                    if f.protocolNumber != current {
+                        try await client.at("ATSP" + f.protocolNumber)
+                        current = f.protocolNumber
+                    }
+                    try await client.target(tx: f.tx, rx: f.rx)
+                    u.name = await text(client, 0xF197)
+                    u.part = await text(client, 0xF187)
+                    u.supplier = await text(client, 0xF18A)
+                } catch {}
+            }
+            out.append(u)
+        }
+        return out
+    }
+
+    /// Reads the first value of every vehicle file from its control unit: an answer means the
+    /// file may fit this car.
+    static func fileChecks(_ client: ELMClient, _ infos: [ProfileInfo]) async -> [[String]] {
+        var out: [[String]] = []
+        guard (try? await client.reset()) != nil else { return out }
+        var current = ""
+        for info in infos {
+            guard let p = info.probe, !Task.isCancelled else { continue }
+            let what = "\(p.unit) \(p.tx) " + String(format: "%04X", p.did)
+            do {
+                if p.protocol != current {
+                    try await client.at("ATSP" + p.protocol)
+                    current = p.protocol
+                }
+                try await client.target(tx: p.tx, rx: p.rx)
+                let data = try await client.readDID(p.did)
+                out.append([info.id, what + ": answers (\(data.count) bytes)"])
+            } catch {
+                out.append([info.id, what + ": " + ReportRunner.describe(error)])
+            }
+        }
+        return out
+    }
+
+    /// The address of the unit that answered "tester present", positively or with a refusal.
+    private static func answerer(_ client: ELMClient, idLength: Int) async -> String? {
+        guard let raw = try? await client.send("3E00", timeout: 2) else { return nil }
+        for line in raw.components(separatedBy: CharacterSet(charactersIn: "\r\n")) {
+            let s = line.replacingOccurrences(of: " ", with: "").uppercased()
+            guard s.count >= idLength + 6, s.allSatisfy(\.isHexDigit) else { continue }
+            let data = s.dropFirst(idLength + 2)    // the address, then the length byte
+            if data.hasPrefix("7E") || data.hasPrefix("7F3E") { return String(s.prefix(idLength)) }
+        }
+        return nil
+    }
+
+    private static func text(_ client: ELMClient, _ did: UInt16) async -> String {
+        guard let data = try? await client.readDID(did) else { return "" }
+        let printable = data.filter { $0 >= 0x20 && $0 < 0x7F }
+        return String(String(decoding: printable, as: UTF8.self).trimmingCharacters(in: .whitespaces).prefix(40))
     }
 }
 

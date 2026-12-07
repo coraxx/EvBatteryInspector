@@ -19,7 +19,7 @@ reject anything that is not a reading service.
 | `note` | Short text per language (`de`, `en`, …) shown with the vehicle. |
 | `nominalOptions` | Usable capacities in kWh to choose from when the car does not report its state of health. |
 | `scan` | Default address and protocol for the scan tool. |
-| `demo` | Which simulated car the demo mode uses. |
+| `demo` | Which simulated car the demo mode uses. `sample`: answer from `obd-log-<id>-sample.txt` in this folder (see below). |
 | `sources` | Where the identifiers come from. Only use sources whose licence allows it. |
 | `units` | Control units by name: `protocol` (ELM `ATSP` number: `6` = 11-bit CAN 500k, `7` = 29-bit CAN 500k), `tx` request address, `rx` answer address. |
 | `setup` | Steps run once after connecting. Their values are kept and shown with every reading. |
@@ -58,8 +58,10 @@ The answer bytes after the echoed identifier are decoded, scaled and checked:
 
 | Key | Meaning |
 |---|---|
-| `type` | `u8`, `u16`, `u24`, `u32`, `s16`, `s32` (big-endian, at byte `at`, default 0), `uint` (all bytes, up to 4), `u8[]` / `u16[]` (a list over the whole answer), `ascii` (printable characters), `dmy` (three bytes day, month, two-digit year). |
-| `at` | Byte offset. |
+| `type` | `u8`, `s8`, `u16`, `u24`, `u32`, `s16`, `s32` (big-endian, at byte `at`, default 0), `u16le` (little-endian), `uint` (all bytes, up to 4), `u8[]` / `s8[]` / `u16[]` (a list from byte `at` to the end of the answer), `ascii` (printable characters), `dmy` (three bytes day, month, two-digit year). |
+| `at` | Byte offset; for lists the first byte. |
+| `count` | Lists: at most this many values. |
+| `append` | Lists: add to the list an earlier step set in the same cycle (cell voltages spread over several identifiers) instead of replacing it. |
 | `mul`, `div`, `add` | Scaling, defaults 1, 1, 0. |
 | `abs` | Use the absolute value. |
 | `times`, `needs` | Multiply by another field of the snapshot; skip the output while that field is unknown. |
@@ -95,3 +97,9 @@ same cycle.
 
 `Logs/` holds anonymised logs from real cars. `Tools/replay` plays them back through the
 vehicle files, so a change can be checked without the car.
+
+A vehicle file without a real log yet gets a sample log here, `obd-log-<id>-sample.txt`: answers
+taken from the source's test data or built from plausible values, never a recording of a real
+car. Its first lines say which. The replay checks it and the demo mode answers from it
+(`"demo": { "kind": "sample" }`). Replace it with a real, anonymised log in `Logs/` once someone
+has tried the car.

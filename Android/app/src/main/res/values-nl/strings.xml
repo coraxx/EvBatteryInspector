@@ -307,6 +307,7 @@
     <string name="report_step1">1/3 · Adapter controleren</string>
     <string name="report_step2">2/3 · Standaard OBD-II</string>
     <string name="report_step3">3/3 · Lezen met voertuigbestand</string>
+    <string name="report_stepunits">3/3 · Regeleenheden zoeken (ca. 3 min)</string>
     <string name="report_title">Mijn auto melden</string>
     <string name="report_verdict_good">Adapter geschikt</string>
     <string name="report_verdict_limited">Adapter beperkt geschikt</string>

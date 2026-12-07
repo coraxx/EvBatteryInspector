@@ -307,6 +307,7 @@
     <string name="report_step1">1/3 · Tarkistetaan adapteri</string>
     <string name="report_step2">2/3 · Vakio-OBD-II</string>
     <string name="report_step3">3/3 · Luetaan ajoneuvotiedostolla</string>
+    <string name="report_stepunits">3/3 · Etsitään ohjainlaitteita (n. 3 min)</string>
     <string name="report_title">Ilmoita autoni</string>
     <string name="report_verdict_good">Adapteri sopii</string>
     <string name="report_verdict_limited">Adapteri toimii rajoitetusti</string>

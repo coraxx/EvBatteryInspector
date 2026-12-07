@@ -308,6 +308,7 @@
     <string name="report_step1">1/3 · Checking the adapter</string>
     <string name="report_step2">2/3 · Standard OBD-II</string>
     <string name="report_step3">3/3 · Reading with the vehicle file</string>
+    <string name="report_stepunits">3/3 · Searching control units (about 3 min)</string>
     <string name="report_title">Report my car</string>
     <string name="report_verdict_good">Adapter suitable</string>
     <string name="report_verdict_limited">Adapter works with limits</string>

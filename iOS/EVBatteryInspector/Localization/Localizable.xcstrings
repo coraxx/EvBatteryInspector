@@ -25399,6 +25399,89 @@
         }
       }
     },
+    "report.stepUnits": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Hledání řídicích jednotek (asi 3 min)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Søger efter styreenheder (ca. 3 min)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Steuergeräte suchen (ca. 3 Min.)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Searching control units (about 3 min)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Buscando unidades de control (aprox. 3 min)"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Etsitään ohjainlaitteita (n. 3 min)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Recherche des calculateurs (env. 3 min)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Ricerca delle centraline (circa 3 min)"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Søker etter styreenheter (ca. 3 min)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Regeleenheden zoeken (ca. 3 min)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Szukanie sterowników (ok. 3 min)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · A procurar unidades de controlo (cerca de 3 min)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3/3 · Söker styrenheter (ca 3 min)"
+          }
+        }
+      }
+    },
     "report.title": {
       "extractionState": "manual",
       "localizations": {

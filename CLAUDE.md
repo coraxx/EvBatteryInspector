@@ -37,7 +37,7 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
 
 ## Testing
 
-- `Tools/replay/run.sh` plays every log in `Logs/` and `Tools/replay/` through the vehicle files on
+- `Tools/replay/run.sh` plays every log in `Logs/`, `Tools/replay/` and `vehicles/` through the vehicle files on
   macOS and compares with `Tools/replay/expected.jsonl`. After an intended change run
   `Tools/replay/run.sh expect` and review the diff of `expected.jsonl`. It also writes the car
   reports for `Tools/replay/report-fixture.json` and `report-fixture-other.json` ("Other car",
@@ -45,7 +45,9 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
 - `cd Android && ./gradlew testDebugUnitTest` checks that Android reads the same logs exactly like
   iOS (same `expected.jsonl`) and writes the same report text (same `report-expected.md`).
 
-- Demo mode simulates every platform (`SimulatedTransport.swift` / `.kt`).
+- Demo mode simulates every platform (`SimulatedTransport.swift` / `.kt`); vehicle files with
+  `"demo": { "kind": "sample" }` answer from their sample log `vehicles/obd-log-<id>-sample.txt`
+  (`SampleTransport.swift` / `.kt`). Sample logs are test data, never recordings of a real car.
 - Real logs in `Logs/obd-log-*.txt` show every request and answer; recordings in
   `Logs/Aufnahmen/` are JSON lines (`.jsonl`, or raw-deflate compressed `.jsonl.zlib`).
 - iOS: `xcodebuild -project iOS/EVBatteryInspector.xcodeproj -scheme EVBatteryInspector

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "id": "mg4",
+  "engine": "uds",
+  "name": "MG4",
+  "models": "MG4 Electric",
+  "status": "community",
+  "note": {
+    "de": "Ohne SOC: liest SOH, Spannung, Strom und Temperatur.",
+    "en": "No SOC yet: reads SOH, voltage, current and temperature.",
+    "fr": "Pas encore de SOC : lit SOH, tension, courant et température.",
+    "es": "Aún sin SOC: lee SOH, tensión, corriente y temperatura.",
+    "it": "Ancora senza SOC: legge SOH, tensione, corrente e temperatura.",
+    "nl": "Nog geen SOC: leest SOH, spanning, stroom en temperatuur.",
+    "nb": "Ingen SOC ennå: leser SOH, spenning, strøm og temperatur.",
+    "sv": "Ingen SOC än: läser SOH, spänning, ström och temperatur.",
+    "da": "Ingen SOC endnu: læser SOH, spænding, strøm og temperatur.",
+    "fi": "Ei vielä SOC:ta: lukee SOH:n, jännitteen, virran ja lämpötilan.",
+    "pl": "Jeszcze bez SOC: odczytuje SOH, napięcie, prąd i temperaturę.",
+    "pt": "Ainda sem SOC: lê SOH, tensão, corrente e temperatura.",
+    "cs": "Zatím bez SOC: čte SOH, napětí, proud a teplotu."
+  },
+  "nominalOptions": [],
+  "scan": {"tx": "7E5", "rx": "7ED", "protocol": "6"},
+  "demo": {"kind": "sample"},
+  "sources": ["Open Vehicle Monitoring System 3 (MIT), vehicle_mgev"],
+  "units": {
+    "battery": {"protocol": "6", "tx": "7DF", "rx": "7ED", "comment": "BMS; OVMS asks it through the functional address 7DF, so only single-frame answers are read"}
+  },
+  "poll": [
+    {"unit": "battery", "did": "B042", "comment": "unconfirmed (OVMS): pack voltage in 1/4 V", "outputs": [
+      {"type": "u16", "target": "packVoltage", "div": 4, "value": [100, 1000]} ] },
+    {"unit": "battery", "did": "B043", "comment": "unconfirmed (OVMS): current in 1/40 A, offset 40000", "outputs": [
+      {"type": "u16", "target": "current", "div": 40, "add": -1000, "value": [-1000, 1000]} ] },
+    {"unit": "battery", "did": "B046", "every": 5, "comment": "unconfirmed: BMS SOC in 0.1 %; OVMS reads it on the ZS EV but not on the MG4", "outputs": [
+      {"type": "u16", "target": "soc", "div": 10, "value": [0, 100]} ] },
+    {"unit": "battery", "did": "B056", "every": 5, "comment": "unconfirmed (OVMS): battery temperature in 0.5 °C from -40", "outputs": [
+      {"type": "u8", "target": "reportedTempMin", "div": 2, "add": -40, "value": [-40, 80]},
+      {"type": "u8", "target": "reportedTempMax", "div": 2, "add": -40, "value": [-40, 80]} ] },
+    {"unit": "battery", "did": "B061", "every": 10, "comment": "unconfirmed (OVMS): state of health in 0.01 %", "outputs": [
+      {"type": "u16", "target": "soh", "div": 100, "value": [1, 110]} ] }
+  ]
+}

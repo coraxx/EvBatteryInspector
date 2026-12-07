@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "ipace",
+  "engine": "uds",
+  "name": "Jaguar I-Pace",
+  "models": "Jaguar I-Pace",
+  "status": "community",
+  "note": {"de": "", "en": ""},
+  "nominalOptions": [],
+  "scan": {"tx": "7E4", "rx": "7EC", "protocol": "6"},
+  "demo": {"kind": "sample"},
+  "sources": ["Open Vehicle Monitoring System 3 (MIT), vehicle_jaguaripace"],
+  "units": {
+    "battery": {"protocol": "6", "tx": "7E4", "rx": "7EC", "comment": "BECM"}
+  },
+  "poll": [
+    {"unit": "battery", "did": "4910", "comment": "unconfirmed (OVMS): SOC in 0.01 %", "outputs": [
+      {"type": "u16", "target": "soc", "div": 100, "value": [0, 100]} ] },
+    {"unit": "battery", "did": "490F", "comment": "unconfirmed (OVMS): pack voltage in 0.01 V", "outputs": [
+      {"type": "u16", "target": "packVoltage", "div": 100, "value": [100, 500]} ] },
+    {"unit": "battery", "did": "490C", "comment": "unconfirmed (OVMS): current in 1/40 A, offset 32768", "outputs": [
+      {"type": "u16", "target": "current", "div": 40, "add": -819.2, "value": [-1000, 1000]} ] },
+    {"unit": "battery", "did": "4906", "every": 5, "comment": "unconfirmed (OVMS): lowest temperature in 0.5 °C from -40", "outputs": [
+      {"type": "u8", "target": "reportedTempMin", "div": 2, "add": -40, "value": [-40, 80]} ] },
+    {"unit": "battery", "did": "4905", "every": 5, "comment": "unconfirmed (OVMS): highest temperature in 0.5 °C from -40", "outputs": [
+      {"type": "u8", "target": "reportedTempMax", "div": 2, "add": -40, "value": [-40, 80]} ] },
+    {"unit": "battery", "did": "4918", "every": 10, "comment": "unconfirmed (OVMS): state of health (capacity, average) in 0.5 %", "outputs": [
+      {"type": "u8", "target": "soh", "div": 2, "value": [1, 110]} ] }
+  ]
+}

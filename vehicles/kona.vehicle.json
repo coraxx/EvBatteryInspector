@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "kona",
+  "engine": "uds",
+  "name": "Hyundai Kona / Kia e-Niro",
+  "models": "Hyundai Kona Electric, Kia e-Niro, Kia e-Soul (39 and 64 kWh, 2018–2022)",
+  "status": "community",
+  "note": {"de": "", "en": ""},
+  "nominalOptions": [],
+  "scan": {"tx": "7E4", "rx": "7EC", "protocol": "6"},
+  "demo": {"kind": "sample"},
+  "sources": ["evDash (MIT), CarKiaEniro.cpp"],
+  "units": {
+    "battery": {"protocol": "6", "tx": "7E4", "rx": "7EC"},
+    "cluster": {"protocol": "6", "tx": "7C6", "rx": "7CE"}
+  },
+  "poll": [
+    {"unit": "battery", "did": "0101", "comment": "unconfirmed (evDash): current, pack voltage, temperatures, 12 V, energy counters; the 4 module temperatures (signed °C)", "outputs": [
+      {"type": "s16", "at": 10, "target": "current", "div": 10, "value": [-2000, 2000]},
+      {"type": "u16", "at": 12, "target": "packVoltage", "div": 10, "value": [100, 900]},
+      {"type": "s8[]", "at": 16, "count": 4, "target": "temperatures", "value": [-30, 80]},
+      {"type": "u8", "at": 29, "target": "aux12V", "div": 10, "value": [9, 16.5]},
+      {"type": "u32", "at": 38, "div": 10, "extra": ["history", "energyCharged"], "decimals": 0, "unit": "kWh", "value": [0, 2000000]},
+      {"type": "u32", "at": 42, "div": 10, "extra": ["history", "energyDischarged"], "decimals": 0, "unit": "kWh", "value": [0, 2000000]} ] },
+    {"unit": "battery", "did": "0102", "comment": "unconfirmed (evDash): cell voltages 1–32 in 20 mV, from byte 4; unused slots fall outside 2.5–4.3 V", "outputs": [
+      {"type": "u8[]", "at": 4, "count": 32, "target": "cellVoltages", "div": 50, "value": [2.5, 4.3]} ] },
+    {"unit": "battery", "did": "0103", "comment": "unconfirmed (evDash): cell voltages 33–64 in 20 mV, from byte 4; unused slots fall outside 2.5–4.3 V", "outputs": [
+      {"type": "u8[]", "at": 4, "count": 32, "target": "cellVoltages", "div": 50, "value": [2.5, 4.3], "append": true} ] },
+    {"unit": "battery", "did": "0104", "comment": "unconfirmed (evDash): cell voltages 65–96 in 20 mV, from byte 4; unused slots fall outside 2.5–4.3 V", "outputs": [
+      {"type": "u8[]", "at": 4, "count": 32, "target": "cellVoltages", "div": 50, "value": [2.5, 4.3], "append": true} ] },
+    {"unit": "battery", "did": "0105", "comment": "unconfirmed (evDash): state of health in 0.1 %, displayed SOC in 0.5 %; cells 97 and 98 at bytes 34 and 35", "outputs": [
+      {"type": "u16", "at": 25, "target": "soh", "div": 10, "value": [1, 100]},
+      {"type": "u8", "at": 31, "target": "socDisplay", "div": 2, "value": [0, 100]},
+      {"type": "u8[]", "at": 34, "count": 2, "target": "cellVoltages", "div": 50, "append": true, "value": [2.5, 4.3]} ] },
+    {"unit": "cluster", "did": "B002", "every": 10, "comment": "unconfirmed (evDash): odometer in km, bytes 6 to 8", "outputs": [
+      {"type": "u24", "at": 6, "target": "odometerKm", "raw": [1, 2000000]} ] }
+  ]
+}

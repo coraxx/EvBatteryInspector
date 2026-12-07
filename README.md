@@ -28,6 +28,14 @@ current and charge level, live and as recordings over time.
 | VW group MEB | VW ID.3/4/5/7/Buzz, Škoda Enyaq/Elroq, Cupra Born/Tavascan, Audi Q4 e-tron | From community data, untested |
 | Stellantis e-CMP | Peugeot e-208/e-2008, Opel Corsa-e/Mokka-e, DS 3 E-Tense, Citroën ë-C4 | From community data, untested |
 | Tesla | Model 3 / Y (needs an adapter cable for the centre console) | From community data, untested |
+| Hyundai/Kia E-GMP | Hyundai Ioniq 5/6, Kia EV6/EV9, Genesis GV60 (own entry for 58/63 kWh) | From community data, untested |
+| Hyundai Kona / Kia e-Niro | Kona Electric, e-Niro, e-Soul (39/64 kWh, 2018–2022) | From community data, untested |
+| VW e-up! | VW e-up!, Seat Mii electric, Škoda Citigo e iV | From community data, untested |
+| Renault Zoe ZE50 | Zoe from 2019 (52 kWh) | From community data, untested |
+| MG4 | MG4 Electric (no SOC yet) | From community data, untested |
+| BYD Atto 3 | BYD Atto 3 | From community data, untested |
+| Jaguar I-Pace | Jaguar I-Pace | From community data, untested |
+| Other car | Any car not in the list: connects to the adapter and lets you report the car | – |
 
 **Your car is missing or shows wrong values?** That is exactly where help is needed: see
 [Contributing](#contributing). You do not need to know how to program.
@@ -44,7 +52,8 @@ An adapter with an STN chip (OBDLink) is the safe choice.
 ## Trying it without a car
 
 Both apps have a demo mode that simulates each supported platform, so the screens can be used
-and tested without an adapter.
+and tested without an adapter. Vehicles without their own simulation answer from their sample log
+(`vehicles/obd-log-<id>-sample.txt`).
 
 ## Building
 

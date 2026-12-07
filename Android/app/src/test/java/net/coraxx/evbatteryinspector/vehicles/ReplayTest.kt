@@ -109,7 +109,7 @@ class ReplayTest {
 
         val failures = mutableListOf<String>()
         for ((name, want) in expected) {
-            val file = listOf(File(root, "Logs/$name"), File(root, "Tools/replay/$name")).first { it.exists() }
+            val file = listOf(File(root, "Logs/$name"), File(root, "Tools/replay/$name"), File(root, "vehicles/$name")).first { it.exists() }
             val id = name.removePrefix("obd-log-").substringBefore('-')
             val def = defs.getValue(id)
             val profile = DefinitionProfile(def, def.nominalOptions.lastOrNull())

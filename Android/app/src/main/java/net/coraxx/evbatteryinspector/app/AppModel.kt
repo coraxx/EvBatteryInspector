@@ -42,6 +42,8 @@ import net.coraxx.evbatteryinspector.obd.ElmClient
 import net.coraxx.evbatteryinspector.obd.ObdError
 import net.coraxx.evbatteryinspector.obd.ObdTransport
 import net.coraxx.evbatteryinspector.obd.PairedDevice
+import net.coraxx.evbatteryinspector.obd.SampleTransport
+import net.coraxx.evbatteryinspector.obd.SimulatedCar
 import net.coraxx.evbatteryinspector.obd.SimulatedTransport
 import net.coraxx.evbatteryinspector.obd.WifiTransport
 import net.coraxx.evbatteryinspector.vehicles.AdapterOnlyProfile
@@ -274,7 +276,9 @@ object AppModel {
         val info = profileInfo
 
         val transport: ObdTransport = when {
-            demo -> SimulatedTransport(info.demo)
+            demo -> (info.demo as? SimulatedCar.Sample)?.let { sample ->
+                SampleTransport(try { context.assets.open(sample.file).bufferedReader().use { it.readText() } } catch (e: Exception) { "" })
+            } ?: SimulatedTransport(info.demo)
             adapterKind == "wifi" -> WifiTransport(context, wifiHost.trim(), wifiPort)
             adapterKind == "ble" -> when {
                 !hasBlePermission() -> {

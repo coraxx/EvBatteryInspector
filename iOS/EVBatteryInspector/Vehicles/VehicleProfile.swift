@@ -55,6 +55,9 @@ struct ProfileInfo: Identifiable {
     let listenOnly: Bool
     /// No vehicle file for the car yet ("Other car"): connect to the adapter only.
     let adapterOnly: Bool
+    /// The first value the file reads on every cycle; the "Other car" report tries it to see
+    /// whether the file fits the car.
+    let probe: Probe?
     let make: @MainActor (_ nominalKWh: Double?) -> VehicleProfile
 
     /// Every vehicle file bundled with the app (vehicles/*.vehicle.json), Smart Car first.
@@ -73,13 +76,27 @@ struct ProfileInfo: Identifiable {
                 return nil
             }
         }
-        let order = ["ec3", "meb", "ecmp", "tesla", "other"]
-        return defs.sorted { (order.firstIndex(of: $0.id) ?? 99, $0.name) < (order.firstIndex(of: $1.id) ?? 99, $1.name) }
+        // The cars confirmed on a real car first, then the rest by name, "Other car" last.
+        let order = ["ec3", "meb", "ecmp", "tesla"]
+        func rank(_ id: String) -> Int { id == "other" ? 99 : order.firstIndex(of: id) ?? 50 }
+        return defs.sorted { (rank($0.id), $0.name) < (rank($1.id), $1.name) }
             .map(ProfileInfo.init)
     }()
 
+    struct Probe {
+        let unit: String
+        let `protocol`: String
+        let tx: String
+        let rx: String
+        let did: UInt16
+    }
+
     init(_ def: VehicleDefinition) {
         id = def.id
+        probe = def.engine != "uds" ? nil : (def.poll ?? []).lazy.compactMap { step -> Probe? in
+            guard let hex = step.did, let did = UInt16(hex, radix: 16), let u = def.units?[step.unit] else { return nil }
+            return Probe(unit: step.unit, protocol: u.protocol, tx: u.tx, rx: u.rx, did: did)
+        }.first
         adapterOnly = def.engine == "none"
         // The "Other car" entry is part of the app, so its name follows the app language.
         name = adapterOnly ? L.profileOtherName : def.name
@@ -95,6 +112,7 @@ struct ProfileInfo: Identifiable {
         switch def.demo.kind {
         case "meb": demo = .meb
         case "tesla": demo = .tesla
+        case "sample": demo = .sample(file: "obd-log-\(def.id)-sample.txt")
         default: demo = .stellantis(cells: def.demo.cells ?? 100, temps: def.demo.temps ?? 16, lfp: def.demo.lfp ?? false)
         }
         if def.engine == "tesla-monitor" {

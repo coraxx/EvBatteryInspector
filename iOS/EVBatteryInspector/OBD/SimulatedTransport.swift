@@ -4,6 +4,8 @@ enum SimulatedCar {
     case stellantis(cells: Int, temps: Int, lfp: Bool)
     case meb
     case tesla
+    /// Answers from the vehicle file's sample log instead (`SampleTransport`).
+    case sample(file: String)
 }
 
 /// A pretend dongle plugged into a pretend car. It answers the same text protocol as the
@@ -16,6 +18,16 @@ final class SimulatedTransport: OBDTransport {
     private let started = Date()
     private let offsets: [Double]
     private var stream: Task<Void, Never>?
+    /// Request address (ATSH) and whether answers carry their address (ATH1), for the
+    /// control unit search of the car report.
+    private var header = "7DF"
+    private var headersOn = false
+    /// The pretend car's control units: request address → answer address, name, part number, supplier.
+    private static let units: [String: (rx: String, name: String, part: String, supplier: String)] = [
+        "7E0": ("7E8", "VCU", "DEMO000001", "DEMO"),
+        "6A2": ("682", "BMS", "DEMO000002", "DEMO"),
+        "18DA44F1": ("18DAF144", "OBC", "DEMO000003", "DEMO"),
+    ]
 
     init(car: SimulatedCar) {
         self.car = car
@@ -59,7 +71,13 @@ final class SimulatedTransport: OBDTransport {
     }
 
     private func answer(_ command: String) -> String {
-        if command == "ATZ" { return "\r\rELM327 v1.4b (Demo)\r\r>" }
+        if command == "ATZ" {
+            header = "7DF"
+            headersOn = false
+            return "\r\rELM327 v1.4b (Demo)\r\r>"
+        }
+        if command == "ATH1" || command == "ATH0" { headersOn = command == "ATH1" }
+        if command.hasPrefix("ATSH") { header = String(command.dropFirst(4)) }
         if command == "ATRV" { return "13.9V\r\r>" }
         if command == "ATDPN" { return "A6\r\r>" }
         if command == "AT@1" { return "Demo adapter\r\r>" }
@@ -70,6 +88,14 @@ final class SimulatedTransport: OBDTransport {
         if command == "0902" {
             let vin = data(for: 0xF190) ?? Array("VR7DEMO0000000001".utf8)
             return frame([0x49, 0x02, 0x01] + vin)
+        }
+        if command == "3E00" {
+            guard let unit = Self.units[header] else { return "NO DATA\r\r>" }
+            return (headersOn ? unit.rx + "02" : "") + "7E00\r\r>"
+        }
+        if let unit = Self.units[header], ["22F197", "22F187", "22F18A"].contains(command) {
+            let text = command == "22F197" ? unit.name : command == "22F187" ? unit.part : unit.supplier
+            return frame([0x62, 0xF1, command == "22F197" ? 0x97 : command == "22F187" ? 0x87 : 0x8A] + Array(text.utf8))
         }
         if command.hasPrefix("22"), command.count == 6, let did = UInt16(command.dropFirst(2), radix: 16) {
             if let data = data(for: did) {
@@ -203,7 +229,7 @@ final class SimulatedTransport: OBDTransport {
             case 0x2AF7: return be16((14.2 - 4) * 1000)
             default: return nil
             }
-        case .tesla:
+        case .tesla, .sample:
             return nil
         }
     }

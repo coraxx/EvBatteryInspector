@@ -35,6 +35,10 @@ data class ReportData(
     var profileError: String? = null,
     var values: ReportValues? = null,
     var raw: List<String> = emptyList(),
+    /** "Other car": the control units that answered the search. */
+    var units: List<ReportUnit> = emptyList(),
+    /** "Other car": [vehicle file id, result] of one read with each vehicle file's battery unit. */
+    var fileChecks: List<List<String>> = emptyList(),
     var app: String = "",
 ) {
     val averageMs: Int? get() = if (completed > 0) milliseconds / completed else null
@@ -99,11 +103,27 @@ data class ReportData(
                     )
                 },
                 raw = list(o.optJSONArray("raw")),
+                units = o.optJSONArray("units")?.let { a ->
+                    (0 until a.length()).map { i ->
+                        val u = a.getJSONObject(i)
+                        ReportUnit(u.optString("tx"), u.optString("rx"), u.optString("name"), u.optString("part"), u.optString("supplier"))
+                    }
+                } ?: emptyList(),
+                fileChecks = o.optJSONArray("fileChecks")?.let { a -> (0 until a.length()).map { list(a.getJSONArray(it)) } } ?: emptyList(),
                 app = str("app"),
             )
         }
     }
 }
+
+/** A control unit that answered the search, with what it says about itself. */
+data class ReportUnit(
+    val tx: String = "",
+    val rx: String = "",
+    val name: String = "",
+    val part: String = "",
+    val supplier: String = "",
+)
 
 /** The battery values one reading produced, as far as the vehicle file found them. */
 data class ReportValues(
@@ -196,6 +216,23 @@ object ReportText {
         o += "- Protocol: " + orNotGiven(d.obdProtocol)
         val obd = publicLines(d.obdLines, d.vin)
         if (obd.isNotEmpty()) o += listOf("", "```") + obd + listOf("```")
+
+        if (d.profileID == OTHER_ID) {
+            o += listOf("", "## Control units")
+            o += "- Search: 11-bit 600–7FF and 29-bit 18DAxxF1, tester present (3E00)"
+            if (d.units.isEmpty()) {
+                o += "- No control unit answered"
+            } else {
+                o += listOf("", "| Request | Answer | Name (F197) | Part number (F187) | Supplier (F18A) |", "|---|---|---|---|---|")
+                for (u in d.units) {
+                    o += "| " + listOf(u.tx, u.rx, u.name, u.part, u.supplier).joinToString(" | ") { cell(it) } + " |"
+                }
+            }
+            if (d.fileChecks.isNotEmpty()) {
+                o += listOf("", "## Known vehicle files on this car")
+                for (c in d.fileChecks) if (c.size == 2) o += "- ${clean(c[0], 40)}: ${clean(c[1], 120)}"
+            }
+        }
 
         o += listOf("", "## Vehicle file test")
         o += if (d.profileID == OTHER_ID) "- Result: skipped, no vehicle file for this car yet"
@@ -299,6 +336,8 @@ object ReportText {
         val s = clean(text, 120)
         return if (s.isEmpty()) "–" else "`" + s.replace("`", "'") + "`"
     }
+
+    private fun cell(text: String): String = clean(text, 40).replace("|", "/").ifEmpty { "–" }
 
     private fun orNotGiven(text: String) = text.ifEmpty { "not given" }
 

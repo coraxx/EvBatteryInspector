@@ -27,6 +27,10 @@ struct VehicleDefinition: Decodable {
         let map: [String: String]?
         let mapOther: String?
         let format: String?
+        /// Lists: at most this many values, starting at `at`.
+        let count: Int?
+        /// Lists: add to the list an earlier step set in the same cycle instead of replacing it.
+        let append: Bool?
     }
 
     struct Step: Decodable {
@@ -230,14 +234,25 @@ final class DefinitionProfile: UDSProfileBase, VehicleProfile {
     private func apply(_ o: VehicleDefinition.Output, _ data: [UInt8], to s: inout BatterySnapshot) {
         if let needs = o.needs, field(needs, s) == nil { return }
         switch o.type {
-        case "u8[]", "u16[]":
-            let width = o.type == "u8[]" ? 1 : 2
-            let raws: [Double] = stride(from: 0, to: data.count - (width - 1), by: width).compactMap {
-                width == 1 ? data.u8($0).map(Double.init) : data.u16($0).map(Double.init)
+        case "u8[]", "s8[]", "u16[]":
+            let width = o.type == "u16[]" ? 2 : 1
+            var raws: [Double] = []
+            var i = o.at ?? 0
+            while i >= 0, i + width <= data.count, raws.count < (o.count ?? Int.max) {
+                switch o.type {
+                case "u8[]": raws.append(Double(data[i]))
+                case "s8[]": raws.append(Double(Int8(bitPattern: data[i])))
+                default: raws.append(Double(Int(data[i]) << 8 | Int(data[i + 1])))
+                }
+                i += width
             }
             let values = raws.filter { !(o.skipRaw?.contains($0) ?? false) }.map { scale(o, $0) }.filter { inRange($0, o.value) }
             guard !values.isEmpty, let target = o.target else { return }
-            setList(target, values, &s)
+            if o.append == true, setNow.contains(target) {
+                setList(target, list(target, s) + values, &s)
+            } else {
+                setList(target, values, &s)
+            }
         case "ascii":
             let text = String(decoding: data.filter { $0 > 0x20 && $0 < 0x7F }, as: UTF8.self)
             if !text.isEmpty, let e = o.extra, e.count == 2 { s.set(groupKey: e[0], key: e[1], text, labels: labels) }
@@ -277,6 +292,8 @@ final class DefinitionProfile: UDSProfileBase, VehicleProfile {
         let n: Int?
         switch o.type {
         case "u8": n = d.u8(at)
+        case "s8": n = d.count > at ? Int(Int8(bitPattern: d[at])) : nil
+        case "u16le": n = d.count >= at + 2 ? Int(d[at]) | Int(d[at + 1]) << 8 : nil
         case "u16": n = d.u16(at)
         case "u24": n = d.count >= at + 3 ? Int(d[at]) << 16 | Int(d[at + 1]) << 8 | Int(d[at + 2]) : nil
         case "u32": n = d.u32(at)

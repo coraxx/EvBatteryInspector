@@ -30,6 +30,10 @@ struct ReportData: Codable, Equatable {
     var profileError: String?
     var values: ReportValues?
     var raw: [String] = []
+    /// "Other car": the control units that answered the search.
+    var units: [ReportUnit] = []
+    /// "Other car": [vehicle file id, result] of one read with each vehicle file's battery unit.
+    var fileChecks: [[String]] = []
     var app = ""
 
     /// Errors that show the adapter itself struggles; "?", NO DATA or STOPPED do not count.
@@ -58,6 +62,15 @@ struct ReportData: Codable, Equatable {
         if r.contains(.adapterErrors) || r.contains(.slow) { return .limited }
         return .good
     }
+}
+
+/// A control unit that answered the search, with what it says about itself.
+struct ReportUnit: Codable, Equatable {
+    var tx = ""
+    var rx = ""
+    var name = ""
+    var part = ""
+    var supplier = ""
 }
 
 /// The battery values one reading produced, as far as the vehicle file found them.
@@ -139,6 +152,23 @@ enum ReportText {
         o.append("- Protocol: " + orNotGiven(d.obdProtocol))
         let obd = publicLines(d.obdLines, vin: d.vin)
         if !obd.isEmpty { o += ["", "```"] + obd + ["```"] }
+
+        if d.profileID == otherID {
+            o += ["", "## Control units"]
+            o.append("- Search: 11-bit 600–7FF and 29-bit 18DAxxF1, tester present (3E00)")
+            if d.units.isEmpty {
+                o.append("- No control unit answered")
+            } else {
+                o += ["", "| Request | Answer | Name (F197) | Part number (F187) | Supplier (F18A) |", "|---|---|---|---|---|"]
+                for u in d.units {
+                    o.append("| " + [u.tx, u.rx, u.name, u.part, u.supplier].map(cell).joined(separator: " | ") + " |")
+                }
+            }
+            if !d.fileChecks.isEmpty {
+                o += ["", "## Known vehicle files on this car"]
+                for c in d.fileChecks where c.count == 2 { o.append("- \(clean(c[0], 40)): \(clean(c[1], 120))") }
+            }
+        }
 
         o += ["", "## Vehicle file test"]
         if d.profileID == otherID {
@@ -249,6 +279,11 @@ enum ReportText {
     private static func code(_ text: String) -> String {
         let s = clean(text, 120)
         return s.isEmpty ? "–" : "`" + s.replacingOccurrences(of: "`", with: "'") + "`"
+    }
+
+    private static func cell(_ text: String) -> String {
+        let s = clean(text, 40).replacingOccurrences(of: "|", with: "/")
+        return s.isEmpty ? "–" : s
     }
 
     private static func orNotGiven(_ text: String) -> String { text.isEmpty ? "not given" : text }

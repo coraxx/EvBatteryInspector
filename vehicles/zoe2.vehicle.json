@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "zoe2",
+  "engine": "uds",
+  "name": "Renault Zoe ZE50",
+  "models": "Renault Zoe from 2019 (Phase 2, R110/R135, 52 kWh)",
+  "status": "community",
+  "note": {"de": "", "en": ""},
+  "nominalOptions": [],
+  "scan": {"tx": "18DAF1DB", "rx": "18DADBF1", "protocol": "7"},
+  "demo": {"kind": "sample"},
+  "sources": ["evDash (MIT), CarRenaultZoe.cpp"],
+  "units": {
+    "battery": {"protocol": "7", "tx": "18DAF1DB", "rx": "18DADBF1", "comment": "LBC; Renault sends requests to 18DAF1xx (from evDash), the answer address is assumed"},
+    "evc": {"protocol": "7", "tx": "18DAF1DA", "rx": "18DADAF1", "comment": "EVC, same addressing"}
+  },
+  "setup": [
+    {"unit": "battery", "did": "9003", "retryAfter": "1003", "comment": "unconfirmed (evDash): state of health in 0.01 %; evDash opens the extended session (1003) first", "outputs": [
+      {"type": "u16", "target": "soh", "div": 100, "value": [1, 100]} ] }
+  ],
+  "poll": [
+    {"unit": "battery", "did": "9002", "comment": "unconfirmed (evDash): SOC in 0.01 %", "outputs": [
+      {"type": "u16", "target": "soc", "div": 100, "value": [0, 100]} ] },
+    {"unit": "battery", "did": "9005", "comment": "unconfirmed (evDash): pack voltage in 0.1 V", "outputs": [
+      {"type": "u16", "target": "packVoltage", "div": 10, "value": [200, 450]} ] },
+    {"unit": "battery", "did": "91C8", "comment": "unconfirmed (evDash): energy left in Wh, three bytes", "outputs": [
+      {"type": "u24", "target": "energyRemainingKWh", "div": 1000, "value": [0, 80]} ] },
+    {"unit": "battery", "series": [["9131", "913C"]], "remember": true, "every": 5, "comment": "unconfirmed (evDash): 12 module temperatures, (raw - 640) / 16 °C",
+      "item": {"type": "u16", "target": "temperatures", "div": 16, "add": -40, "value": [-40, 90]} },
+    {"unit": "evc", "did": "2005", "every": 10, "comment": "unconfirmed (evDash): 12 V in 0.01 V", "outputs": [
+      {"type": "u16", "target": "aux12V", "div": 100, "value": [8, 16]} ] }
+  ]
+}

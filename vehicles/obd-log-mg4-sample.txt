@@ -1,0 +1,9 @@
+# Synthetic sample answers for tests and the demo, not a recording of a real car.
+# Built from plausible values with the scalings of the vehicle file.
+00:00:00 > ATZ  < ELM327 v1.4b
+00:00:00 > ATSH7DF  < OK
+00:00:00 > 22B042  < 62B0420648
+00:00:00 > 22B043  < 62B0439F20
+00:00:00 > 22B046  < 62B04602D3
+00:00:00 > 22B056  < 62B05682
+00:00:00 > 22B061  < 62B06125F0

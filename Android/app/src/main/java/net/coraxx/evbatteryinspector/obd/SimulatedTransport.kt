@@ -18,6 +18,8 @@ sealed class SimulatedCar {
     data class Stellantis(val cells: Int, val temps: Int, val lfp: Boolean) : SimulatedCar()
     object Meb : SimulatedCar()
     object Tesla : SimulatedCar()
+    /** Answers from the vehicle file's sample log instead ([SampleTransport]). */
+    data class Sample(val file: String) : SimulatedCar()
 }
 
 /**
@@ -25,6 +27,15 @@ sealed class SimulatedCar {
  * adapter, so demo mode runs through the real parsing and decoding code.
  */
 class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
+    companion object {
+        /** The pretend car's control units: request address → answer address, name, part number, supplier. */
+        private val UNITS = mapOf(
+            "7E0" to listOf("7E8", "VCU", "DEMO000001", "DEMO"),
+            "6A2" to listOf("682", "BMS", "DEMO000002", "DEMO"),
+            "18DA44F1" to listOf("18DAF144", "OBC", "DEMO000003", "DEMO"),
+        )
+    }
+
     override var onData: ((String) -> Unit)? = null
     override var isOpen = false
         private set
@@ -35,6 +46,9 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
     }
     private val scope = CoroutineScope(Dispatchers.Main.immediate)
     private var stream: Job? = null
+    /** Request address (ATSH) and whether answers carry their address (ATH1), for the control unit search. */
+    private var header = "7DF"
+    private var headersOn = false
 
     override suspend fun open() {
         isOpen = true
@@ -65,7 +79,13 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
     }
 
     private fun answer(command: String): String {
-        if (command == "ATZ") return "\r\rELM327 v1.4b (Demo)\r\r>"
+        if (command == "ATZ") {
+            header = "7DF"
+            headersOn = false
+            return "\r\rELM327 v1.4b (Demo)\r\r>"
+        }
+        if (command == "ATH1" || command == "ATH0") headersOn = command == "ATH1"
+        if (command.startsWith("ATSH")) header = command.substring(4)
         if (command == "ATRV") return "13.9V\r\r>"
         if (command == "ATDPN") return "A6\r\r>"
         if (command == "AT@1") return "Demo adapter\r\r>"
@@ -76,6 +96,16 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
         if (command == "0902") {
             val vin = data(0xF190) ?: "VR7DEMO0000000001".map { it.code }.toIntArray()
             return frame(intArrayOf(0x49, 0x02, 0x01) + vin)
+        }
+        if (command == "3E00") {
+            val unit = UNITS[header] ?: return "NO DATA\r\r>"
+            return (if (headersOn) unit[0] + "02" else "") + "7E00\r\r>"
+        }
+        val unit = UNITS[header]
+        if (unit != null && command in listOf("22F197", "22F187", "22F18A")) {
+            val text = when (command) { "22F197" -> unit[1]; "22F187" -> unit[2]; else -> unit[3] }
+            val low = when (command) { "22F197" -> 0x97; "22F187" -> 0x87; else -> 0x8A }
+            return frame(intArrayOf(0x62, 0xF1, low) + text.map { it.code }.toIntArray())
         }
         if (command.startsWith("22") && command.length == 6) {
             val did = command.substring(2).toIntOrNull(16)
@@ -212,7 +242,7 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
                 else -> null
             }
         }
-        SimulatedCar.Tesla -> null
+        SimulatedCar.Tesla, is SimulatedCar.Sample -> null
     }
 
     // Pretend Tesla broadcast

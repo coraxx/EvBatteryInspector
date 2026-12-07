@@ -4606,6 +4606,21 @@
       "pt": "3/3 · A ler com o ficheiro de veículo",
       "cs": "3/3 · Čtení souborem vozidla"
     },
+    "report.stepUnits": {
+      "en": "3/3 · Searching control units (about 3 min)",
+      "de": "3/3 · Steuergeräte suchen (ca. 3 Min.)",
+      "fr": "3/3 · Recherche des calculateurs (env. 3 min)",
+      "es": "3/3 · Buscando unidades de control (aprox. 3 min)",
+      "it": "3/3 · Ricerca delle centraline (circa 3 min)",
+      "nl": "3/3 · Regeleenheden zoeken (ca. 3 min)",
+      "nb": "3/3 · Søker etter styreenheter (ca. 3 min)",
+      "sv": "3/3 · Söker styrenheter (ca 3 min)",
+      "da": "3/3 · Søger efter styreenheder (ca. 3 min)",
+      "fi": "3/3 · Etsitään ohjainlaitteita (n. 3 min)",
+      "pl": "3/3 · Szukanie sterowników (ok. 3 min)",
+      "pt": "3/3 · A procurar unidades de controlo (cerca de 3 min)",
+      "cs": "3/3 · Hledání řídicích jednotek (asi 3 min)"
+    },
     "report.title": {
       "en": "Report my car",
       "de": "Auto melden",

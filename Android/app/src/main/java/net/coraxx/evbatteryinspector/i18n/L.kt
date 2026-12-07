@@ -621,6 +621,8 @@ object L {
     val reportStep2: String get() = tr(R.string.report_step2, "report.step2")
     /** 3/3 · Reading with the vehicle file */
     val reportStep3: String get() = tr(R.string.report_step3, "report.step3")
+    /** 3/3 · Searching control units (about 3 min) */
+    val reportStepUnits: String get() = tr(R.string.report_stepunits, "report.stepUnits")
     /** Report my car */
     val reportTitle: String get() = tr(R.string.report_title, "report.title")
     /** Adapter suitable */

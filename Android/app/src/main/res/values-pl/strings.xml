@@ -307,6 +307,7 @@
     <string name="report_step1">1/3 · Sprawdzanie adaptera</string>
     <string name="report_step2">2/3 · Standardowe OBD-II</string>
     <string name="report_step3">3/3 · Odczyt plikiem pojazdu</string>
+    <string name="report_stepunits">3/3 · Szukanie sterowników (ok. 3 min)</string>
     <string name="report_title">Zgłoś moje auto</string>
     <string name="report_verdict_good">Adapter odpowiedni</string>
     <string name="report_verdict_limited">Adapter działa z ograniczeniami</string>

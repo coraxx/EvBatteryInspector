@@ -46,6 +46,10 @@ class VehicleDefinition(
         val times: String?, val needs: String?, val raw: List<Double?>?, val value: List<Double?>?,
         val skipRaw: List<Double>?, val clamp: List<Double>?, val target: String?, val extra: List<String>?,
         val decimals: Int, val unit: String, val map: Map<String, String>?, val mapOther: String?, val format: String?,
+        /** Lists: at most this many values, starting at [at]. */
+        val count: Int?,
+        /** Lists: add to the list an earlier step set in the same cycle instead of replacing it. */
+        val append: Boolean,
     )
 
     class Step(
@@ -130,6 +134,8 @@ class VehicleDefinition(
             map = o.optJSONObject("map")?.let { m -> m.keys().asSequence().associateWith { m.getString(it) } },
             mapOther = o.optString("mapOther").takeIf { it.isNotEmpty() },
             format = o.optString("format").takeIf { it.isNotEmpty() },
+            count = if (o.has("count")) o.getInt("count") else null,
+            append = o.optBoolean("append", false),
         )
 
         private fun derived(o: JSONObject) = Derived(
@@ -285,14 +291,22 @@ class DefinitionProfile(
     private fun apply(o: VehicleDefinition.Output, data: IntArray, s: BatterySnapshot) {
         if (o.needs != null && field(o.needs, s) == null) return
         when (o.type) {
-            "u8[]", "u16[]" -> {
-                val width = if (o.type == "u8[]") 1 else 2
-                val raws = (0 until data.size - (width - 1) step width).mapNotNull {
-                    if (width == 1) data.u8(it)?.toDouble() else data.u16(it)?.toDouble()
+            "u8[]", "s8[]", "u16[]" -> {
+                val width = if (o.type == "u16[]") 2 else 1
+                val raws = mutableListOf<Double>()
+                var i = o.at
+                while (i >= 0 && i + width <= data.size && raws.size < (o.count ?: Int.MAX_VALUE)) {
+                    raws += when (o.type) {
+                        "u8[]" -> data[i].toDouble()
+                        "s8[]" -> data[i].toByte().toDouble()
+                        else -> ((data[i] shl 8) or data[i + 1]).toDouble()
+                    }
+                    i += width
                 }
                 val values = raws.filter { o.skipRaw?.contains(it) != true }.map { scale(o, it) }.filter { inRange(it, o.value) }
                 val target = o.target ?: return
-                if (values.isNotEmpty()) setList(target, values, s)
+                if (values.isEmpty()) return
+                if (o.append && target in setNow) setList(target, list(target, s) + values, s) else setList(target, values, s)
             }
             "ascii" -> {
                 val text = data.filter { it in 0x21..0x7E }.map { it.toChar() }.joinToString("")
@@ -334,6 +348,8 @@ class DefinitionProfile(
         val at = o.at
         val n: Long? = when (o.type) {
             "u8" -> d.u8(at)?.toLong()
+            "s8" -> if (d.size > at) d[at].toByte().toLong() else null
+            "u16le" -> if (d.size >= at + 2) (d[at] or (d[at + 1] shl 8)).toLong() else null
             "u16" -> d.u16(at)?.toLong()
             "u24" -> if (d.size >= at + 3) (d[at].toLong() shl 16) or (d[at + 1].toLong() shl 8) or d[at + 2].toLong() else null
             "u32" -> d.u32(at)

@@ -307,6 +307,7 @@
     <string name="report_step1">1/3 · Kontrola adaptéru</string>
     <string name="report_step2">2/3 · Standardní OBD-II</string>
     <string name="report_step3">3/3 · Čtení souborem vozidla</string>
+    <string name="report_stepunits">3/3 · Hledání řídicích jednotek (asi 3 min)</string>
     <string name="report_title">Nahlásit moje auto</string>
     <string name="report_verdict_good">Adaptér je vhodný</string>
     <string name="report_verdict_limited">Adaptér funguje s omezeními</string>

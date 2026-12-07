@@ -55,8 +55,12 @@ class ProfileInfo(
     val listenOnly: Boolean,
     /** No vehicle file for the car yet ("Other car"): connect to the adapter only. */
     val adapterOnly: Boolean,
+    /** The first value the file reads on every cycle; the "Other car" report tries it to see whether the file fits. */
+    val probe: Probe?,
     val make: (nominalKWh: Double?) -> VehicleProfile,
 ) {
+    class Probe(val unit: String, val protocol: String, val tx: String, val rx: String, val did: Int)
+
     companion object {
         /** Every vehicle file bundled with the app (vehicles/<id>.vehicle.json), Smart Car first. */
         var all: List<ProfileInfo> = emptyList()
@@ -69,7 +73,9 @@ class ProfileInfo(
         fun load(names: List<String>, read: (String) -> String) {
             if (all.isNotEmpty()) return
             if ("labels.json" in names) LabelCatalog.shared = LabelCatalog.parse(read("labels.json"))
-            val order = listOf("ec3", "meb", "ecmp", "tesla", "other")
+            // The cars confirmed on a real car first, then the rest by name, "Other car" last.
+            val order = listOf("ec3", "meb", "ecmp", "tesla")
+            fun rank(id: String) = if (id == "other") 99 else order.indexOf(id).let { if (it < 0) 50 else it }
             all = names.filter { it.endsWith(".vehicle.json") }
                 .mapNotNull { name ->
                     try { VehicleDefinition.parse(read(name)) } catch (e: Exception) {
@@ -77,7 +83,7 @@ class ProfileInfo(
                         null
                     }
                 }
-                .sortedWith(compareBy({ order.indexOf(it.id).let { i -> if (i < 0) 99 else i } }, { it.name }))
+                .sortedWith(compareBy({ rank(it.id) }, { it.name }))
                 .map(::from)
         }
 
@@ -100,10 +106,16 @@ class ProfileInfo(
             demo = when (def.demoKind) {
                 "meb" -> SimulatedCar.Meb
                 "tesla" -> SimulatedCar.Tesla
+                "sample" -> SimulatedCar.Sample("obd-log-${def.id}-sample.txt")
                 else -> SimulatedCar.Stellantis(cells = def.demoCells ?: 100, temps = def.demoTemps ?: 16, lfp = def.demoLfp ?: false)
             },
             listenOnly = def.engine == "tesla-monitor",
             adapterOnly = def.engine == "none",
+            probe = if (def.engine != "uds") null else def.poll.firstNotNullOfOrNull { step ->
+                val did = step.did
+                val u = def.units[step.unit]
+                if (did != null && u != null) Probe(step.unit, u.protocol, u.tx, u.rx, did) else null
+            },
             make = when (def.engine) {
                 "tesla-monitor" -> { _ -> TeslaProfile() }
                 "none" -> { _ -> AdapterOnlyProfile() }

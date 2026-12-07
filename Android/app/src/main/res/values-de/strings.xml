@@ -307,6 +307,7 @@
     <string name="report_step1">1/3 · Adapter prüfen</string>
     <string name="report_step2">2/3 · Standard-OBD-II</string>
     <string name="report_step3">3/3 · Mit Fahrzeugdatei lesen</string>
+    <string name="report_stepunits">3/3 · Steuergeräte suchen (ca. 3 Min.)</string>
     <string name="report_title">Auto melden</string>
     <string name="report_verdict_good">Adapter geeignet</string>
     <string name="report_verdict_limited">Adapter eingeschränkt geeignet</string>

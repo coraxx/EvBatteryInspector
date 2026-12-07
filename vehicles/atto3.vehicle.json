@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "atto3",
+  "engine": "uds",
+  "name": "BYD Atto 3",
+  "models": "BYD Atto 3",
+  "status": "community",
+  "note": {"de": "", "en": ""},
+  "nominalOptions": [],
+  "scan": {"tx": "7E7", "rx": "7EF", "protocol": "6"},
+  "demo": {"kind": "sample"},
+  "sources": ["Open Vehicle Monitoring System 3 (MIT), vehicle_byd_atto3"],
+  "units": {
+    "battery": {"protocol": "6", "tx": "7E7", "rx": "7EF"}
+  },
+  "poll": [
+    {"unit": "battery", "did": "0005", "comment": "unconfirmed (OVMS): SOC in %", "outputs": [
+      {"type": "u8", "target": "soc", "value": [0, 100]} ] },
+    {"unit": "battery", "did": "0008", "comment": "unconfirmed (OVMS): pack voltage in V, little-endian", "outputs": [
+      {"type": "u16le", "target": "packVoltage", "value": [100, 900]} ] },
+    {"unit": "battery", "did": "0009", "comment": "unconfirmed (OVMS): current in 0.1 A, offset 5000, little-endian", "outputs": [
+      {"type": "u16le", "target": "current", "div": 10, "add": -500, "value": [-1000, 1000]} ] },
+    {"unit": "battery", "did": "002F", "every": 5, "comment": "unconfirmed (OVMS): lowest cell temperature, minus 40", "outputs": [
+      {"type": "u8", "target": "reportedTempMin", "add": -40, "value": [-40, 80]} ] },
+    {"unit": "battery", "did": "0031", "every": 5, "comment": "unconfirmed (OVMS): highest cell temperature, minus 40", "outputs": [
+      {"type": "u8", "target": "reportedTempMax", "add": -40, "value": [-40, 80]} ] }
+  ]
+}

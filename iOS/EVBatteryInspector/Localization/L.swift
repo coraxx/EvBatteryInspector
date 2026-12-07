@@ -615,6 +615,8 @@ enum L {
     static var reportStep2: String { tr("report.step2") }
     /// 3/3 · Reading with the vehicle file
     static var reportStep3: String { tr("report.step3") }
+    /// 3/3 · Searching control units (about 3 min)
+    static var reportStepUnits: String { tr("report.stepUnits") }
     /// Report my car
     static var reportTitle: String { tr("report.title") }
     /// Adapter suitable

@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "id": "eup",
+  "engine": "uds",
+  "name": "VW e-up!",
+  "models": "VW e-up!, Seat Mii electric, Škoda Citigo e iV",
+  "status": "community",
+  "note": {"de": "", "en": ""},
+  "nominalOptions": [],
+  "scan": {"tx": "7E5", "rx": "7ED", "protocol": "6"},
+  "demo": {"kind": "sample"},
+  "sources": ["evDash (MIT), CarVWUpMii.cpp"],
+  "units": {
+    "battery": {"protocol": "6", "tx": "7E5", "rx": "7ED"},
+    "power": {"protocol": "6", "tx": "7E6", "rx": "7EE", "comment": "12 V side"}
+  },
+  "poll": [
+    {"unit": "battery", "did": "028C", "comment": "unconfirmed (evDash): SOC, raw / 2.55", "outputs": [
+      {"type": "u8", "target": "soc", "div": 2.55, "value": [0, 100]} ] },
+    {"unit": "battery", "did": "1E3B", "comment": "unconfirmed (evDash): pack voltage in 1/4 V", "outputs": [
+      {"type": "u16", "target": "packVoltage", "div": 4, "value": [180, 450]} ] },
+    {"unit": "battery", "did": "1E3D", "comment": "unconfirmed (evDash): current in 1/4 A, offset 2044 (evDash shows it with the opposite sign)", "outputs": [
+      {"type": "u16", "target": "current", "div": 4, "add": -511, "value": [-300, 300]} ] },
+    {"unit": "battery", "did": "1E0E", "comment": "unconfirmed (evDash): highest temperature in 1/64 °C", "outputs": [
+      {"type": "s16", "target": "reportedTempMax", "div": 64, "value": [-30, 90]} ] },
+    {"unit": "battery", "did": "1E0F", "comment": "unconfirmed (evDash): lowest temperature in 1/64 °C", "outputs": [
+      {"type": "s16", "target": "reportedTempMin", "div": 64, "value": [-30, 90]} ] },
+    {"unit": "battery", "series": [["1E40", "1EA5"]], "remember": true, "every": 5, "comment": "unconfirmed (evDash): 84 cell voltages in 1/4096 V, one identifier each; the identifiers are not in cell order",
+      "item": {"type": "u16", "target": "cellVoltages", "div": 4096, "value": [2.5, 4.4]} },
+    {"unit": "battery", "series": [["1EAE", "1EBB"]], "remember": true, "every": 5, "comment": "unconfirmed (evDash): 14 module temperatures in 1/64 °C",
+      "item": {"type": "s16", "target": "temperatures", "div": 64, "value": [-30, 90]} },
+    {"unit": "battery", "did": "74CB", "every": 10, "comment": "unconfirmed (evDash): state of health, raw / 120", "outputs": [
+      {"type": "u16", "target": "soh", "div": 120, "value": [1, 105]} ] },
+    {"unit": "power", "did": "465C", "every": 10, "comment": "unconfirmed (evDash): 12 V in 1/512 V", "outputs": [
+      {"type": "u16", "target": "aux12V", "div": 512, "value": [8, 16]} ] }
+  ]
+}

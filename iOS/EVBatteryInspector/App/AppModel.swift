@@ -173,7 +173,9 @@ final class AppModel {
         let info = profileInfo
 
         let transport: OBDTransport
-        if demo {
+        if demo, case .sample(let file) = info.demo {
+            transport = SampleTransport(file: file)
+        } else if demo {
             transport = SimulatedTransport(car: info.demo)
         } else if adapterKind == "ble" {
             guard let id = UUID(uuidString: bleID) else {
