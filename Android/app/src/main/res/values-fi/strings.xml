@@ -60,10 +60,25 @@
     <string name="ble_unauthorized">Sovellus ei saa käyttää Bluetoothia. Salli se kohdassa Asetukset › EV Battery.</string>
     <string name="ble_unsupported">Tässä laitteessa ei ole Bluetooth LE:tä.</string>
     <string name="bt_connectfailed">Yhteys kohteeseen %1$s epäonnistui. Onko adapteri kytketty ja virta päällä? (%2$s)</string>
+    <string name="charge_average">Keskiarvo</string>
+    <string name="charge_axistemp">Lämpötila</string>
+    <string name="charge_curve">Latauskäyrä</string>
+    <string name="charge_cutoff">Lataus jatkui vielä tallennuksen päättyessä</string>
+    <string name="charge_duration">Kesto</string>
+    <string name="charge_energy">Ladattu</string>
+    <string name="charge_estimate">Arvio nykyisellä teholla</string>
+    <string name="charge_export">Vie CSV-tiedostona</string>
+    <string name="charge_finished">Lataus päättyi</string>
+    <string name="charge_info" formatted="false">Lataus tunnistetaan, kun akku ottaa tehoa vastaan vähintään kolme minuuttia auton seistessä (nopeus 0, matkamittari ennallaan) eikä välissä oteta tehoa. Ajon aikainen regenerointi ei siksi lasketa. Jos auto ei kerro nopeutta eikä matkamittaria, tehon on lisäksi oltava tasainen. Energia mitataan akusta (jännite × virta), joten laturin häviöt eivät sisälly ja latausasema laskuttaa hieman enemmän. Käyrä näyttää lataustehon, lämpimimmän anturin tai kennojen hajonnan varaustilaa vasten. Ajat 80 %:iin ja 100 %:iin ovat arvioita nykyisellä teholla; useimmat autot lataavat lopussa hitaammin.</string>
+    <string name="charge_now">Lataa nyt</string>
+    <string name="charge_peak">Huippu</string>
+    <string name="charge_title">Lataus</string>
+    <string name="charge_to">%1$s asti</string>
     <string name="common_back">Takaisin</string>
     <string name="common_cancel">Peruuta</string>
     <string name="common_date">Päivämäärä</string>
     <string name="common_delete">Poista</string>
+    <string name="common_done">Valmis</string>
     <string name="common_estimated">arvioitu</string>
     <string name="common_info">Lisätietoja</string>
     <string name="common_more">Lisää</string>
@@ -74,6 +89,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Päivitä</string>
     <string name="common_save">Tallenna</string>
+    <string name="common_select">Valitse</string>
+    <string name="common_selectall">Valitse kaikki</string>
     <string name="common_share">Jaa</string>
     <string name="common_time">Aika</string>
     <string name="common_unknown">tuntematon</string>
@@ -105,7 +122,9 @@
     <string name="cp_balanceraised">koholla</string>
     <string name="cp_bleadapter">Bluetooth LE -adapteri</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Bluetooth-adapteri</string>
     <string name="cp_celloffset">Kenno %1$s · %2$s mediaanista</string>
+    <string name="cp_charge">Lataus</string>
     <string name="cp_coldest">Kylmin anturi</string>
     <string name="cp_coldestsensor">Kylmin anturi · nro %1$s</string>
     <string name="cp_connectordemo">Yhdistä adapteri tai käynnistä demo</string>
@@ -129,8 +148,11 @@
     <string name="cp_mfiadapter">OBDLink Bluetoothin kautta</string>
     <string name="cp_near">Kennot 5 mV:n sisällä mediaanista</string>
     <string name="cp_nocelldata">Ei vielä kennotietoja</string>
+    <string name="cp_notcharging">Ei lataa</string>
+    <string name="cp_notcharginghint">Näkyy minuutin latauksen jälkeen</string>
     <string name="cp_pack">Akku</string>
     <string name="cp_profilehint">Auto · vaihdetaan iPhonessa</string>
+    <string name="cp_profilehintandroid">Auto · vaihdetaan puhelimessa</string>
     <string name="cp_range">%1$s–%2$s</string>
     <string name="cp_rangehint">Matalin kenno vasemmalla, korkein oikealla</string>
     <string name="cp_sd">Tyypillinen poikkeama keskiarvosta</string>
@@ -255,6 +277,7 @@
     <string name="profile_status_experimental">Testattu oikealla autolla</string>
     <string name="rec_current">Nykyinen istunto</string>
     <string name="rec_deleteconfirm">Poistetaanko tallenne?</string>
+    <string name="rec_deletemany">Poistetaanko %1$s tallennetta?</string>
     <string name="rec_deltaoverdistance">Kennoero matkan mukaan</string>
     <string name="rec_deltaovertime">Kennoero ajan mukaan</string>
     <string name="rec_distance">Matka: %1$s</string>
@@ -270,6 +293,7 @@
     <string name="rec_playbackspeed">Nopeus</string>
     <string name="rec_saved">Tallennetut</string>
     <string name="rec_saved_info">Tallenteet pysyvät tässä laitteessa. Kun jaat tallenteen, tiedosto menee vain valitsemaasi paikkaan. Se sisältää auton valmistenumeron (VIN).</string>
+    <string name="rec_selected">%1$s valittu</string>
     <string name="rec_sincestart">Historia yhdistämisestä lähtien</string>
     <string name="rec_socoverdistance">SoC matkan mukaan</string>
     <string name="rec_socovertime">SoC ajan mukaan</string>

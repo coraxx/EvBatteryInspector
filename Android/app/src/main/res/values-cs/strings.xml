@@ -60,10 +60,25 @@
     <string name="ble_unauthorized">Aplikace nesmí používat Bluetooth. Povolte to v Nastavení › EV Battery.</string>
     <string name="ble_unsupported">Toto zařízení nemá Bluetooth LE.</string>
     <string name="bt_connectfailed">Připojení k %1$s selhalo. Je adaptér zapojený a zapalování zapnuté? (%2$s)</string>
+    <string name="charge_average">Průměr</string>
+    <string name="charge_axistemp">Teplota</string>
+    <string name="charge_curve">Nabíjecí křivka</string>
+    <string name="charge_cutoff">Nabíjení ještě běželo, když záznam skončil</string>
+    <string name="charge_duration">Doba</string>
+    <string name="charge_energy">Nabito</string>
+    <string name="charge_estimate">Odhad při současném výkonu</string>
+    <string name="charge_export">Exportovat jako CSV</string>
+    <string name="charge_finished">Nabíjení skončilo</string>
+    <string name="charge_info" formatted="false">Nabíjení se rozpozná, když baterie alespoň tři minuty přijímá výkon, auto stojí (rychlost 0, počítadlo beze změny) a mezitím se nic neodebírá. Rekuperace za jízdy se proto nepočítá. Pokud auto neposkytuje rychlost ani stav tachometru, musí být výkon navíc stálý. Energie se měří na baterii (napětí × proud), ztráty nabíječky tedy nejsou zahrnuty a nabíjecí stanice účtuje o něco víc. Křivka ukazuje nabíjecí výkon, nejteplejší čidlo nebo rozptyl článků v závislosti na stavu nabití. Časy do 80 % a 100 % jsou odhady při současném výkonu; většina aut nabíjí ke konci pomaleji.</string>
+    <string name="charge_now">Nabíjí se</string>
+    <string name="charge_peak">Špička</string>
+    <string name="charge_title">Nabíjení</string>
+    <string name="charge_to">Do %1$s</string>
     <string name="common_back">Zpět</string>
     <string name="common_cancel">Zrušit</string>
     <string name="common_date">Datum</string>
     <string name="common_delete">Smazat</string>
+    <string name="common_done">Hotovo</string>
     <string name="common_estimated">odhad</string>
     <string name="common_info">Další informace</string>
     <string name="common_more">Více</string>
@@ -74,6 +89,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Obnovit</string>
     <string name="common_save">Uložit</string>
+    <string name="common_select">Vybrat</string>
+    <string name="common_selectall">Vybrat vše</string>
     <string name="common_share">Sdílet</string>
     <string name="common_time">Čas</string>
     <string name="common_unknown">neznámé</string>
@@ -105,7 +122,9 @@
     <string name="cp_balanceraised">zvýšený</string>
     <string name="cp_bleadapter">Adaptér Bluetooth LE</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Adaptér Bluetooth</string>
     <string name="cp_celloffset">Článek %1$s · %2$s od mediánu</string>
+    <string name="cp_charge">Nabíjení</string>
     <string name="cp_coldest">Nejchladnější čidlo</string>
     <string name="cp_coldestsensor">Nejchladnější čidlo · č. %1$s</string>
     <string name="cp_connectordemo">Připojte adaptér nebo spusťte demo</string>
@@ -129,8 +148,11 @@
     <string name="cp_mfiadapter">OBDLink přes Bluetooth</string>
     <string name="cp_near">Články do 5 mV od mediánu</string>
     <string name="cp_nocelldata">Zatím žádná data článků</string>
+    <string name="cp_notcharging">Nenabíjí se</string>
+    <string name="cp_notcharginghint">Zobrazí se po minutě nabíjení</string>
     <string name="cp_pack">Baterie</string>
     <string name="cp_profilehint">Vozidlo · změna na iPhonu</string>
+    <string name="cp_profilehintandroid">Vozidlo · změna v telefonu</string>
     <string name="cp_range">%1$s až %2$s</string>
     <string name="cp_rangehint">Nejnižší článek vlevo, nejvyšší vpravo</string>
     <string name="cp_sd">Typická odchylka od průměru</string>
@@ -255,6 +277,7 @@
     <string name="profile_status_experimental">Testováno na skutečném autě</string>
     <string name="rec_current">Aktuální relace</string>
     <string name="rec_deleteconfirm">Smazat záznam?</string>
+    <string name="rec_deletemany">Smazat záznamy (%1$s)?</string>
     <string name="rec_deltaoverdistance">Rozdíl článků podle vzdálenosti</string>
     <string name="rec_deltaovertime">Rozdíl článků v čase</string>
     <string name="rec_distance">Vzdálenost: %1$s</string>
@@ -270,6 +293,7 @@
     <string name="rec_playbackspeed">Rychlost</string>
     <string name="rec_saved">Uložené</string>
     <string name="rec_saved_info">Záznamy zůstávají v tomto zařízení. Když záznam sdílíte, soubor jde jen tam, kam vyberete. Obsahuje VIN vozidla.</string>
+    <string name="rec_selected">Vybráno: %1$s</string>
     <string name="rec_sincestart">Historie od připojení</string>
     <string name="rec_socoverdistance">SoC podle vzdálenosti</string>
     <string name="rec_socovertime">SoC v čase</string>

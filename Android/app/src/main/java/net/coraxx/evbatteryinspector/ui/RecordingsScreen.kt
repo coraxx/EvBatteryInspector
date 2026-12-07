@@ -20,7 +20,12 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -52,6 +57,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import net.coraxx.evbatteryinspector.app.AppModel
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
+import net.coraxx.evbatteryinspector.model.ChargeAnalysis
+import net.coraxx.evbatteryinspector.model.ChargeInput
+import net.coraxx.evbatteryinspector.model.ChargeSession
 import net.coraxx.evbatteryinspector.model.RecordingMeta
 import net.coraxx.evbatteryinspector.model.drivenDistances
 import net.coraxx.evbatteryinspector.model.fmt
@@ -59,20 +67,61 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** The "Aufnahmen" tab: the running session on top, saved recordings below. */
+/**
+ * The "Aufnahmen" tab: the running session on top, saved recordings below. "Select" marks
+ * several recordings to delete or share at once.
+ */
 @Composable
 fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> Unit) {
     val context = LocalContext.current
     val recordings = AppModel.recordings.recordings
-    var confirmDelete by remember { mutableStateOf<RecordingMeta?>(null) }
-    Screen(L.recTitle) {
-        item {
-            Section(L.recCurrent) {
-                Row(Modifier.fillMaxWidth().clickable(onClick = openHistory).padding(vertical = 12.dp),
+    var confirmDelete by remember { mutableStateOf<List<RecordingMeta>?>(null) }
+    var selecting by remember { mutableStateOf(false) }
+    val selection = remember { mutableStateListOf<String>() }
+    val selected = recordings.filter { it.id in selection }
+    BackHandler(enabled = selecting) { selecting = false; selection.clear() }
+    Screen(
+        if (selecting) L.recSelected(selection.size) else L.recTitle,
+        actions = {
+            if (selecting) {
+                TextButton(onClick = { selection.clear(); selection.addAll(recordings.map { it.id }) }) { Text(L.commonSelectAll) }
+            }
+            if (recordings.isNotEmpty()) {
+                TextButton(onClick = { selecting = !selecting; selection.clear() }) {
+                    Text(if (selecting) L.commonDone else L.commonSelect)
+                }
+            }
+        },
+        bottom = {
+            if (selecting) {
+                Row(Modifier.fillMaxWidth().background(Theme.card).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.AutoMirrored.Filled.ShowChart, null, tint = Theme.accent)
-                    Spacer(Modifier.width(12.dp))
-                    Text(if (AppModel.history.isEmpty()) L.commonNoData else L.recSinceStart)
+                    TextButton(enabled = selected.isNotEmpty(), onClick = {
+                        shareAll(context, selected.mapNotNull { AppModel.recordings.exportFile(it, AppModel.cacheDir) })
+                    }) {
+                        Icon(Icons.Default.Share, null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(L.commonShare)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(enabled = selected.isNotEmpty(), onClick = { confirmDelete = selected }) {
+                        Icon(Icons.Default.Delete, null, tint = if (selected.isEmpty()) Theme.tertiary else Theme.red)
+                        Spacer(Modifier.width(6.dp))
+                        Text(L.commonDelete, color = if (selected.isEmpty()) Theme.tertiary else Theme.red)
+                    }
+                }
+            }
+        },
+    ) {
+        if (!selecting) {
+            item {
+                Section(L.recCurrent) {
+                    Row(Modifier.fillMaxWidth().clickable(onClick = openHistory).padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.AutoMirrored.Filled.ShowChart, null, tint = Theme.accent)
+                        Spacer(Modifier.width(12.dp))
+                        Text(if (AppModel.history.isEmpty()) L.commonNoData else L.recSinceStart)
+                    }
                 }
             }
         }
@@ -84,20 +133,30 @@ fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> 
                 }
                 recordings.forEachIndexed { i, meta ->
                     if (i > 0) HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
-                    RecordingRow(meta, onOpen = { openRecording(meta) },
+                    RecordingRow(meta,
+                        selected = if (selecting) meta.id in selection else null,
+                        onOpen = {
+                            if (!selecting) openRecording(meta)
+                            else if (meta.id in selection) selection.remove(meta.id) else selection.add(meta.id)
+                        },
                         onShare = { share(context, AppModel.recordings.exportFile(meta, AppModel.cacheDir)) },
-                        onDelete = { confirmDelete = meta })
+                        onDelete = { confirmDelete = listOf(meta) })
                 }
             }
         }
     }
-    confirmDelete?.let { meta ->
+    confirmDelete?.let { metas ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text(L.recDeleteConfirm) },
-            text = { Text("${dateTimeText(meta.start)} · ${meta.profileName}") },
+            title = { Text(if (metas.size == 1) L.recDeleteConfirm else L.recDeleteMany(metas.size)) },
+            text = { if (metas.size == 1) Text("${dateTimeText(metas[0].start)} · ${metas[0].profileName}") },
             confirmButton = {
-                TextButton(onClick = { AppModel.recordings.delete(meta); confirmDelete = null }) { Text(L.commonDelete, color = Theme.red) }
+                TextButton(onClick = {
+                    metas.forEach { AppModel.recordings.delete(it) }
+                    selection.removeAll(metas.map { it.id })
+                    if (metas.size > 1) selecting = false
+                    confirmDelete = null
+                }) { Text(L.commonDelete, color = Theme.red) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(L.commonCancel) } },
         )
@@ -105,14 +164,20 @@ fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> 
 }
 
 @Composable
-private fun RecordingRow(meta: RecordingMeta, onOpen: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
+/** [selected] is null outside selection mode; then the row has its own menu. */
+private fun RecordingRow(meta: RecordingMeta, selected: Boolean?, onOpen: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val summary = listOfNotNull(
         if (meta.socStart != null && meta.socEnd != null) "${fmt(meta.socStart, 0)} → ${fmt(meta.socEnd, 0)} %" else null,
+        meta.chargedKWh?.takeIf { it > 0 }?.let { "⚡︎ " + fmt(it, 1, "kWh") },
         meta.distanceKm?.takeIf { it >= 0.1 }?.let { fmt(it, 1, "km") },
         meta.maxDeltaMV?.let { "max. Δ ${fmt(it, 0)} mV" },
     ).joinToString(" · ")
     Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (selected != null) {
+            Checkbox(checked = selected, onCheckedChange = { onOpen() },
+                colors = CheckboxDefaults.colors(checkedColor = Theme.accent, checkmarkColor = Color.Black))
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(dateTimeText(meta.start), fontWeight = FontWeight.SemiBold)
@@ -127,7 +192,7 @@ private fun RecordingRow(meta: RecordingMeta, onOpen: () -> Unit, onShare: () ->
                 Text(summary, color = Theme.secondary, style = MaterialTheme.typography.bodySmall.merge(Tabular), maxLines = 1)
             }
         }
-        Box {
+        if (selected == null) Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, L.commonMore, tint = Theme.secondary) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text(L.commonShare) }, leadingIcon = { Icon(Icons.Default.Share, null) },
@@ -153,6 +218,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
     var energyKWh by remember { mutableStateOf<Double?>(null) }
     var pins by remember { mutableStateOf<HeatmapPins?>(null) }
     var showSOC by remember { mutableStateOf(true) }
+    var charges by remember { mutableStateOf<List<ChargeSession>>(emptyList()) }
 
     LaunchedEffect(meta.id) {
         val loadedSnapshots = withContext(Dispatchers.IO) { AppModel.recordings.load(meta) }
@@ -161,6 +227,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
         kmFromSpeed = loadedSnapshots.any { (it.speedKmh ?: 0.0) > 0 }
         energyKWh = Playback.energy(loadedSnapshots)
         pins = HeatmapPins(loadedSnapshots)
+        charges = withContext(Dispatchers.Default) { ChargeAnalysis.sessions(loadedSnapshots.map(::ChargeInput)) }
         loaded = true
     }
     LaunchedEffect(playing) {
@@ -244,6 +311,17 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
                         }
                     }
                 }
+            }
+        }
+        charges.forEachIndexed { i, charge ->
+            item {
+                ChargeCard(charge, onExport = {
+                    val file = java.io.File(AppModel.cacheDir, "${meta.id}-charge-${i + 1}.csv")
+                    try {
+                        file.writeText(ChargeAnalysis.csv(charge))
+                        share(context, file)
+                    } catch (_: Exception) {}
+                })
             }
         }
         if (current != null) {

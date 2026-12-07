@@ -1,0 +1,10 @@
+{
+  "id": "rec-fixture-dc",
+  "profileID": "ec3",
+  "profileName": "Test fixture",
+  "isDemo": false,
+  "start": "2026-12-01T10:00:00Z",
+  "end": "2026-12-01T11:00:00Z",
+  "samples": 3500,
+  "cellCount": 8
+}

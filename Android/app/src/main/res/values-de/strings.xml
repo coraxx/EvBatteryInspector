@@ -60,10 +60,25 @@
     <string name="ble_unauthorized">Die App darf Bluetooth nicht nutzen. In den Einstellungen › EV Battery erlauben.</string>
     <string name="ble_unsupported">Dieses Gerät kann kein Bluetooth LE.</string>
     <string name="bt_connectfailed">Verbindung mit %1$s fehlgeschlagen. Adapter eingesteckt, Zündung an? (%2$s)</string>
+    <string name="charge_average">Durchschnitt</string>
+    <string name="charge_axistemp">Temperatur</string>
+    <string name="charge_curve">Ladekurve</string>
+    <string name="charge_cutoff">Lud noch, als die Aufnahme endete</string>
+    <string name="charge_duration">Dauer</string>
+    <string name="charge_energy">Geladen</string>
+    <string name="charge_estimate">Schätzung bei der aktuellen Leistung</string>
+    <string name="charge_export">Als CSV exportieren</string>
+    <string name="charge_finished">Ladung beendet</string>
+    <string name="charge_info" formatted="false">Ein Ladevorgang wird erkannt, wenn der Akku mindestens drei Minuten lang Leistung aufnimmt, während das Auto steht (Geschwindigkeit 0, Kilometerstand unverändert), und dazwischen nichts entnommen wird. Rekuperation während der Fahrt zählt deshalb nicht. Liefert das Auto weder Geschwindigkeit noch Kilometerstand, muss die Leistung außerdem gleichmäßig sein. Die Energie wird am Akku gemessen (Spannung × Strom), Ladeverluste sind also nicht enthalten; an der Ladesäule wird etwas mehr berechnet. Die Kurve zeigt Ladeleistung, wärmsten Sensor oder Zellspreizung über dem Ladezustand. Die Zeiten bis 80 % und 100 % sind Schätzungen bei der aktuellen Leistung; die meisten Autos laden nach oben hin langsamer.</string>
+    <string name="charge_now">Lädt gerade</string>
+    <string name="charge_peak">Spitze</string>
+    <string name="charge_title">Ladevorgang</string>
+    <string name="charge_to">Bis %1$s</string>
     <string name="common_back">Zurück</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="common_date">Datum</string>
     <string name="common_delete">Löschen</string>
+    <string name="common_done">Fertig</string>
     <string name="common_estimated">geschätzt</string>
     <string name="common_info">Mehr Informationen</string>
     <string name="common_more">Mehr</string>
@@ -74,6 +89,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Aktualisieren</string>
     <string name="common_save">Sichern</string>
+    <string name="common_select">Auswählen</string>
+    <string name="common_selectall">Alle auswählen</string>
     <string name="common_share">Teilen</string>
     <string name="common_time">Zeit</string>
     <string name="common_unknown">unbekannt</string>
@@ -105,7 +122,9 @@
     <string name="cp_balanceraised">erhöht</string>
     <string name="cp_bleadapter">Bluetooth-LE-Adapter</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Bluetooth-Adapter</string>
     <string name="cp_celloffset">Zelle %1$s · %2$s zum Median</string>
+    <string name="cp_charge">Laden</string>
     <string name="cp_coldest">Kältester Fühler</string>
     <string name="cp_coldestsensor">Kältester Fühler · Nr. %1$s</string>
     <string name="cp_connectordemo">Adapter verbinden oder Demo starten</string>
@@ -129,8 +148,11 @@
     <string name="cp_mfiadapter">OBDLink über Bluetooth</string>
     <string name="cp_near">Zellen höchstens 5 mV vom Median</string>
     <string name="cp_nocelldata">Noch keine Zelldaten</string>
+    <string name="cp_notcharging">Lädt gerade nicht</string>
+    <string name="cp_notcharginghint">Erscheint nach einer Minute Laden</string>
     <string name="cp_pack">Akku</string>
     <string name="cp_profilehint">Fahrzeug · auf dem iPhone ändern</string>
+    <string name="cp_profilehintandroid">Fahrzeug · auf dem Handy ändern</string>
     <string name="cp_range">%1$s bis %2$s</string>
     <string name="cp_rangehint">Links die niedrigste, rechts die höchste Zelle</string>
     <string name="cp_sd">Typische Abweichung vom Mittel</string>
@@ -255,6 +277,7 @@
     <string name="profile_status_experimental">Am Auto getestet</string>
     <string name="rec_current">Aktuelle Sitzung</string>
     <string name="rec_deleteconfirm">Aufnahme löschen?</string>
+    <string name="rec_deletemany">%1$s Aufnahmen löschen?</string>
     <string name="rec_deltaoverdistance">Zell-Delta über Strecke</string>
     <string name="rec_deltaovertime">Zell-Delta über Zeit</string>
     <string name="rec_distance">Strecke: %1$s</string>
@@ -270,6 +293,7 @@
     <string name="rec_playbackspeed">Tempo</string>
     <string name="rec_saved">Gespeichert</string>
     <string name="rec_saved_info">Aufnahmen bleiben auf diesem Gerät. Beim Teilen geht die Datei nur dorthin, wo du sie hinschickst. Sie enthält die Fahrgestellnummer.</string>
+    <string name="rec_selected">%1$s ausgewählt</string>
     <string name="rec_sincestart">Verlauf seit Verbindungsstart</string>
     <string name="rec_socoverdistance">SoC über Strecke</string>
     <string name="rec_socovertime">SoC über Zeit</string>

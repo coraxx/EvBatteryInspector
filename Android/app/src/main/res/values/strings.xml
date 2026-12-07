@@ -61,10 +61,25 @@
     <string name="ble_unauthorized">The app may not use Bluetooth. Allow it in Settings › EV Battery.</string>
     <string name="ble_unsupported">This device has no Bluetooth LE.</string>
     <string name="bt_connectfailed">Connecting to %1$s failed. Adapter plugged in, ignition on? (%2$s)</string>
+    <string name="charge_average">Average</string>
+    <string name="charge_axistemp">Temperature</string>
+    <string name="charge_curve">Charging curve</string>
+    <string name="charge_cutoff">Still charging when the recording ended</string>
+    <string name="charge_duration">Duration</string>
+    <string name="charge_energy">Charged</string>
+    <string name="charge_estimate">Estimate at the present power</string>
+    <string name="charge_export">Export as CSV</string>
+    <string name="charge_finished">Charge finished</string>
+    <string name="charge_info" formatted="false">A charge is recognised when the battery takes in power for at least three minutes while the car stands still (speed 0, odometer unchanged) and nothing is drawn in between. Recuperation while driving therefore does not count. Without speed or odometer from the car, the power must also be steady. The energy is measured at the battery (voltage × current), so charger losses are not included and the amount billed at the charger is a little higher. The curve shows the charging power, the warmest sensor or the cell spread against the state of charge. Times to 80 % and 100 % are estimates at the present power; most cars slow down towards the top.</string>
+    <string name="charge_now">Charging now</string>
+    <string name="charge_peak">Peak</string>
+    <string name="charge_title">Charging session</string>
+    <string name="charge_to">To %1$s</string>
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_date">Date</string>
     <string name="common_delete">Delete</string>
+    <string name="common_done">Done</string>
     <string name="common_estimated">estimated</string>
     <string name="common_info">More information</string>
     <string name="common_more">More</string>
@@ -75,6 +90,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Refresh</string>
     <string name="common_save">Save</string>
+    <string name="common_select">Select</string>
+    <string name="common_selectall">Select all</string>
     <string name="common_share">Share</string>
     <string name="common_time">Time</string>
     <string name="common_unknown">unknown</string>
@@ -106,7 +123,9 @@
     <string name="cp_balanceraised">raised</string>
     <string name="cp_bleadapter">Bluetooth LE adapter</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Bluetooth adapter</string>
     <string name="cp_celloffset">Cell %1$s · %2$s from the median</string>
+    <string name="cp_charge">Charging</string>
     <string name="cp_coldest">Coldest sensor</string>
     <string name="cp_coldestsensor">Coldest sensor · no. %1$s</string>
     <string name="cp_connectordemo">Connect adapter or start demo</string>
@@ -130,8 +149,11 @@
     <string name="cp_mfiadapter">OBDLink via Bluetooth</string>
     <string name="cp_near">Cells within 5 mV of the median</string>
     <string name="cp_nocelldata">No cell data yet</string>
+    <string name="cp_notcharging">Not charging</string>
+    <string name="cp_notcharginghint">Appears after a minute of charging</string>
     <string name="cp_pack">Battery</string>
     <string name="cp_profilehint">Vehicle · change on the iPhone</string>
+    <string name="cp_profilehintandroid">Vehicle · change on the phone</string>
     <string name="cp_range">%1$s to %2$s</string>
     <string name="cp_rangehint">Lowest cell on the left, highest on the right</string>
     <string name="cp_sd">Typical deviation from the mean</string>
@@ -256,6 +278,7 @@
     <string name="profile_status_experimental">Tested on a real car</string>
     <string name="rec_current">Current session</string>
     <string name="rec_deleteconfirm">Delete recording?</string>
+    <string name="rec_deletemany">Delete %1$s recordings?</string>
     <string name="rec_deltaoverdistance">Cell delta over distance</string>
     <string name="rec_deltaovertime">Cell delta over time</string>
     <string name="rec_distance">Distance: %1$s</string>
@@ -271,6 +294,7 @@
     <string name="rec_playbackspeed">Speed</string>
     <string name="rec_saved">Saved</string>
     <string name="rec_saved_info">Recordings stay on this device. Sharing a recording sends the file only where you choose. It contains the vehicle\'s VIN.</string>
+    <string name="rec_selected">%1$s selected</string>
     <string name="rec_sincestart">History since connecting</string>
     <string name="rec_socoverdistance">SoC over distance</string>
     <string name="rec_socovertime">SoC over time</string>

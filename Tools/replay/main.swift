@@ -126,6 +126,31 @@ func loadDefinitions(_ dir: String) throws -> [String: VehicleDefinition] {
     return defs
 }
 
+/// Reads one recording (plain or packed) and prints a line per charge found, or "none".
+func printCharges(_ metaPath: String) {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    guard let meta = try? decoder.decode(RecordingMeta.self, from: Data(contentsOf: URL(fileURLWithPath: metaPath))) else {
+        print("\((metaPath as NSString).lastPathComponent)\tunreadable")
+        return
+    }
+    let base = String(metaPath.dropLast(".meta.json".count))
+    var data = try? Data(contentsOf: URL(fileURLWithPath: base + ".jsonl"))
+    if data == nil, let packed = try? Data(contentsOf: URL(fileURLWithPath: base + ".jsonl.zlib")) {
+        data = try? (packed as NSData).decompressed(using: .zlib) as Data
+    }
+    var inputs: [ChargeInput] = []
+    var previous = BatterySnapshot()
+    for line in (data ?? Data()).split(separator: UInt8(ascii: "\n")) {
+        guard let sample = try? JSONDecoder().decode(RecordedSample.self, from: line) else { continue }
+        previous = sample.snapshot(after: previous, start: meta.start, meta: meta)
+        inputs.append(ChargeInput(previous))
+    }
+    let sessions = ChargeAnalysis.sessions(inputs)
+    if sessions.isEmpty { print("\(meta.id)\tnone") }
+    for s in sessions { print("\(meta.id)\t" + ChargeAnalysis.summary(s, since: meta.start.timeIntervalSince1970)) }
+}
+
 @MainActor
 func main() async {
     let args = CommandLine.arguments
@@ -142,8 +167,13 @@ func main() async {
             exit(1)
         }
     }
+    // "charge <recording.meta.json>...": the charges found in recordings, which Android must find identically.
+    if args.count >= 3, args[1] == "charge" {
+        for path in args[2...] { printCharges(path) }
+        exit(0)
+    }
     guard args.count >= 4, args[1] == "expect" else {
-        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n]")
+        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>...")
         exit(2)
     }
     let defs: [String: VehicleDefinition]

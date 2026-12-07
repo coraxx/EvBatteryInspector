@@ -68,10 +68,13 @@ struct Card<Content: View>: View {
 
 /// System share sheet for a file on disk.
 struct ShareSheet: UIViewControllerRepresentable {
-    let url: URL
+    let urls: [URL]
+
+    init(url: URL) { urls = [url] }
+    init(urls: [URL]) { self.urls = urls }
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        UIActivityViewController(activityItems: urls, applicationActivities: nil)
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
@@ -79,4 +82,10 @@ struct ShareSheet: UIViewControllerRepresentable {
 
 extension URL: @retroactive Identifiable {
     public var id: String { absoluteString }
+}
+
+/// Several files for one share sheet.
+struct SharedFiles: Identifiable {
+    let id = UUID()
+    let urls: [URL]
 }

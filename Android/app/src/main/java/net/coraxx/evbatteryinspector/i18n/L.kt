@@ -127,6 +127,34 @@ object L {
     val bleUnsupported: String get() = tr(R.string.ble_unsupported, "ble.unsupported")
     /** Connecting to {0} failed. Adapter plugged in, ignition on? ({1}) */
     fun btConnectFailed(a0: Any, a1: Any): String = tr(R.string.bt_connectfailed, "bt.connectFailed", a0, a1)
+    /** Average */
+    val chargeAverage: String get() = tr(R.string.charge_average, "charge.average")
+    /** Temperature */
+    val chargeAxisTemp: String get() = tr(R.string.charge_axistemp, "charge.axisTemp")
+    /** Charging curve */
+    val chargeCurve: String get() = tr(R.string.charge_curve, "charge.curve")
+    /** Still charging when the recording ended */
+    val chargeCutOff: String get() = tr(R.string.charge_cutoff, "charge.cutOff")
+    /** Duration */
+    val chargeDuration: String get() = tr(R.string.charge_duration, "charge.duration")
+    /** Charged */
+    val chargeEnergy: String get() = tr(R.string.charge_energy, "charge.energy")
+    /** Estimate at the present power */
+    val chargeEstimate: String get() = tr(R.string.charge_estimate, "charge.estimate")
+    /** Export as CSV */
+    val chargeExport: String get() = tr(R.string.charge_export, "charge.export")
+    /** Charge finished */
+    val chargeFinished: String get() = tr(R.string.charge_finished, "charge.finished")
+    /** A charge is recognised when the battery takes in power for at least three minutes while the car stands still (speed 0, odometer unchanged) and nothing is drawn in between. Recuperation while driving therefore does not count. Without speed or odometer from the car, the power must also be steady. The energy is measured at the battery (voltage × current), so charger losses are not included and the amount billed at the charger is a little higher. The curve shows the charging power, the warmest sensor or the cell spread against the state of charge. Times to 80 % and 100 % are estimates at the present power; most cars slow down towards the top. */
+    val chargeInfo: String get() = tr(R.string.charge_info, "charge.info")
+    /** Charging now */
+    val chargeNow: String get() = tr(R.string.charge_now, "charge.now")
+    /** Peak */
+    val chargePeak: String get() = tr(R.string.charge_peak, "charge.peak")
+    /** Charging session */
+    val chargeTitle: String get() = tr(R.string.charge_title, "charge.title")
+    /** To {0} */
+    fun chargeTo(a0: Any): String = tr(R.string.charge_to, "charge.to", a0)
     /** Back */
     val commonBack: String get() = tr(R.string.common_back, "common.back")
     /** Cancel */
@@ -135,6 +163,8 @@ object L {
     val commonDate: String get() = tr(R.string.common_date, "common.date")
     /** Delete */
     val commonDelete: String get() = tr(R.string.common_delete, "common.delete")
+    /** Done */
+    val commonDone: String get() = tr(R.string.common_done, "common.done")
     /** estimated */
     val commonEstimated: String get() = tr(R.string.common_estimated, "common.estimated")
     /** More information */
@@ -155,6 +185,10 @@ object L {
     val commonRefresh: String get() = tr(R.string.common_refresh, "common.refresh")
     /** Save */
     val commonSave: String get() = tr(R.string.common_save, "common.save")
+    /** Select */
+    val commonSelect: String get() = tr(R.string.common_select, "common.select")
+    /** Select all */
+    val commonSelectAll: String get() = tr(R.string.common_selectall, "common.selectAll")
     /** Share */
     val commonShare: String get() = tr(R.string.common_share, "common.share")
     /** Time */
@@ -217,8 +251,12 @@ object L {
     val cpBleAdapter: String get() = tr(R.string.cp_bleadapter, "cp.bleAdapter")
     /** BMS {0} */
     fun cpBms(a0: Any): String = tr(R.string.cp_bms, "cp.bms", a0)
+    /** Bluetooth adapter */
+    val cpBtAdapter: String get() = tr(R.string.cp_btadapter, "cp.btAdapter")
     /** Cell {0} · {1} from the median */
     fun cpCellOffset(a0: Any, a1: Any): String = tr(R.string.cp_celloffset, "cp.cellOffset", a0, a1)
+    /** Charging */
+    val cpCharge: String get() = tr(R.string.cp_charge, "cp.charge")
     /** Coldest sensor */
     val cpColdest: String get() = tr(R.string.cp_coldest, "cp.coldest")
     /** Coldest sensor · no. {0} */
@@ -265,10 +303,16 @@ object L {
     val cpNear: String get() = tr(R.string.cp_near, "cp.near")
     /** No cell data yet */
     val cpNoCellData: String get() = tr(R.string.cp_nocelldata, "cp.noCellData")
+    /** Not charging */
+    val cpNotCharging: String get() = tr(R.string.cp_notcharging, "cp.notCharging")
+    /** Appears after a minute of charging */
+    val cpNotChargingHint: String get() = tr(R.string.cp_notcharginghint, "cp.notChargingHint")
     /** Battery */
     val cpPack: String get() = tr(R.string.cp_pack, "cp.pack")
     /** Vehicle · change on the iPhone */
     val cpProfileHint: String get() = tr(R.string.cp_profilehint, "cp.profileHint")
+    /** Vehicle · change on the phone */
+    val cpProfileHintAndroid: String get() = tr(R.string.cp_profilehintandroid, "cp.profileHintAndroid")
     /** {0} to {1} */
     fun cpRange(a0: Any, a1: Any): String = tr(R.string.cp_range, "cp.range", a0, a1)
     /** Lowest cell on the left, highest on the right */
@@ -517,6 +561,8 @@ object L {
     val recCurrent: String get() = tr(R.string.rec_current, "rec.current")
     /** Delete recording? */
     val recDeleteConfirm: String get() = tr(R.string.rec_deleteconfirm, "rec.deleteConfirm")
+    /** Delete {0} recordings? */
+    fun recDeleteMany(a0: Any): String = tr(R.string.rec_deletemany, "rec.deleteMany", a0)
     /** Cell delta over distance */
     val recDeltaOverDistance: String get() = tr(R.string.rec_deltaoverdistance, "rec.deltaOverDistance")
     /** Cell delta over time */
@@ -547,6 +593,8 @@ object L {
     val recSaved: String get() = tr(R.string.rec_saved, "rec.saved")
     /** Recordings stay on this device. Sharing a recording sends the file only where you choose. It contains the vehicle's VIN. */
     val recSavedInfo: String get() = tr(R.string.rec_saved_info, "rec.saved.info")
+    /** {0} selected */
+    fun recSelected(a0: Any): String = tr(R.string.rec_selected, "rec.selected", a0)
     /** History since connecting */
     val recSinceStart: String get() = tr(R.string.rec_sincestart, "rec.sinceStart")
     /** SoC over distance */

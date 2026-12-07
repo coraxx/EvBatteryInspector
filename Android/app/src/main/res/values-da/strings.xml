@@ -60,10 +60,25 @@
     <string name="ble_unauthorized">Appen må ikke bruge Bluetooth. Tillad det i Indstillinger › EV Battery.</string>
     <string name="ble_unsupported">Denne enhed har ikke Bluetooth LE.</string>
     <string name="bt_connectfailed">Forbindelse til %1$s mislykkedes. Adapteren sat i, tændingen slået til? (%2$s)</string>
+    <string name="charge_average">Gennemsnit</string>
+    <string name="charge_axistemp">Temperatur</string>
+    <string name="charge_curve">Ladekurve</string>
+    <string name="charge_cutoff">Oplod stadig, da optagelsen sluttede</string>
+    <string name="charge_duration">Varighed</string>
+    <string name="charge_energy">Opladet</string>
+    <string name="charge_estimate">Skøn ved den nuværende effekt</string>
+    <string name="charge_export">Eksportér som CSV</string>
+    <string name="charge_finished">Opladning færdig</string>
+    <string name="charge_info" formatted="false">En opladning genkendes, når batteriet optager effekt i mindst tre minutter, mens bilen holder stille (hastighed 0, kilometertæller uændret), og intet trækkes ud imellem. Regenerering under kørsel tæller derfor ikke. Giver bilen hverken hastighed eller kilometerstand, skal effekten desuden være jævn. Energien måles ved batteriet (spænding × strøm), så tab i laderen er ikke med, og ladestanderen afregner lidt mere. Kurven viser ladeeffekt, varmeste føler eller cellespredning mod ladeniveauet. Tiderne til 80 % og 100 % er skøn ved den nuværende effekt; de fleste biler lader langsommere mod toppen.</string>
+    <string name="charge_now">Oplader nu</string>
+    <string name="charge_peak">Top</string>
+    <string name="charge_title">Opladning</string>
+    <string name="charge_to">Til %1$s</string>
     <string name="common_back">Tilbage</string>
     <string name="common_cancel">Annuller</string>
     <string name="common_date">Dato</string>
     <string name="common_delete">Slet</string>
+    <string name="common_done">Færdig</string>
     <string name="common_estimated">anslået</string>
     <string name="common_info">Mere information</string>
     <string name="common_more">Mere</string>
@@ -74,6 +89,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Opdater</string>
     <string name="common_save">Gem</string>
+    <string name="common_select">Vælg</string>
+    <string name="common_selectall">Vælg alle</string>
     <string name="common_share">Del</string>
     <string name="common_time">Tid</string>
     <string name="common_unknown">ukendt</string>
@@ -105,7 +122,9 @@
     <string name="cp_balanceraised">forhøjet</string>
     <string name="cp_bleadapter">Bluetooth LE-adapter</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Bluetooth-adapter</string>
     <string name="cp_celloffset">Celle %1$s · %2$s fra medianen</string>
+    <string name="cp_charge">Opladning</string>
     <string name="cp_coldest">Koldeste sensor</string>
     <string name="cp_coldestsensor">Koldeste sensor · nr. %1$s</string>
     <string name="cp_connectordemo">Forbind adapter eller start demo</string>
@@ -129,8 +148,11 @@
     <string name="cp_mfiadapter">OBDLink via Bluetooth</string>
     <string name="cp_near">Celler inden for 5 mV fra medianen</string>
     <string name="cp_nocelldata">Ingen celledata endnu</string>
+    <string name="cp_notcharging">Oplader ikke</string>
+    <string name="cp_notcharginghint">Vises efter et minuts opladning</string>
     <string name="cp_pack">Batteri</string>
     <string name="cp_profilehint">Bil · ændres på iPhonen</string>
+    <string name="cp_profilehintandroid">Bil · ændres på telefonen</string>
     <string name="cp_range">%1$s til %2$s</string>
     <string name="cp_rangehint">Laveste celle til venstre, højeste til højre</string>
     <string name="cp_sd">Typisk afvigelse fra gennemsnittet</string>
@@ -255,6 +277,7 @@
     <string name="profile_status_experimental">Testet på en rigtig bil</string>
     <string name="rec_current">Aktuel session</string>
     <string name="rec_deleteconfirm">Slet optagelsen?</string>
+    <string name="rec_deletemany">Slet %1$s optagelser?</string>
     <string name="rec_deltaoverdistance">Celledelta over strækningen</string>
     <string name="rec_deltaovertime">Celledelta over tid</string>
     <string name="rec_distance">Strækning: %1$s</string>
@@ -270,6 +293,7 @@
     <string name="rec_playbackspeed">Hastighed</string>
     <string name="rec_saved">Gemte</string>
     <string name="rec_saved_info">Optagelser bliver på denne enhed. Når du deler en optagelse, går filen kun derhen, hvor du vælger. Den indeholder bilens stelnummer (VIN).</string>
+    <string name="rec_selected">%1$s valgt</string>
     <string name="rec_sincestart">Historik siden forbindelse</string>
     <string name="rec_socoverdistance">SoC over strækningen</string>
     <string name="rec_socovertime">SoC over tid</string>

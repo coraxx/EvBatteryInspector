@@ -41,6 +41,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // The car screen test runs the Android Auto templates on Robolectric with the app's assets.
+        unitTests.isIncludeAndroidResources = true
     }
 
     compileOptions {
@@ -64,10 +66,16 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.core:core-ktx:1.19.0")
+    // Android Auto: the car screen (templates of the Android for Cars App Library).
+    implementation("androidx.car.app:app:1.7.0")
+    implementation("androidx.car.app:app-projected:1.7.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    testImplementation("androidx.car.app:app-testing:1.7.0")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.test:core:1.7.0")
 }
 
 // The replay test reads the shared vehicle files and logs, so it must rerun when they change.

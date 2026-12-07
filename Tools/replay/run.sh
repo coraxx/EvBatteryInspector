@@ -14,16 +14,20 @@ BIN=${TMPDIR:-/tmp}/evbi-replay
 swiftc -O -swift-version 5 -o $BIN Tools/replay/main.swift $SRC/OBD/ELMClient.swift \
   $SRC/Model/BatterySnapshot.swift $SRC/Vehicles/VehicleProfile.swift $SRC/Vehicles/VehicleDefinition.swift \
   $SRC/Vehicles/TeslaProfile.swift $SRC/OBD/SimulatedTransport.swift $SRC/Localization/L.swift \
-  $SRC/Model/ReportText.swift 2>&1 | grep -v "warning" || true
+  $SRC/Model/ReportText.swift $SRC/Model/Recording.swift $SRC/Model/ChargeAnalysis.swift 2>&1 | grep -v "warning" || true
 [ -x $BIN ] || exit 1
 LOGS=(Logs/obd-log-*.txt Tools/replay/obd-log-*.txt vehicles/obd-log-*.txt)
+# Recordings for the charge analysis: the real ones and two made-up ones (Tools/replay/charge/).
+RECS=(Logs/Aufnahmen/*.meta.json Tools/replay/charge/*.meta.json)
 case $MODE in
   expect) $BIN expect vehicles $LOGS -AppleLocale de_DE > Tools/replay/expected.jsonl
           echo "$(wc -l < Tools/replay/expected.jsonl | tr -d ' ') readings written to Tools/replay/expected.jsonl"
           $BIN report Tools/replay/report-fixture.json > Tools/replay/report-expected.md
           $BIN report Tools/replay/report-fixture.json 3000 | shasum -a 256 | cut -c1-64 > Tools/replay/report-expected-long.sha256
           $BIN report Tools/replay/report-fixture-other.json > Tools/replay/report-expected-other.md
-          echo "Report texts written to Tools/replay/report-expected*.md (and the long one's hash)" ;;
+          echo "Report texts written to Tools/replay/report-expected*.md (and the long one's hash)"
+          $BIN charge $RECS > Tools/replay/charge-expected.txt
+          echo "$(grep -vc 'none$' Tools/replay/charge-expected.txt) charges written to Tools/replay/charge-expected.txt" ;;
   check)  if $BIN expect vehicles $LOGS -AppleLocale de_DE | diff Tools/replay/expected.jsonl - > ${TMPDIR:-/tmp}/evbi-replay.diff; then
             echo "OK: the vehicle files reproduce Tools/replay/expected.jsonl."
           else
@@ -43,6 +47,11 @@ case $MODE in
             echo "OK: the shortened long report matches Tools/replay/report-expected-long.sha256."
           else
             echo "The long report (raw lines x3000) differs from Tools/replay/report-expected-long.sha256"; exit 1
+          fi
+          if $BIN charge $RECS | diff Tools/replay/charge-expected.txt - > ${TMPDIR:-/tmp}/evbi-charge.diff; then
+            echo "OK: the charges found in the recordings match Tools/replay/charge-expected.txt."
+          else
+            echo "Charges differ from Tools/replay/charge-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-charge.diff; exit 1
           fi
           python3 Tools/readme-badges.py --check || exit 1 ;;
 esac

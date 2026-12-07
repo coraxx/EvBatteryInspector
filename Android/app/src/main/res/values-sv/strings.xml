@@ -60,10 +60,25 @@
     <string name="ble_unauthorized">Appen får inte använda Bluetooth. Tillåt det i Inställningar › EV Battery.</string>
     <string name="ble_unsupported">Den här enheten har inte Bluetooth LE.</string>
     <string name="bt_connectfailed">Anslutningen till %1$s misslyckades. Adaptern isatt, tändningen på? (%2$s)</string>
+    <string name="charge_average">Snitt</string>
+    <string name="charge_axistemp">Temperatur</string>
+    <string name="charge_curve">Laddkurva</string>
+    <string name="charge_cutoff">Laddade fortfarande när inspelningen slutade</string>
+    <string name="charge_duration">Tid</string>
+    <string name="charge_energy">Laddat</string>
+    <string name="charge_estimate">Uppskattning vid nuvarande effekt</string>
+    <string name="charge_export">Exportera som CSV</string>
+    <string name="charge_finished">Laddning klar</string>
+    <string name="charge_info" formatted="false">En laddning känns igen när batteriet tar emot effekt i minst tre minuter medan bilen står still (hastighet 0, mätarställning oförändrad) och inget tas ut emellan. Regenerering under körning räknas därför inte. Om bilen varken ger hastighet eller mätarställning måste effekten också vara jämn. Energin mäts vid batteriet (spänning × ström), så laddförluster ingår inte och laddaren debiterar lite mer. Kurvan visar laddeffekt, varmaste givare eller cellspridning mot laddnivån. Tiderna till 80 % och 100 % är uppskattningar vid nuvarande effekt; de flesta bilar laddar långsammare mot slutet.</string>
+    <string name="charge_now">Laddar nu</string>
+    <string name="charge_peak">Topp</string>
+    <string name="charge_title">Laddning</string>
+    <string name="charge_to">Till %1$s</string>
     <string name="common_back">Tillbaka</string>
     <string name="common_cancel">Avbryt</string>
     <string name="common_date">Datum</string>
     <string name="common_delete">Radera</string>
+    <string name="common_done">Klar</string>
     <string name="common_estimated">uppskattat</string>
     <string name="common_info">Mer information</string>
     <string name="common_more">Mer</string>
@@ -74,6 +89,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Uppdatera</string>
     <string name="common_save">Spara</string>
+    <string name="common_select">Välj</string>
+    <string name="common_selectall">Välj alla</string>
     <string name="common_share">Dela</string>
     <string name="common_time">Tid</string>
     <string name="common_unknown">okänd</string>
@@ -105,7 +122,9 @@
     <string name="cp_balanceraised">förhöjd</string>
     <string name="cp_bleadapter">Bluetooth LE-adapter</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Bluetooth-adapter</string>
     <string name="cp_celloffset">Cell %1$s · %2$s från medianen</string>
+    <string name="cp_charge">Laddning</string>
     <string name="cp_coldest">Kallaste givare</string>
     <string name="cp_coldestsensor">Kallaste givare · nr %1$s</string>
     <string name="cp_connectordemo">Anslut adapter eller starta demo</string>
@@ -129,8 +148,11 @@
     <string name="cp_mfiadapter">OBDLink via Bluetooth</string>
     <string name="cp_near">Celler inom 5 mV från medianen</string>
     <string name="cp_nocelldata">Inga celldata ännu</string>
+    <string name="cp_notcharging">Laddar inte</string>
+    <string name="cp_notcharginghint">Visas efter en minuts laddning</string>
     <string name="cp_pack">Batteri</string>
     <string name="cp_profilehint">Fordon · ändras på iPhonen</string>
+    <string name="cp_profilehintandroid">Fordon · ändras på telefonen</string>
     <string name="cp_range">%1$s till %2$s</string>
     <string name="cp_rangehint">Lägsta cell till vänster, högsta till höger</string>
     <string name="cp_sd">Typisk avvikelse från medelvärdet</string>
@@ -255,6 +277,7 @@
     <string name="profile_status_experimental">Testat på en riktig bil</string>
     <string name="rec_current">Aktuell session</string>
     <string name="rec_deleteconfirm">Radera inspelningen?</string>
+    <string name="rec_deletemany">Radera %1$s inspelningar?</string>
     <string name="rec_deltaoverdistance">Celldelta över sträckan</string>
     <string name="rec_deltaovertime">Celldelta över tid</string>
     <string name="rec_distance">Sträcka: %1$s</string>
@@ -270,6 +293,7 @@
     <string name="rec_playbackspeed">Hastighet</string>
     <string name="rec_saved">Sparade</string>
     <string name="rec_saved_info">Inspelningar stannar på den här enheten. När du delar en inspelning går filen bara dit du väljer. Den innehåller fordonets VIN.</string>
+    <string name="rec_selected">%1$s valda</string>
     <string name="rec_sincestart">Historik sedan anslutning</string>
     <string name="rec_socoverdistance">SoC över sträckan</string>
     <string name="rec_socovertime">SoC över tid</string>

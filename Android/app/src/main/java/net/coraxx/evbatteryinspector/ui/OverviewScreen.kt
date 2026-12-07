@@ -56,6 +56,9 @@ fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit, openRep
         val s = model.snapshot
         if (s != null) {
             item { HeroCard(s) }
+            AppModel.charge?.let { charge ->
+                item { ChargeCard(charge, live = true, fallbackCapacity = AppModel.nominalKWh) }
+            }
             item { StatRow(s) }
             item { HeatmapCard(s) }
         } else if (model.isConnected && model.profileInfo.adapterOnly) {

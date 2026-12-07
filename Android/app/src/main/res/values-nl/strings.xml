@@ -60,10 +60,25 @@
     <string name="ble_unauthorized">De app mag Bluetooth niet gebruiken. Sta het toe in Instellingen › EV Battery.</string>
     <string name="ble_unsupported">Dit apparaat heeft geen Bluetooth LE.</string>
     <string name="bt_connectfailed">Verbinding met %1$s mislukt. Adapter ingestoken, contact aan? (%2$s)</string>
+    <string name="charge_average">Gemiddeld</string>
+    <string name="charge_axistemp">Temperatuur</string>
+    <string name="charge_curve">Laadcurve</string>
+    <string name="charge_cutoff">Laadde nog toen de opname stopte</string>
+    <string name="charge_duration">Duur</string>
+    <string name="charge_energy">Geladen</string>
+    <string name="charge_estimate">Schatting bij het huidige vermogen</string>
+    <string name="charge_export">Exporteren als CSV</string>
+    <string name="charge_finished">Laden klaar</string>
+    <string name="charge_info" formatted="false">Een laadsessie wordt herkend als de accu minstens drie minuten vermogen opneemt terwijl de auto stilstaat (snelheid 0, kilometerstand gelijk) en er tussendoor niets wordt afgenomen. Recuperatie tijdens het rijden telt dus niet. Geeft de auto geen snelheid of kilometerstand, dan moet het vermogen ook gelijkmatig zijn. De energie wordt aan de accu gemeten (spanning × stroom), dus laadverliezen zitten er niet in; de laadpaal rekent iets meer. De curve toont laadvermogen, warmste sensor of celspreiding tegen de laadtoestand. De tijden tot 80 % en 100 % zijn schattingen bij het huidige vermogen; de meeste auto\'s laden bovenin langzamer.</string>
+    <string name="charge_now">Laadt nu</string>
+    <string name="charge_peak">Piek</string>
+    <string name="charge_title">Laadsessie</string>
+    <string name="charge_to">Tot %1$s</string>
     <string name="common_back">Terug</string>
     <string name="common_cancel">Annuleren</string>
     <string name="common_date">Datum</string>
     <string name="common_delete">Verwijderen</string>
+    <string name="common_done">Gereed</string>
     <string name="common_estimated">geschat</string>
     <string name="common_info">Meer informatie</string>
     <string name="common_more">Meer</string>
@@ -74,6 +89,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Vernieuwen</string>
     <string name="common_save">Bewaren</string>
+    <string name="common_select">Selecteren</string>
+    <string name="common_selectall">Alles selecteren</string>
     <string name="common_share">Delen</string>
     <string name="common_time">Tijd</string>
     <string name="common_unknown">onbekend</string>
@@ -105,7 +122,9 @@
     <string name="cp_balanceraised">verhoogd</string>
     <string name="cp_bleadapter">Bluetooth LE-adapter</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Bluetooth-adapter</string>
     <string name="cp_celloffset">Cel %1$s · %2$s van de mediaan</string>
+    <string name="cp_charge">Laden</string>
     <string name="cp_coldest">Koudste sensor</string>
     <string name="cp_coldestsensor">Koudste sensor · nr. %1$s</string>
     <string name="cp_connectordemo">Adapter verbinden of demo starten</string>
@@ -129,8 +148,11 @@
     <string name="cp_mfiadapter">OBDLink via Bluetooth</string>
     <string name="cp_near">Cellen binnen 5 mV van de mediaan</string>
     <string name="cp_nocelldata">Nog geen celgegevens</string>
+    <string name="cp_notcharging">Laadt niet</string>
+    <string name="cp_notcharginghint">Verschijnt na een minuut laden</string>
     <string name="cp_pack">Accu</string>
     <string name="cp_profilehint">Voertuig · wijzigen op de iPhone</string>
+    <string name="cp_profilehintandroid">Voertuig · wijzigen op de telefoon</string>
     <string name="cp_range">%1$s tot %2$s</string>
     <string name="cp_rangehint">Links de laagste cel, rechts de hoogste</string>
     <string name="cp_sd">Typische afwijking van het gemiddelde</string>
@@ -255,6 +277,7 @@
     <string name="profile_status_experimental">Getest op een echte auto</string>
     <string name="rec_current">Huidige sessie</string>
     <string name="rec_deleteconfirm">Opname verwijderen?</string>
+    <string name="rec_deletemany">%1$s opnamen verwijderen?</string>
     <string name="rec_deltaoverdistance">Celdelta over de afstand</string>
     <string name="rec_deltaovertime">Celdelta in de tijd</string>
     <string name="rec_distance">Afstand: %1$s</string>
@@ -270,6 +293,7 @@
     <string name="rec_playbackspeed">Snelheid</string>
     <string name="rec_saved">Opgeslagen</string>
     <string name="rec_saved_info">Opnames blijven op dit apparaat. Bij het delen gaat het bestand alleen naar waar jij kiest. Het bevat het VIN van het voertuig.</string>
+    <string name="rec_selected">%1$s geselecteerd</string>
     <string name="rec_sincestart">Verloop sinds verbinding</string>
     <string name="rec_socoverdistance">SoC over de afstand</string>
     <string name="rec_socovertime">SoC in de tijd</string>

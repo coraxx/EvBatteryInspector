@@ -17,6 +17,7 @@ struct RecordingMeta: Codable, Identifiable, Hashable {
     var cellCount: Int
     var maxDeltaMV: Double?
     var distanceKm: Double?     // driven during the recording; nil in old files until worked out
+    var chargedKWh: Double?     // taken in by all charges found in it (0 = none); nil until worked out
 
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
@@ -108,9 +109,9 @@ final class RecordingStore {
         reload()
     }
 
-    func metaURL(_ id: String) -> URL { folder.appendingPathComponent(id + ".meta.json") }
-    func liveURL(_ id: String) -> URL { folder.appendingPathComponent(id + ".jsonl") }
-    func packedURL(_ id: String) -> URL { folder.appendingPathComponent(id + ".jsonl.zlib") }
+    nonisolated func metaURL(_ id: String) -> URL { folder.appendingPathComponent(id + ".meta.json") }
+    nonisolated func liveURL(_ id: String) -> URL { folder.appendingPathComponent(id + ".jsonl") }
+    nonisolated func packedURL(_ id: String) -> URL { folder.appendingPathComponent(id + ".jsonl.zlib") }
 
     func reload() {
         let decoder = JSONDecoder()
@@ -119,16 +120,33 @@ final class RecordingStore {
         recordings = files.filter { $0.lastPathComponent.hasSuffix(".meta.json") }
             .compactMap { try? decoder.decode(RecordingMeta.self, from: Data(contentsOf: $0)) }
             .sorted { $0.start > $1.start }
-        fillInDistances()
+        fillInSummaries()
     }
 
-    /// Recordings from before the distance was stored get it worked out once from their data.
-    /// A recording still being written is left alone; the recorder keeps its own count.
-    private func fillInDistances() {
-        for meta in recordings where meta.distanceKm == nil && FileManager.default.fileExists(atPath: packedURL(meta.id).path) {
-            var updated = meta
-            updated.distanceKm = drivenDistances(load(meta)).last ?? 0
-            save(updated)
+    /// Recordings from before the distance or the charged energy was stored get them worked out
+    /// once from their data. Runs only when the store is created, before anything records, so a
+    /// plain file found here was left by an app that was stopped mid-recording: it gets packed.
+    /// Long recordings take seconds to read, so this runs in the background.
+    private func fillInSummaries() {
+        let todo = recordings
+        Task.detached(priority: .utility) { [self] in
+            let files = FileManager.default
+            for meta in todo {
+                let orphan = files.fileExists(atPath: liveURL(meta.id).path)
+                if meta.distanceKm == nil || meta.chargedKWh == nil,
+                   orphan || files.fileExists(atPath: packedURL(meta.id).path) {
+                    var updated = meta
+                    let snapshots = load(meta)
+                    updated.distanceKm = updated.distanceKm ?? drivenDistances(snapshots).last ?? 0
+                    updated.chargedKWh = chargedEnergy(snapshots)
+                    let done = updated
+                    await MainActor.run {
+                        // Deleted in the meantime: leave it gone.
+                        if recordings.contains(where: { $0.id == done.id }) { save(done) }
+                    }
+                }
+                if orphan { pack(meta.id) }
+            }
         }
     }
 
@@ -151,7 +169,7 @@ final class RecordingStore {
     }
 
     /// Shrinks a finished recording; the plain file is kept only while it is being written.
-    func pack(_ id: String) {
+    nonisolated func pack(_ id: String) {
         guard let plain = try? Data(contentsOf: liveURL(id)),
               let packed = try? (plain as NSData).compressed(using: .zlib) else { return }
         do {
@@ -160,13 +178,13 @@ final class RecordingStore {
         } catch {}
     }
 
-    private func rawData(_ id: String) -> Data? {
+    private nonisolated func rawData(_ id: String) -> Data? {
         if let plain = try? Data(contentsOf: liveURL(id)) { return plain }
         guard let packed = try? Data(contentsOf: packedURL(id)) else { return nil }
         return try? (packed as NSData).decompressed(using: .zlib) as Data
     }
 
-    func load(_ meta: RecordingMeta) -> [BatterySnapshot] {
+    nonisolated func load(_ meta: RecordingMeta) -> [BatterySnapshot] {
         guard let data = rawData(meta.id) else { return [] }
         let decoder = JSONDecoder()
         var result: [BatterySnapshot] = []
@@ -190,6 +208,12 @@ final class RecordingStore {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(meta.id + ".jsonl")
         return (try? out.write(to: url, options: .atomic)) == nil ? nil : url
     }
+}
+
+/// Energy taken in by all charges in the snapshots, 0 when there was none.
+func chargedEnergy(_ snapshots: [BatterySnapshot]) -> Double {
+    let kWh = ChargeAnalysis.sessions(snapshots.map(ChargeInput.init)).reduce(0) { $0 + $1.energyKWh }
+    return (kWh * 100).rounded() / 100
 }
 
 /// Kilometres since the start for each moment, added up from the speed. Recordings without speed
@@ -287,6 +311,7 @@ final class Recorder {
         if meta.samples < 3 {
             store.delete(meta)
         } else {
+            meta.chargedKWh = chargedEnergy(store.load(meta))
             store.save(meta)
             store.pack(meta.id)
         }

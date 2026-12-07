@@ -45,6 +45,8 @@ fun LineChart(
     marker: Double? = null,
     xLabel: ((Double) -> String)? = null,
     onPick: ((Double?) -> Unit)? = null,
+    /** Starts the y axis at zero, so small changes do not look like big swings (charging power). */
+    includeZero: Boolean = false,
 ) {
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(color = Theme.secondary, fontSize = 10.sp, fontFeatureSettings = "tnum")
@@ -67,7 +69,7 @@ fun LineChart(
         var x0 = xs.min()
         var x1 = xs.max()
         if (x1 - x0 < 1e-9) { x0 -= 1; x1 += 1 }
-        val (y0, y1, ticks) = niceRange(ys.min(), ys.max())
+        val (y0, y1, ticks) = niceRange(if (includeZero) minOf(ys.min(), 0.0) else ys.min(), ys.max())
 
         val left = 40.dp.toPx()
         val bottom = if (xLabel != null) 16.dp.toPx() else 4.dp.toPx()

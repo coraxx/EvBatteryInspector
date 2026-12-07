@@ -1,7 +1,7 @@
 import CarPlay
 import SwiftUI
 
-/// Builds and refreshes the three CarPlay tabs from the shared `AppModel`.
+/// Builds and refreshes the four CarPlay tabs from the shared `AppModel`.
 ///
 /// Each refresh describes the screens as plain blocks. When the structure is unchanged the
 /// existing list items are updated in place, so the car screen does not flicker or lose its
@@ -16,6 +16,7 @@ final class CarDashboard {
     private var dataStamp: Date?
     private var lastDataRefresh = Date.distantPast
 
+    private let chargeTab = CPListTemplate(title: L.cpCharge, sections: [])
     private let batteryTab = CPListTemplate(title: L.overviewTitle, sections: [])
     private let cellsTab = CPListTemplate(title: L.detailsCells, sections: [])
     private let connectionTab = CPListTemplate(title: L.connectionTitle, sections: [])
@@ -33,6 +34,10 @@ final class CarDashboard {
     }
 
     func start() {
+        chargeTab.tabTitle = L.cpCharge
+        chargeTab.tabImage = UIImage(systemName: "bolt.fill")
+        chargeTab.emptyViewTitleVariants = [L.cpNotCharging]
+        chargeTab.emptyViewSubtitleVariants = [L.cpNotChargingHint]
         batteryTab.tabTitle = L.overviewTitle
         batteryTab.tabImage = UIImage(systemName: "bolt.batteryblock.fill")
         cellsTab.tabTitle = L.detailsCells
@@ -43,7 +48,7 @@ final class CarDashboard {
         connectionTab.tabImage = UIImage(systemName: "antenna.radiowaves.left.and.right")
 
         refresh(force: true)
-        let tabBar = CPTabBarTemplate(templates: [batteryTab, cellsTab, connectionTab])
+        let tabBar = CPTabBarTemplate(templates: [chargeTab, batteryTab, cellsTab, connectionTab])
         interface.setRootTemplate(tabBar, animated: false, completion: nil)
 
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
@@ -69,7 +74,7 @@ final class CarDashboard {
     private static let dataInterval: TimeInterval = 2
 
     private func refresh(force: Bool) {
-        let state = "\(model.phase)|\(model.notice ?? "")|\(model.profileID)|\(model.isDemo)|\(model.snapshot == nil)"
+        let state = "\(model.phase)|\(model.notice ?? "")|\(model.profileID)|\(model.isDemo)|\(model.snapshot == nil)|\(model.charge?.ongoing.description ?? "-")"
         let stateChanged = state != signature
         let newData = model.snapshot?.timestamp != dataStamp
         let dataDue = Date().timeIntervalSince(lastDataRefresh) >= Self.dataInterval
@@ -79,6 +84,7 @@ final class CarDashboard {
         lastDataRefresh = Date()
         actions = [:]
         let screens = CarScreens(model: model)
+        apply(screens.chargeBlocks(), to: chargeTab)
         apply(screens.batteryBlocks(), to: batteryTab)
         apply(screens.cellBlocks(), to: cellsTab)
         apply(screens.connectionBlocks(), to: connectionTab)
@@ -325,6 +331,54 @@ struct CarScreens {
         guard let kW else { return "–" }
         if abs(kW) < 0.05 { return L.flowIdle }
         return kW < 0 ? L.flowCharging : L.flowDischarging
+    }
+
+    // MARK: - Charging
+
+    /// The charge of this session: its curve, power and state of charge, then the key numbers.
+    /// Empty while connected without a charge (the tab then says "Not charging").
+    func chargeBlocks() -> [Block] {
+        guard model.snapshot != nil else { return statusBlocks() }
+        guard let c = model.charge else { return [] }
+        let curve: [(Double, Double)] = c.points.compactMap { p in
+            guard let soc = p.soc, let kW = p.powerKW else { return nil }
+            return (soc, max(0, -kW))
+        }
+        let cards: [CardSpec] = [
+            CardSpec(id: "chargeCurve", title: L.chargeCurve, subtitle: "\(L.chargePeak) \(fmt(c.maxKW, 0, "kW"))") { a, size in
+                a.chargeCurveCard(size, points: curve)
+            },
+            CardSpec(id: "power", title: c.ongoing ? L.chargeNow : L.chargeFinished, subtitle: fmt(c.ongoing ? c.nowKW : nil, 1, "kW")) { a, size in
+                a.powerCard(size, kW: c.ongoing ? c.points.last?.powerKW : 0)
+            },
+            CardSpec(id: "soc", title: L.valueSoc, subtitle: "\(fmt(c.socStart, 0)) → \(fmt(c.socEnd, 0, "%"))") { a, size in
+                a.socCard(size, soc: c.socEnd, charging: c.ongoing)
+            },
+        ]
+        var rows = [
+            RowSpec(id: "energy", symbol: "bolt.fill", tint: CarPalette.charge, tintKey: "c",
+                    text: fmt(c.energyKWh, 2, "kWh"), detail: L.chargeEnergy),
+            RowSpec(id: "duration", symbol: "clock.fill", tint: CarPalette.blue, tintKey: "b",
+                    text: durationText(c.duration), detail: L.chargeDuration),
+            RowSpec(id: "average", symbol: "gauge.with.dots.needle.67percent", tint: CarPalette.teal, tintKey: "t",
+                    text: fmt(c.averageKW, 1, "kW"), detail: L.chargeAverage),
+        ]
+        if c.ongoing {
+            for target in [80.0, 100.0] {
+                if let m = c.minutesTo(target, capacityKWh: model.nominalKWh) {
+                    rows.append(RowSpec(id: "to\(Int(target))", symbol: "flag.checkered", tint: CarPalette.green, tintKey: "g",
+                                        text: "≈ " + minutesText(m), detail: L.chargeTo("\(Int(target)) %")))
+                }
+            }
+        }
+        rows.append(RowSpec(id: "ctemp", symbol: "thermometer.medium", tint: CarPalette.drain, tintKey: "o",
+                            text: "\(fmt(c.tempStart, 0)) → \(fmt(c.tempEnd, 0, "°C"))", detail: L.valueTemperature))
+        return [.cards(nil, cards), .rows(L.cpCharge, rows)]
+    }
+
+    private func minutesText(_ minutes: Double) -> String {
+        let m = Int(minutes.rounded())
+        return m >= 60 ? "\(m / 60) h \(m % 60) min" : "\(m) min"
     }
 
     // MARK: - Cells

@@ -44,6 +44,10 @@ struct CarArtist {
         render(size) { SpreadChart(cells: cells, deltaMV: deltaMV) }
     }
 
+    func chargeCurveCard(_ size: CGSize, points: [(Double, Double)]) -> UIImage {
+        render(size) { ChargeCurveArt(points: points) }
+    }
+
     func statusCard(_ size: CGSize, symbol: String, tint: Color, busy: Bool) -> UIImage {
         render(size) { StatusArt(symbol: symbol, tint: tint, busy: busy) }
     }
@@ -385,6 +389,49 @@ private struct SpreadChart: View {
             bins[min(count - 1, Int((v - lo) / (hi - lo) * Double(count)))] += 1
         }
         return bins
+    }
+}
+
+// MARK: - Charging curve
+
+/// Charging power over the state of charge, the classic charging curve: filled below the line,
+/// the peak written at the top.
+private struct ChargeCurveArt: View {
+    let points: [(Double, Double)]
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let pad = w * 0.08
+            let socs = points.map(\.0), kWs = points.map(\.1)
+            let x0 = socs.min() ?? 0, x1 = max(socs.max() ?? 1, x0 + 1)
+            let top = max(kWs.max() ?? 1, 1)
+            let area = CGRect(x: pad, y: h * 0.26, width: w - pad * 2, height: h * 0.62)
+            let line = Path { path in
+                for (i, p) in points.enumerated() {
+                    let pt = CGPoint(x: area.minX + (p.0 - x0) / (x1 - x0) * area.width,
+                                     y: area.maxY - p.1 / top * area.height)
+                    if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+                }
+            }
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 2).fill(Track()).frame(width: area.width, height: max(1.5, h * 0.012))
+                    .offset(x: area.minX, y: area.maxY)
+                if points.count > 1 {
+                    line.stroke(CarPalette.charge, style: StrokeStyle(lineWidth: max(2, w * 0.025), lineCap: .round, lineJoin: .round))
+                        .shadow(color: CarPalette.charge.opacity(0.5), radius: w * 0.02)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text(points.isEmpty ? "–" : String(Int(top.rounded())))
+                        .font(.system(size: h * 0.2, weight: .bold, design: .rounded))
+                    Text(verbatim: "kW").font(.system(size: h * 0.1, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
+                }
+                .monospacedDigit()
+                .padding(.leading, pad)
+                .padding(.top, h * 0.02)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+        }
     }
 }
 

@@ -121,6 +121,34 @@ enum L {
     static var bleUnsupported: String { tr("ble.unsupported") }
     /// Connecting to {0} failed. Adapter plugged in, ignition on? ({1})
     static func btConnectFailed(_ a0: Any, _ a1: Any) -> String { tr("bt.connectFailed", a0, a1) }
+    /// Average
+    static var chargeAverage: String { tr("charge.average") }
+    /// Temperature
+    static var chargeAxisTemp: String { tr("charge.axisTemp") }
+    /// Charging curve
+    static var chargeCurve: String { tr("charge.curve") }
+    /// Still charging when the recording ended
+    static var chargeCutOff: String { tr("charge.cutOff") }
+    /// Duration
+    static var chargeDuration: String { tr("charge.duration") }
+    /// Charged
+    static var chargeEnergy: String { tr("charge.energy") }
+    /// Estimate at the present power
+    static var chargeEstimate: String { tr("charge.estimate") }
+    /// Export as CSV
+    static var chargeExport: String { tr("charge.export") }
+    /// Charge finished
+    static var chargeFinished: String { tr("charge.finished") }
+    /// A charge is recognised when the battery takes in power for at least three minutes while the car stands still (speed 0, odometer unchanged) and nothing is drawn in between. Recuperation while driving therefore does not count. Without speed or odometer from the car, the power must also be steady. The energy is measured at the battery (voltage × current), so charger losses are not included and the amount billed at the charger is a little higher. The curve shows the charging power, the warmest sensor or the cell spread against the state of charge. Times to 80 % and 100 % are estimates at the present power; most cars slow down towards the top.
+    static var chargeInfo: String { tr("charge.info") }
+    /// Charging now
+    static var chargeNow: String { tr("charge.now") }
+    /// Peak
+    static var chargePeak: String { tr("charge.peak") }
+    /// Charging session
+    static var chargeTitle: String { tr("charge.title") }
+    /// To {0}
+    static func chargeTo(_ a0: Any) -> String { tr("charge.to", a0) }
     /// Back
     static var commonBack: String { tr("common.back") }
     /// Cancel
@@ -129,6 +157,8 @@ enum L {
     static var commonDate: String { tr("common.date") }
     /// Delete
     static var commonDelete: String { tr("common.delete") }
+    /// Done
+    static var commonDone: String { tr("common.done") }
     /// estimated
     static var commonEstimated: String { tr("common.estimated") }
     /// More information
@@ -149,6 +179,10 @@ enum L {
     static var commonRefresh: String { tr("common.refresh") }
     /// Save
     static var commonSave: String { tr("common.save") }
+    /// Select
+    static var commonSelect: String { tr("common.select") }
+    /// Select all
+    static var commonSelectAll: String { tr("common.selectAll") }
     /// Share
     static var commonShare: String { tr("common.share") }
     /// Time
@@ -211,8 +245,12 @@ enum L {
     static var cpBleAdapter: String { tr("cp.bleAdapter") }
     /// BMS {0}
     static func cpBms(_ a0: Any) -> String { tr("cp.bms", a0) }
+    /// Bluetooth adapter
+    static var cpBtAdapter: String { tr("cp.btAdapter") }
     /// Cell {0} · {1} from the median
     static func cpCellOffset(_ a0: Any, _ a1: Any) -> String { tr("cp.cellOffset", a0, a1) }
+    /// Charging
+    static var cpCharge: String { tr("cp.charge") }
     /// Coldest sensor
     static var cpColdest: String { tr("cp.coldest") }
     /// Coldest sensor · no. {0}
@@ -259,10 +297,16 @@ enum L {
     static var cpNear: String { tr("cp.near") }
     /// No cell data yet
     static var cpNoCellData: String { tr("cp.noCellData") }
+    /// Not charging
+    static var cpNotCharging: String { tr("cp.notCharging") }
+    /// Appears after a minute of charging
+    static var cpNotChargingHint: String { tr("cp.notChargingHint") }
     /// Battery
     static var cpPack: String { tr("cp.pack") }
     /// Vehicle · change on the iPhone
     static var cpProfileHint: String { tr("cp.profileHint") }
+    /// Vehicle · change on the phone
+    static var cpProfileHintAndroid: String { tr("cp.profileHintAndroid") }
     /// {0} to {1}
     static func cpRange(_ a0: Any, _ a1: Any) -> String { tr("cp.range", a0, a1) }
     /// Lowest cell on the left, highest on the right
@@ -511,6 +555,8 @@ enum L {
     static var recCurrent: String { tr("rec.current") }
     /// Delete recording?
     static var recDeleteConfirm: String { tr("rec.deleteConfirm") }
+    /// Delete {0} recordings?
+    static func recDeleteMany(_ a0: Any) -> String { tr("rec.deleteMany", a0) }
     /// Cell delta over distance
     static var recDeltaOverDistance: String { tr("rec.deltaOverDistance") }
     /// Cell delta over time
@@ -541,6 +587,8 @@ enum L {
     static var recSaved: String { tr("rec.saved") }
     /// Recordings stay on this device. Sharing a recording sends the file only where you choose. It contains the vehicle's VIN.
     static var recSavedInfo: String { tr("rec.saved.info") }
+    /// {0} selected
+    static func recSelected(_ a0: Any) -> String { tr("rec.selected", a0) }
     /// History since connecting
     static var recSinceStart: String { tr("rec.sinceStart") }
     /// SoC over distance

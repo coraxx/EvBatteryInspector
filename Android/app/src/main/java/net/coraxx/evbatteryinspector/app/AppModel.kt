@@ -24,6 +24,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
+import net.coraxx.evbatteryinspector.model.ChargeAnalysis
+import net.coraxx.evbatteryinspector.model.ChargeInput
+import net.coraxx.evbatteryinspector.model.ChargeSession
 import net.coraxx.evbatteryinspector.model.GarageStore
 import net.coraxx.evbatteryinspector.model.Recorder
 import net.coraxx.evbatteryinspector.model.ReportData
@@ -80,6 +83,10 @@ object AppModel {
     var isDemo by mutableStateOf(false)
     var snapshot by mutableStateOf<BatterySnapshot?>(null)
     val history = mutableStateListOf<Sample>()
+    /** The charge of this session, running or just finished; null once the car drives again. */
+    var charge by mutableStateOf<ChargeSession?>(null)
+    /** The moments since the car last drove or drew power, so the list only ever holds one charge. */
+    private val chargeInputs = mutableListOf<ChargeInput>()
     var pairedDevices by mutableStateOf(listOf<PairedDevice>())
     val logTail = mutableStateListOf<String>()
     var pollingPaused by mutableStateOf(false)
@@ -270,6 +277,8 @@ object AppModel {
         notice = null
         snapshot = null
         history.clear()
+        chargeInputs.clear()
+        charge = null
         scanResults.clear()
         report = null
         pollingPaused = false
@@ -318,6 +327,16 @@ object AppModel {
         SessionService.start(context)
 
         pollJob = scope.launch { run(client, profile) }
+    }
+
+    /** Keeps the charge of this session up to date; driving or drawing power starts afresh. */
+    private fun trackCharge(s: BatterySnapshot) {
+        val input = ChargeInput(s)
+        if ((input.speedKmh ?: 0.0) > ChargeAnalysis.MOVING_KMH || (input.powerKW ?: 0.0) >= ChargeAnalysis.DRAIN_KW) {
+            chargeInputs.clear()
+        }
+        chargeInputs += input
+        charge = ChargeAnalysis.sessions(chargeInputs).lastOrNull()
     }
 
     fun stop() {
@@ -373,6 +392,7 @@ object AppModel {
                     if (summary.samples == 3 || summary.samples % 30 == 0) saveLogPoint()
                     history.add(Sample(next))
                     if (history.size > 3000) history.removeRange(0, history.size - 3000)
+                    trackCharge(next)
                     phase = Phase.Live
                     notice = null
                     failures = 0

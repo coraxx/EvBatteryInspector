@@ -198,6 +198,18 @@ fun durationText(seconds: Double): String {
 }
 
 /** Opens the Android share sheet for a file. */
+/** Several files in one share sheet, e.g. the recordings marked in the list. */
+fun shareAll(context: Context, files: List<File>) {
+    if (files.size <= 1) return share(context, files.firstOrNull())
+    val uris = ArrayList(files.map { FileProvider.getUriForFile(context, context.packageName + ".files", it) })
+    val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "text/plain"
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(intent, null))
+}
+
 fun share(context: Context, file: File?) {
     file ?: return
     val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)

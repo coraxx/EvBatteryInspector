@@ -2,6 +2,8 @@ package net.coraxx.evbatteryinspector.model
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.setValue
 import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
 import org.json.JSONArray
@@ -14,6 +16,7 @@ import java.util.zip.Inflater
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import kotlin.concurrent.thread
 
 /** What the list of recordings shows without opening the data file. */
 data class RecordingMeta(
@@ -32,6 +35,8 @@ data class RecordingMeta(
     var maxDeltaMV: Double? = null,
     /** Driven during the recording; null in old files until worked out. */
     var distanceKm: Double? = null,
+    /** Taken in by all charges found in it (0 = none); null until worked out. */
+    var chargedKWh: Double? = null,
 ) {
     val durationSeconds: Double get() = (end - start) / 1000.0
 
@@ -40,7 +45,7 @@ data class RecordingMeta(
         .putOpt("vin", vin).putOpt("odometerKm", odometerKm)
         .put("start", isoDate(start)).put("end", isoDate(end)).put("samples", samples)
         .putOpt("socStart", socStart).putOpt("socEnd", socEnd).put("cellCount", cellCount)
-        .putOpt("maxDeltaMV", maxDeltaMV).putOpt("distanceKm", distanceKm)
+        .putOpt("maxDeltaMV", maxDeltaMV).putOpt("distanceKm", distanceKm).putOpt("chargedKWh", chargedKWh)
 
     companion object {
         fun fromJson(o: JSONObject): RecordingMeta? = try {
@@ -52,6 +57,7 @@ data class RecordingMeta(
                 samples = o.getInt("samples"), socStart = o.double("socStart"), socEnd = o.double("socEnd"),
                 cellCount = o.getInt("cellCount"), maxDeltaMV = o.double("maxDeltaMV"),
                 distanceKm = o.double("distanceKm"),
+                chargedKWh = o.double("chargedKWh"),
             )
         } catch (_: Exception) {
             null
@@ -130,17 +136,30 @@ class RecordingStore(base: File) {
             .filter { it.name.endsWith(".meta.json") }
             .mapNotNull { f -> try { RecordingMeta.fromJson(JSONObject(f.readText())) } catch (_: Exception) { null } }
             .sortedByDescending { it.start }
-        fillInDistances()
+        fillInSummaries()
     }
 
     /**
-     * Recordings from before the distance was stored get it worked out once from their data.
-     * A recording still being written is left alone; the recorder keeps its own count.
+     * Recordings from before the distance or the charged energy was stored get them worked out
+     * once from their data. Runs only when the store is created, before anything records, so a
+     * plain file found here was left by an app that was stopped mid-recording: it gets packed.
+     * Long recordings take seconds to read, so this runs in the background.
      */
-    private fun fillInDistances() {
-        for (meta in recordings) {
-            if (meta.distanceKm != null || !packedFile(meta.id).exists()) continue
-            save(meta.copy(distanceKm = drivenDistances(load(meta)).lastOrNull() ?: 0.0))
+    private fun fillInSummaries() {
+        val todo = recordings
+        val main = Handler(Looper.getMainLooper())
+        thread(name = "recording-summaries", priority = Thread.MIN_PRIORITY) {
+            for (meta in todo) {
+                val orphan = liveFile(meta.id).exists()
+                if ((meta.distanceKm == null || meta.chargedKWh == null) && (orphan || packedFile(meta.id).exists())) {
+                    val snapshots = load(meta)
+                    val updated = meta.copy(distanceKm = meta.distanceKm ?: drivenDistances(snapshots).lastOrNull() ?: 0.0,
+                        chargedKWh = chargedEnergy(snapshots))
+                    // Deleted in the meantime: leave it gone.
+                    main.post { if (recordings.any { it.id == updated.id }) save(updated) }
+                }
+                if (orphan) pack(meta.id)
+            }
         }
     }
 
@@ -227,6 +246,12 @@ fun writeAtomic(file: File, bytes: ByteArray) {
         file.writeBytes(bytes)
         tmp.delete()
     }
+}
+
+/** Energy taken in by all charges in the snapshots, 0 when there was none. */
+fun chargedEnergy(snapshots: List<BatterySnapshot>): Double {
+    val kWh = ChargeAnalysis.sessions(snapshots.map(::ChargeInput)).sumOf { it.energyKWh }
+    return Math.round(kWh * 100) / 100.0
 }
 
 /**
@@ -320,6 +345,7 @@ class Recorder(private val store: RecordingStore, info: ProfileInfo, demo: Boole
         if (meta.samples < 3) {
             store.delete(meta)
         } else {
+            meta.chargedKWh = chargedEnergy(store.load(meta))
             store.save(meta)
             store.pack(meta.id)
         }

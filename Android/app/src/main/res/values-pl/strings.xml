@@ -60,10 +60,25 @@
     <string name="ble_unauthorized">Aplikacja nie może używać Bluetooth. Zezwól w Ustawienia › EV Battery.</string>
     <string name="ble_unsupported">To urządzenie nie ma Bluetooth LE.</string>
     <string name="bt_connectfailed">Połączenie z %1$s nie powiodło się. Adapter podłączony, zapłon włączony? (%2$s)</string>
+    <string name="charge_average">Średnio</string>
+    <string name="charge_axistemp">Temperatura</string>
+    <string name="charge_curve">Krzywa ładowania</string>
+    <string name="charge_cutoff">Ładowanie trwało jeszcze po końcu nagrania</string>
+    <string name="charge_duration">Czas</string>
+    <string name="charge_energy">Naładowano</string>
+    <string name="charge_estimate">Szacunek przy obecnej mocy</string>
+    <string name="charge_export">Eksportuj jako CSV</string>
+    <string name="charge_finished">Ładowanie zakończone</string>
+    <string name="charge_info" formatted="false">Ładowanie jest rozpoznawane, gdy akumulator przyjmuje moc przez co najmniej trzy minuty, a auto stoi (prędkość 0, licznik bez zmian) i nic nie jest w tym czasie pobierane. Rekuperacja w czasie jazdy więc się nie liczy. Jeśli auto nie podaje prędkości ani przebiegu, moc musi być też stała. Energia jest mierzona na akumulatorze (napięcie × prąd), więc straty ładowarki nie są wliczone, a stacja nalicza nieco więcej. Krzywa pokazuje moc ładowania, najcieplejszy czujnik lub rozrzut ogniw względem stanu naładowania. Czasy do 80 % i 100 % to szacunki przy obecnej mocy; większość aut ładuje wolniej pod koniec.</string>
+    <string name="charge_now">Trwa ładowanie</string>
+    <string name="charge_peak">Szczyt</string>
+    <string name="charge_title">Sesja ładowania</string>
+    <string name="charge_to">Do %1$s</string>
     <string name="common_back">Wstecz</string>
     <string name="common_cancel">Anuluj</string>
     <string name="common_date">Data</string>
     <string name="common_delete">Usuń</string>
+    <string name="common_done">Gotowe</string>
     <string name="common_estimated">szacunkowo</string>
     <string name="common_info">Więcej informacji</string>
     <string name="common_more">Więcej</string>
@@ -74,6 +89,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Odśwież</string>
     <string name="common_save">Zapisz</string>
+    <string name="common_select">Zaznacz</string>
+    <string name="common_selectall">Zaznacz wszystko</string>
     <string name="common_share">Udostępnij</string>
     <string name="common_time">Czas</string>
     <string name="common_unknown">nieznane</string>
@@ -105,7 +122,9 @@
     <string name="cp_balanceraised">podwyższony</string>
     <string name="cp_bleadapter">Adapter Bluetooth LE</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Adapter Bluetooth</string>
     <string name="cp_celloffset">Ogniwo %1$s · %2$s od mediany</string>
+    <string name="cp_charge">Ładowanie</string>
     <string name="cp_coldest">Najzimniejszy czujnik</string>
     <string name="cp_coldestsensor">Najzimniejszy czujnik · nr %1$s</string>
     <string name="cp_connectordemo">Połącz adapter lub uruchom demo</string>
@@ -129,8 +148,11 @@
     <string name="cp_mfiadapter">OBDLink przez Bluetooth</string>
     <string name="cp_near">Ogniwa w granicach 5 mV od mediany</string>
     <string name="cp_nocelldata">Brak danych ogniw</string>
+    <string name="cp_notcharging">Nie ładuje</string>
+    <string name="cp_notcharginghint">Pojawia się po minucie ładowania</string>
     <string name="cp_pack">Akumulator</string>
     <string name="cp_profilehint">Pojazd · zmiana na iPhonie</string>
+    <string name="cp_profilehintandroid">Pojazd · zmiana w telefonie</string>
     <string name="cp_range">%1$s do %2$s</string>
     <string name="cp_rangehint">Najniższe ogniwo po lewej, najwyższe po prawej</string>
     <string name="cp_sd">Typowe odchylenie od średniej</string>
@@ -255,6 +277,7 @@
     <string name="profile_status_experimental">Przetestowane na prawdziwym aucie</string>
     <string name="rec_current">Bieżąca sesja</string>
     <string name="rec_deleteconfirm">Usunąć nagranie?</string>
+    <string name="rec_deletemany">Usunąć nagrania (%1$s)?</string>
     <string name="rec_deltaoverdistance">Różnica ogniw wg dystansu</string>
     <string name="rec_deltaovertime">Różnica ogniw w czasie</string>
     <string name="rec_distance">Dystans: %1$s</string>
@@ -270,6 +293,7 @@
     <string name="rec_playbackspeed">Prędkość</string>
     <string name="rec_saved">Zapisane</string>
     <string name="rec_saved_info">Nagrania zostają na tym urządzeniu. Gdy udostępniasz nagranie, plik trafia tylko tam, gdzie wybierzesz. Zawiera numer VIN pojazdu.</string>
+    <string name="rec_selected">Zaznaczono: %1$s</string>
     <string name="rec_sincestart">Historia od połączenia</string>
     <string name="rec_socoverdistance">SoC wg dystansu</string>
     <string name="rec_socovertime">SoC w czasie</string>

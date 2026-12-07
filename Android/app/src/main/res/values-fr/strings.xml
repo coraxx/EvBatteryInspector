@@ -60,10 +60,25 @@
     <string name="ble_unauthorized">L\'app n\'a pas accès au Bluetooth. Autorisez-le dans Réglages › EV Battery.</string>
     <string name="ble_unsupported">Cet appareil ne gère pas le Bluetooth LE.</string>
     <string name="bt_connectfailed">Échec de la connexion à %1$s. Adaptateur branché, contact mis ? (%2$s)</string>
+    <string name="charge_average">Moyenne</string>
+    <string name="charge_axistemp">Température</string>
+    <string name="charge_curve">Courbe de recharge</string>
+    <string name="charge_cutoff">Encore en charge à la fin de l\'enregistrement</string>
+    <string name="charge_duration">Durée</string>
+    <string name="charge_energy">Rechargé</string>
+    <string name="charge_estimate">Estimation à la puissance actuelle</string>
+    <string name="charge_export">Exporter en CSV</string>
+    <string name="charge_finished">Recharge terminée</string>
+    <string name="charge_info" formatted="false">Une recharge est reconnue lorsque la batterie absorbe de la puissance pendant au moins trois minutes alors que la voiture est à l\'arrêt (vitesse 0, compteur inchangé) et que rien n\'est prélevé entre-temps. La récupération en roulant ne compte donc pas. Si la voiture ne fournit ni vitesse ni kilométrage, la puissance doit aussi être stable. L\'énergie est mesurée à la batterie (tension × courant) : les pertes du chargeur ne sont pas comprises et la borne facture un peu plus. La courbe montre la puissance de charge, le capteur le plus chaud ou l\'écart des cellules en fonction de l\'état de charge. Les durées jusqu\'à 80 % et 100 % sont des estimations à la puissance actuelle ; la plupart des voitures ralentissent vers le haut.</string>
+    <string name="charge_now">En charge</string>
+    <string name="charge_peak">Pic</string>
+    <string name="charge_title">Session de recharge</string>
+    <string name="charge_to">Jusqu\'à %1$s</string>
     <string name="common_back">Retour</string>
     <string name="common_cancel">Annuler</string>
     <string name="common_date">Date</string>
     <string name="common_delete">Supprimer</string>
+    <string name="common_done">OK</string>
     <string name="common_estimated">estimé</string>
     <string name="common_info">Plus d\'informations</string>
     <string name="common_more">Plus</string>
@@ -74,6 +89,8 @@
     <string name="common_ok">OK</string>
     <string name="common_refresh">Actualiser</string>
     <string name="common_save">Enregistrer</string>
+    <string name="common_select">Sélectionner</string>
+    <string name="common_selectall">Tout sélectionner</string>
     <string name="common_share">Partager</string>
     <string name="common_time">Heure</string>
     <string name="common_unknown">inconnu</string>
@@ -105,7 +122,9 @@
     <string name="cp_balanceraised">accru</string>
     <string name="cp_bleadapter">Adaptateur Bluetooth LE</string>
     <string name="cp_bms">BMS %1$s</string>
+    <string name="cp_btadapter">Adaptateur Bluetooth</string>
     <string name="cp_celloffset">Cellule %1$s · %2$s de la médiane</string>
+    <string name="cp_charge">Recharge</string>
     <string name="cp_coldest">Sonde la plus froide</string>
     <string name="cp_coldestsensor">Sonde la plus froide · n° %1$s</string>
     <string name="cp_connectordemo">Connecter l\'adaptateur ou lancer la démo</string>
@@ -129,8 +148,11 @@
     <string name="cp_mfiadapter">OBDLink en Bluetooth</string>
     <string name="cp_near">Cellules à 5 mV au plus de la médiane</string>
     <string name="cp_nocelldata">Pas encore de données de cellules</string>
+    <string name="cp_notcharging">Pas en charge</string>
+    <string name="cp_notcharginghint">Apparaît après une minute de charge</string>
     <string name="cp_pack">Batterie</string>
     <string name="cp_profilehint">Véhicule · à changer sur l\'iPhone</string>
+    <string name="cp_profilehintandroid">Véhicule · à changer sur le téléphone</string>
     <string name="cp_range">%1$s à %2$s</string>
     <string name="cp_rangehint">À gauche la cellule la plus basse, à droite la plus haute</string>
     <string name="cp_sd">Écart type par rapport à la moyenne</string>
@@ -255,6 +277,7 @@
     <string name="profile_status_experimental">Testé sur une vraie voiture</string>
     <string name="rec_current">Session en cours</string>
     <string name="rec_deleteconfirm">Supprimer l\'enregistrement ?</string>
+    <string name="rec_deletemany">Supprimer %1$s enregistrements ?</string>
     <string name="rec_deltaoverdistance">Écart cellules selon la distance</string>
     <string name="rec_deltaovertime">Écart cellules dans le temps</string>
     <string name="rec_distance">Distance : %1$s</string>
@@ -270,6 +293,7 @@
     <string name="rec_playbackspeed">Vitesse</string>
     <string name="rec_saved">Enregistrés</string>
     <string name="rec_saved_info">Les enregistrements restent sur cet appareil. En partager un envoie le fichier uniquement là où vous le choisissez. Il contient le VIN du véhicule.</string>
+    <string name="rec_selected">%1$s sélectionné(s)</string>
     <string name="rec_sincestart">Historique depuis la connexion</string>
     <string name="rec_socoverdistance">SoC selon la distance</string>
     <string name="rec_socovertime">SoC dans le temps</string>

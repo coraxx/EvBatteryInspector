@@ -20,6 +20,10 @@ final class AppModel {
     var isDemo = false
     var snapshot: BatterySnapshot?
     var history: [Sample] = []
+    /// The charge of this session, running or just finished; nil once the car drives again.
+    var charge: ChargeSession?
+    /// The moments since the car last drove or drew power, so the list only ever holds one charge.
+    @ObservationIgnored private var chargeInputs: [ChargeInput] = []
     var accessories: [AccessoryInfo] = []
     var adapterName = ""
     var logTail: [String] = []
@@ -167,6 +171,8 @@ final class AppModel {
         notice = nil
         snapshot = nil
         history = []
+        chargeInputs = []
+        charge = nil
         scanResults = []
         report = nil
         pollingPaused = false
@@ -263,6 +269,7 @@ final class AppModel {
                     if summary.samples == 3 || summary.samples % 30 == 0 { saveLogPoint() }
                     history.append(Sample(next))
                     if history.count > 3000 { history.removeFirst(history.count - 3000) }
+                    trackCharge(next)
                     phase = .live
                     notice = nil
                     failures = 0
@@ -592,4 +599,15 @@ final class AppModel {
             return nil
         }
     }
+
+    /// Keeps the charge of this session up to date; driving or drawing power starts afresh.
+    private func trackCharge(_ s: BatterySnapshot) {
+        let input = ChargeInput(s)
+        if (input.speedKmh ?? 0) > ChargeAnalysis.movingKmh || (input.powerKW ?? 0) >= ChargeAnalysis.drainKW {
+            chargeInputs = []
+        }
+        chargeInputs.append(input)
+        charge = ChargeAnalysis.sessions(chargeInputs).last
+    }
+
 }

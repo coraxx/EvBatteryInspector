@@ -11,6 +11,9 @@ struct OverviewView: View {
                     StatusBar(showConnection: showConnection)
                     if let s = model.snapshot {
                         HeroCard(snapshot: s)
+                        if let charge = model.charge {
+                            ChargeCard(session: charge, live: true, fallbackCapacity: model.nominalKWh)
+                        }
                         StatRow(snapshot: s)
                         HeatmapCard(snapshot: s)
                     } else if model.isConnected, model.profileInfo.adapterOnly {

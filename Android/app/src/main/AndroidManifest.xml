@@ -45,6 +45,24 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
+        <!-- Android Auto: battery, cells and connection on the car screen. Point-of-interest is the
+             category Google lists for charging apps (the old CHARGING category is deprecated). -->
+        <service
+            android:name=".car.InspectorCarAppService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.POI" />
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <!-- The tab bar needs Car App API level 6. -->
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="6" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

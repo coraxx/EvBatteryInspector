@@ -1,23 +1,29 @@
 import Charts
 import SwiftUI
 
-/// The "Aufnahmen" tab: the running session on top, saved recordings below.
+/// The "Aufnahmen" tab: the running session on top, saved recordings below. "Select" marks
+/// several recordings to delete or share at once.
 struct RecordingsView: View {
     @Environment(AppModel.self) private var model
-    @State private var share: URL?
+    @State private var share: SharedFiles?
+    @State private var selecting = false
+    @State private var selection = Set<String>()
+    @State private var confirmDelete = false
 
     var body: some View {
         NavigationStack {
-            List {
-                Section(L.recCurrent) {
-                    NavigationLink {
-                        HistoryView()
-                    } label: {
-                        Label(model.history.isEmpty ? L.commonNoData : L.recSinceStart,
-                              systemImage: "chart.xyaxis.line")
+            List(selection: $selection) {
+                if !selecting {
+                    Section(L.recCurrent) {
+                        NavigationLink {
+                            HistoryView()
+                        } label: {
+                            Label(model.history.isEmpty ? L.commonNoData : L.recSinceStart,
+                                  systemImage: "chart.xyaxis.line")
+                        }
                     }
+                    .listRowBackground(Theme.card)
                 }
-                .listRowBackground(Theme.card)
 
                 Section {
                     if model.recordings.recordings.isEmpty {
@@ -30,12 +36,16 @@ struct RecordingsView: View {
                         } label: {
                             RecordingRow(meta: meta)
                         }
+                        .tag(meta.id)
                         .swipeActions(edge: .trailing) {
                             Button(L.commonDelete, systemImage: "trash", role: .destructive) { model.recordings.delete(meta) }
+                                .tint(.red)
                         }
                         .swipeActions(edge: .leading) {
-                            Button(L.commonShare, systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
-                                .tint(Theme.low)
+                            Button(L.commonShare, systemImage: "square.and.arrow.up") {
+                                if let url = model.recordings.exportURL(meta) { share = SharedFiles(urls: [url]) }
+                            }
+                            .tint(Theme.low)
                         }
                     }
                 } header: {
@@ -47,11 +57,51 @@ struct RecordingsView: View {
                 }
                 .listRowBackground(Theme.card)
             }
+            .environment(\.editMode, .constant(selecting ? .active : .inactive))
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle(L.recTitle)
-            .sheet(item: $share) { ShareSheet(url: $0) }
+            .navigationTitle(selecting ? L.recSelected(selection.count) : L.recTitle)
+            .toolbar {
+                if !model.recordings.recordings.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(selecting ? L.commonDone : L.commonSelect) {
+                            selecting.toggle()
+                            selection = []
+                        }
+                    }
+                }
+                if selecting {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(L.commonSelectAll) { selection = Set(model.recordings.recordings.map(\.id)) }
+                    }
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        Button(L.commonShare, systemImage: "square.and.arrow.up") {
+                            let urls = selected.compactMap { model.recordings.exportURL($0) }
+                            if !urls.isEmpty { share = SharedFiles(urls: urls) }
+                        }
+                        .disabled(selection.isEmpty)
+                        Spacer()
+                        Button(L.commonDelete, systemImage: "trash", role: .destructive) { confirmDelete = true }
+                            .tint(.red)
+                            .disabled(selection.isEmpty)
+                    }
+                }
+            }
+            .toolbar(selecting ? .hidden : .automatic, for: .tabBar)
+            .confirmationDialog(L.recDeleteMany(selection.count), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(L.commonDelete, role: .destructive) {
+                    for meta in selected { model.recordings.delete(meta) }
+                    selection = []
+                    selecting = false
+                }
+                Button(L.commonCancel, role: .cancel) {}
+            }
+            .sheet(item: $share) { ShareSheet(urls: $0.urls) }
         }
+    }
+
+    private var selected: [RecordingMeta] {
+        model.recordings.recordings.filter { selection.contains($0.id) }
     }
 }
 
@@ -68,6 +118,7 @@ private struct RecordingRow: View {
     private var summary: String {
         var parts: [String] = []
         if let a = meta.socStart, let b = meta.socEnd { parts.append("\(fmt(a, 0)) → \(fmt(b, 0)) %") }
+        if let kWh = meta.chargedKWh, kWh > 0 { parts.append("⚡︎ " + fmt(kWh, 1, "kWh")) }
         if let km = meta.distanceKm, km >= 0.1 { parts.append(fmt(km, 1, "km")) }
         if let delta = meta.maxDeltaMV { parts.append("max. Δ \(fmt(delta, 0)) mV") }
         return parts.joined(separator: " · ")
@@ -109,6 +160,7 @@ struct PlaybackView: View {
     @State private var energyKWh: Double?             // taken from the pack over the recording
     @State private var pins: HeatmapPins?
     @State private var trendShowsSOC = true
+    @State private var charges: [ChargeSession] = []
 
     private var index: Int { min(max(Int(position.rounded()), 0), max(snapshots.count - 1, 0)) }
     private var current: BatterySnapshot? { snapshots.isEmpty ? nil : snapshots[index] }
@@ -117,6 +169,9 @@ struct PlaybackView: View {
         ScrollView {
             VStack(spacing: 14) {
                 infoCard
+                ForEach(Array(charges.enumerated()), id: \.offset) { i, charge in
+                    ChargeCard(session: charge, onExport: { share = exportCSV(charge, number: i + 1) })
+                }
                 if let s = current {
                     HeroCard(snapshot: s)
                     StatRow(snapshot: s)
@@ -146,6 +201,7 @@ struct PlaybackView: View {
             kmFromSpeed = snapshots.contains { ($0.speedKmh ?? 0) > 0 }
             energyKWh = Self.energy(snapshots)
             pins = HeatmapPins(snapshots)
+            charges = ChargeAnalysis.sessions(snapshots.map(ChargeInput.init))
             loaded = true
         }
         .task(id: playing) {
@@ -184,6 +240,12 @@ struct PlaybackView: View {
     }
 
     private var totalKm: Double { distances.last ?? 0 }
+
+    /// The charge as a CSV file for sharing.
+    private func exportCSV(_ charge: ChargeSession, number: Int) -> URL? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(meta.id)-charge-\(number).csv")
+        return (try? ChargeAnalysis.csv(charge).write(to: url, atomically: true, encoding: .utf8)) == nil ? nil : url
+    }
     /// The odometer of older recordings only moves when a drive ends, which would draw the whole
     /// drive as one vertical step; those stay on a time axis.
     private var useKm: Bool { kmFromSpeed && totalKm >= 0.5 }
