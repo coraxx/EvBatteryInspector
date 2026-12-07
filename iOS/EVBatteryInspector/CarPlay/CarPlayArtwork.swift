@@ -140,7 +140,7 @@ private struct SOCGauge: View {
                     HStack(alignment: .firstTextBaseline, spacing: 1) {
                         Text(soc.map { String(Int($0.rounded())) } ?? "–")
                             .font(.system(size: side * 0.32, weight: .bold, design: .rounded))
-                        Text("%")
+                        Text(verbatim: "%")
                             .font(.system(size: side * 0.14, weight: .semibold, design: .rounded))
                             .foregroundStyle(.secondary)
                     }
@@ -190,7 +190,7 @@ private struct PowerGauge: View {
                     Text(kW.map { abs($0).formatted(.number.precision(.fractionLength(abs($0) < 10 ? 1 : 0))) } ?? "–")
                         .font(.system(size: side * 0.27, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                    Text("kW")
+                    Text(verbatim: "kW")
                         .font(.system(size: side * 0.12, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
                 }
@@ -349,7 +349,7 @@ private struct SpreadChart: View {
                     Text(deltaMV.map { String(Int($0.rounded())) } ?? "–")
                         .font(.system(size: h * 0.28, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                    Text("mV")
+                    Text(verbatim: "mV")
                         .font(.system(size: h * 0.12, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
                 }

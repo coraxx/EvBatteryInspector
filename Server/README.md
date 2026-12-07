@@ -42,8 +42,12 @@ empty.
 ## Running it
 
 The server runs behind a reverse proxy that handles HTTPS for `report.evbi.coraxx.net`. Docker
-publishes it on `127.0.0.1:8080` only (`HOST_PORT` in `.env`), so nothing but the proxy on the
-same machine can reach it.
+publishes it on port 8080 of every interface (`HOST_PORT` in `.env`), so a proxy on another
+machine can reach it too. The rate limit believes `X-Forwarded-For` only when the request comes
+from a private or local address (`TRUST_PROXY` in `.env` narrows that to the proxy's address), so
+a request sent to the port directly from the internet cannot fake its client address. To keep the
+port off the internet entirely, block it in the firewall or prefix it with `127.0.0.1:` in
+`compose.yaml`.
 
 ```bash
 git clone https://github.com/coraxx/EvBatteryInspector.git
@@ -55,7 +59,7 @@ docker compose up -d --build
 curl http://127.0.0.1:8080/health    # {"ok": true}
 ```
 
-Point the proxy at `http://127.0.0.1:8080` for `report.evbi.coraxx.net`. It must:
+Point the proxy at `http://<server>:8080` for `report.evbi.coraxx.net`. It must:
 
 - set `X-Forwarded-For` to the client address (most proxies do this by default); without it all
   clients share one rate limit,

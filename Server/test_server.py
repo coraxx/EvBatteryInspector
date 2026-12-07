@@ -95,6 +95,17 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(r.status, 200)
             self.assertEqual(r.read(), b"")
 
+    def test_trusted_proxy(self):
+        private = server.proxy_networks("1")
+        for peer in ["127.0.0.1", "192.168.1.10", "172.18.0.1", "10.0.0.5", "::1", "::ffff:192.168.1.10"]:
+            self.assertTrue(server.trusted_proxy(peer, private), peer)
+        for peer in ["8.8.8.8", "2a00:1450::1", "not an address"]:
+            self.assertFalse(server.trusted_proxy(peer, private), peer)
+        listed = server.proxy_networks("192.168.1.10, 172.16.0.0/12")
+        self.assertTrue(server.trusted_proxy("172.20.0.3", listed))
+        self.assertFalse(server.trusted_proxy("192.168.1.11", listed))
+        self.assertEqual(server.proxy_networks(""), [])
+
 
 if __name__ == "__main__":
     unittest.main()

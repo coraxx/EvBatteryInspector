@@ -11,14 +11,17 @@ Environment:
   GITHUB_REPO       owner/name, default coraxx/EvBatteryInspector
   ISSUE_LABELS      comma separated, default "car report" (empty for none)
   PORT              default 8080
-  TRUST_PROXY       1 when behind the reverse proxy: the client address for the rate limit then
-                    comes from X-Forwarded-For. Only set it if the port is not reachable directly.
+  TRUST_PROXY       where the reverse proxy connects from; only its X-Forwarded-For is believed
+                    for the rate limit. "1": any private or local address (LAN, Docker, this
+                    machine). Or a comma separated list of addresses and networks, for example
+                    "192.168.1.10" or "172.16.0.0/12". Empty: the header is ignored.
   LIMIT_PER_CLIENT  reports per client per hour, default 5
   LIMIT_TOTAL       reports in total per hour, default 60
   GITHUB_API        default https://api.github.com (the tests point it at a fake)
 """
 
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -41,7 +44,30 @@ GITHUB_REPO = os.environ.get("GITHUB_REPO", "coraxx/EvBatteryInspector").strip()
 GITHUB_API = os.environ.get("GITHUB_API", "https://api.github.com").rstrip("/")
 LABELS = [l.strip() for l in os.environ.get("ISSUE_LABELS", "car report").split(",") if l.strip()]
 PORT = int(os.environ.get("PORT", "8080"))
-TRUST_PROXY = os.environ.get("TRUST_PROXY", "") == "1"
+
+
+def proxy_networks(setting):
+    setting = setting.strip()
+    if setting == "1":
+        return "private"
+    return [ipaddress.ip_network(part.strip(), strict=False) for part in setting.split(",") if part.strip()]
+
+
+def trusted_proxy(peer, networks):
+    """Whether the connection comes from the reverse proxy. Someone reaching the port directly
+    from the internet could otherwise pick any address in X-Forwarded-For and skip the limit."""
+    try:
+        address = ipaddress.ip_address(peer)
+    except ValueError:
+        return False
+    if address.version == 6 and address.ipv4_mapped:
+        address = address.ipv4_mapped
+    if networks == "private":
+        return address.is_private or address.is_loopback or address.is_link_local
+    return any(address in network for network in networks)
+
+
+TRUST_PROXY = proxy_networks(os.environ.get("TRUST_PROXY", ""))
 LIMIT_PER_CLIENT = int(os.environ.get("LIMIT_PER_CLIENT", "5"))
 LIMIT_TOTAL = int(os.environ.get("LIMIT_TOTAL", "60"))
 
@@ -192,7 +218,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"error": str(e)})
 
         client = self.client_address[0]
-        if TRUST_PROXY:
+        if TRUST_PROXY and trusted_proxy(client, TRUST_PROXY):
             client = self.headers.get("X-Forwarded-For", client).split(",")[-1].strip()
         if not limits.allow(client):
             return self.reply(429, {"error": "too many reports, please try again later"})

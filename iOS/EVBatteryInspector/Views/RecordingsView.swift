@@ -78,7 +78,7 @@ private struct RecordingRow: View {
             HStack(spacing: 8) {
                 Text(meta.start.formatted(date: .abbreviated, time: .shortened)).font(.headline)
                 if meta.isDemo {
-                    Text("DEMO").font(.caption2.weight(.bold)).foregroundStyle(.black)
+                    Text(verbatim: "DEMO").font(.caption2.weight(.bold)).foregroundStyle(.black)
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(.yellow, in: Capsule())
                 }
@@ -165,7 +165,7 @@ struct PlaybackView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(meta.profileName).font(.headline)
-                    if meta.isDemo { Text("Demo").font(.caption).foregroundStyle(.yellow) }
+                    if meta.isDemo { Text(verbatim: "Demo").font(.caption).foregroundStyle(.yellow) }
                 }
                 Group {
                     Text(L.recVin(meta.vin ?? L.commonUnknown))
@@ -227,8 +227,8 @@ struct PlaybackView: View {
                         .font(.subheadline.weight(.semibold))
                     Spacer()
                     Picker(L.recValue, selection: $trendShowsSOC) {
-                        Text("SoC").tag(true)
-                        Text("Δ mV").tag(false)
+                        Text(verbatim: "SoC").tag(true)
+                        Text(verbatim: "Δ mV").tag(false)
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 120)
@@ -270,12 +270,12 @@ struct PlaybackView: View {
                     }
                 }
                 Spacer()
-                Text("\(index + 1) / \(snapshots.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Text(verbatim: "\(index + 1) / \(snapshots.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 Picker(L.recPlaybackSpeed, selection: $speed) {
-                    Text("1×").tag(1.0)
-                    Text("10×").tag(10.0)
-                    Text("60×").tag(60.0)
-                    Text("300×").tag(300.0)
+                    Text(verbatim: "1×").tag(1.0)
+                    Text(verbatim: "10×").tag(10.0)
+                    Text(verbatim: "60×").tag(60.0)
+                    Text(verbatim: "300×").tag(300.0)
                 }
                 .pickerStyle(.menu)
             }

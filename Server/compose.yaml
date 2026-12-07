@@ -6,10 +6,11 @@ services:
     env_file: .env
     environment:
       # The proxy passes the client address in X-Forwarded-For; the rate limit uses it (hashed,
-      # in memory only). Safe because the port below is reachable from this machine only.
-      TRUST_PROXY: "1"
+      # in memory only). Believed only from private and local addresses, so a direct request from
+      # the internet cannot fake it. Set TRUST_PROXY in .env to the proxy's address to narrow it.
+      TRUST_PROXY: "${TRUST_PROXY:-1}"
     ports:
-      - "127.0.0.1:${HOST_PORT:-8080}:8080"
+      - "${HOST_PORT:-8080}:8080"
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]

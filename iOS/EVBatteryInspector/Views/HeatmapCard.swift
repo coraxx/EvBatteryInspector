@@ -50,7 +50,7 @@ struct HeatmapCard: View {
                     Spacer()
                     if activeMode == .voltage, !values.isEmpty {
                         Picker(L.heatmapCellValues, selection: $showsDelta) {
-                            Text("mV").tag(false)
+                            Text(verbatim: "mV").tag(false)
                             Text(L.heatmapDeltaMedian).tag(true)
                         }
                         .pickerStyle(.segmented)
@@ -91,7 +91,7 @@ struct HeatmapCard: View {
                     selected = selected == index ? nil : index
                 } label: {
                     VStack(spacing: 0) {
-                        Text("\(index + 1)").font(.system(size: 8, weight: .medium)).opacity(0.65)
+                        Text(verbatim: "\(index + 1)").font(.system(size: 8, weight: .medium)).opacity(0.65)
                         Text(short(value, median: median)).font(.system(size: 10, weight: .semibold, design: .rounded)).monospacedDigit()
                             .minimumScaleFactor(0.7).lineLimit(1)
                     }
@@ -106,7 +106,7 @@ struct HeatmapCard: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(name(index)), \(long(value))")
+                .accessibilityLabel(Text(verbatim: "\(name(index)), \(long(value))"))
             }
         }
     }

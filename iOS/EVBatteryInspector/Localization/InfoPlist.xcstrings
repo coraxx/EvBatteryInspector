@@ -1,172 +1,196 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "NSBluetoothAlwaysUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplikace se připojuje k vašemu adaptéru OBD přes Bluetooth."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appen forbinder til din OBD-adapter via Bluetooth."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die App verbindet sich per Bluetooth mit deinem OBD-Adapter."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The app connects to your OBD adapter via Bluetooth."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La app se conecta a tu adaptador OBD por Bluetooth."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sovellus yhdistää OBD-adapteriisi Bluetoothin kautta."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'app se connecte à votre adaptateur OBD en Bluetooth."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'app si collega al tuo adattatore OBD via Bluetooth."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appen kobler seg til OBD-adapteren din via Bluetooth."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De app maakt via Bluetooth verbinding met je OBD-adapter."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplikacja łączy się z adapterem OBD przez Bluetooth."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A app liga-se ao seu adaptador OBD por Bluetooth."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appen ansluter till din OBD-adapter via Bluetooth."
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "EV Battery"
           }
         }
       }
     },
-    "NSLocalNetworkUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplikace se připojuje k vašemu adaptéru OBD Wi-Fi v místní síti."
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "EVBatteryInspector"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace se připojuje k vašemu adaptéru OBD přes Bluetooth."
           }
         },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appen forbinder til din Wi-Fi-OBD-adapter på det lokale netværk."
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen forbinder til din OBD-adapter via Bluetooth."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die App verbindet sich im lokalen Netzwerk mit deinem WLAN-OBD-Adapter."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App verbindet sich per Bluetooth mit deinem OBD-Adapter."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The app connects to your Wi-Fi OBD adapter on the local network."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app connects to your OBD adapter via Bluetooth."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La app se conecta a tu adaptador OBD Wi-Fi en la red local."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app se conecta a tu adaptador OBD por Bluetooth."
           }
         },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sovellus yhdistää Wi-Fi-OBD-adapteriisi paikallisverkossa."
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovellus yhdistää OBD-adapteriisi Bluetoothin kautta."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'app se connecte à votre adaptateur OBD Wi-Fi sur le réseau local."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app se connecte à votre adaptateur OBD en Bluetooth."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'app si collega al tuo adattatore OBD Wi-Fi nella rete locale."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app si collega al tuo adattatore OBD via Bluetooth."
           }
         },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appen kobler seg til Wi-Fi-OBD-adapteren din i det lokale nettverket."
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kobler seg til OBD-adapteren din via Bluetooth."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De app maakt in het lokale netwerk verbinding met je wifi-OBD-adapter."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app maakt via Bluetooth verbinding met je OBD-adapter."
           }
         },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aplikacja łączy się z adapterem OBD Wi-Fi w sieci lokalnej."
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja łączy się z adapterem OBD przez Bluetooth."
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A app liga-se ao seu adaptador OBD Wi-Fi na rede local."
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app liga-se ao seu adaptador OBD por Bluetooth."
           }
         },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appen ansluter till din Wi-Fi-OBD-adapter i det lokala nätverket."
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen ansluter till din OBD-adapter via Bluetooth."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace se připojuje k vašemu adaptéru OBD Wi-Fi v místní síti."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen forbinder til din Wi-Fi-OBD-adapter på det lokale netværk."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App verbindet sich im lokalen Netzwerk mit deinem WLAN-OBD-Adapter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app connects to your Wi-Fi OBD adapter on the local network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app se conecta a tu adaptador OBD Wi-Fi en la red local."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovellus yhdistää Wi-Fi-OBD-adapteriisi paikallisverkossa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app se connecte à votre adaptateur OBD Wi-Fi sur le réseau local."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app si collega al tuo adattatore OBD Wi-Fi nella rete locale."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kobler seg til Wi-Fi-OBD-adapteren din i det lokale nettverket."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app maakt in het lokale netwerk verbinding met je wifi-OBD-adapter."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja łączy się z adapterem OBD Wi-Fi w sieci lokalnej."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app liga-se ao seu adaptador OBD Wi-Fi na rede local."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen ansluter till din Wi-Fi-OBD-adapter i det lokala nätverket."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

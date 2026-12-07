@@ -111,7 +111,48 @@ def xcstrings(languages, entries, formatter):
         if entry.get("comment"):
             item["comment"] = entry["comment"]
         catalog["strings"][key] = item
-    return json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return xcode_json(catalog)
+
+
+def xcode_key(key):
+    """Xcode's order for catalog keys: case-insensitive, numbers by value (1, 10, 60, 300)."""
+    return [(0, int(t), "") if t.isdigit() else (1, 0, t.casefold()) for t in re.findall(r"\d+|\D+", key)]
+
+
+def xcode_json(value, indent=""):
+    """JSON exactly as Xcode saves a string catalog, so that opening the project in Xcode
+    rewrites nothing: " : " after keys, empty objects over two lines, no newline at the end."""
+    if isinstance(value, dict):
+        if not value:
+            return "{\n\n" + indent + "}"
+        inner = indent + "  "
+        items = [inner + json.dumps(k, ensure_ascii=False) + " : " + xcode_json(value[k], inner)
+                 for k in sorted(value, key=xcode_key)]
+        return "{\n" + ",\n".join(items) + "\n" + indent + "}"
+    if isinstance(value, list):
+        if not value:
+            return "[\n\n" + indent + "]"
+        inner = indent + "  "
+        return "[\n" + ",\n".join(inner + xcode_json(v, inner) for v in value) + "\n" + indent + "]"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def info_plist_catalog(languages, info_plist):
+    """The permission texts, plus the two bundle names Xcode adds from the build settings
+    (otherwise Xcode adds them on every build and the file shows up as changed)."""
+    text = xcstrings(languages, info_plist, lambda t: t)
+    catalog = json.loads(text)
+    project = (ROOT / "iOS/EVBatteryInspector.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+    display = re.search(r'INFOPLIST_KEY_CFBundleDisplayName = "?([^";]+)"?;', project)
+    extracted = {"CFBundleName": ("Bundle name", "EVBatteryInspector"),
+                 "CFBundleDisplayName": ("Bundle display name", display.group(1) if display else None)}
+    for key, (comment, value) in extracted.items():
+        if key in catalog["strings"] or value is None:
+            continue
+        catalog["strings"][key] = {
+            "comment": comment, "extractionState": "extracted_with_value",
+            "localizations": {"en": {"stringUnit": {"state": "new", "value": value}}}}
+    return xcode_json(catalog)
 
 
 def swift(strings):
@@ -210,7 +251,7 @@ def main():
     languages, strings, info_plist = load()
     files = {
         IOS_DIR / "Localizable.xcstrings": xcstrings(languages, strings, ios_format),
-        IOS_DIR / "InfoPlist.xcstrings": xcstrings(languages, info_plist, lambda t: t),
+        IOS_DIR / "InfoPlist.xcstrings": info_plist_catalog(languages, info_plist),
         IOS_DIR / "L.swift": swift(strings),
     }
     files[ANDROID_L] = kotlin(strings)

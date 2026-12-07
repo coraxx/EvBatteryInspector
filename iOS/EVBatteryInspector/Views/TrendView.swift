@@ -82,7 +82,7 @@ struct TrendView: View {
                     HStack(spacing: 8) {
                         Text(vehicle.name).font(.headline)
                         if vehicle.isDemo {
-                            Text("DEMO").font(.caption2.weight(.bold)).foregroundStyle(.black)
+                            Text(verbatim: "DEMO").font(.caption2.weight(.bold)).foregroundStyle(.black)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(.yellow, in: Capsule())
                         }
@@ -206,7 +206,7 @@ private struct TrendChart: View {
                     Text(unit.isEmpty ? title : "\(title) (\(unit))").font(.subheadline.weight(.semibold))
                     Spacer()
                     if let hit {
-                        Text("\(fmt(hit.y, digits, unit)) · \(overTime ? hit.date.formatted(date: .abbreviated, time: .omitted) : fmt(hit.km, 0, "km"))")
+                        Text(verbatim: "\(fmt(hit.y, digits, unit)) · \(overTime ? hit.date.formatted(date: .abbreviated, time: .omitted) : fmt(hit.km, 0, "km"))")
                             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     } else if let last = entries.last {
                         Text(fmt(last.y, digits, unit)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)

@@ -43,5 +43,6 @@ case $MODE in
             echo "OK: the shortened long report matches Tools/replay/report-expected-long.sha256."
           else
             echo "The long report (raw lines x3000) differs from Tools/replay/report-expected-long.sha256"; exit 1
-          fi ;;
+          fi
+          python3 Tools/readme-badges.py --check || exit 1 ;;
 esac
