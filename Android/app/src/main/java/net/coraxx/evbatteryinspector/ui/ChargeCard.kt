@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,8 +43,8 @@ fun ChargeCard(
     /** Usable capacity to estimate times with when the car does not report one. */
     fallbackCapacity: Double? = null,
     onExport: (() -> Unit)? = null,
-    /** Ends the charge mode; shown while a charge-mode charge runs. */
-    onEnd: (() -> Unit)? = null,
+    /** The charge mode's target: its time is estimated instead of 80 %. */
+    target: Double? = null,
 ) {
     var curve by remember { mutableIntStateOf(0) }   // 0 power, 1 temperature, 2 cell spread
     Card {
@@ -58,7 +57,7 @@ fun ChargeCard(
                 InfoButton(L.chargeInfo)
             }
             val range = "${timeShort(session.start)} – ${timeShort(session.end)}" +
-                if (session.marked) " · ${L.chargeModeTag}" else ""
+                (session.mark?.let { m -> listOfNotNull(m.kind?.uppercase(), m.place, L.chargeModeTag).joinToString("") { " · $it" } } ?: "")
             Text(if (!live && session.ongoing) "$range · ${L.chargeCutOff}" else range,
                 color = Theme.secondary, style = MaterialTheme.typography.bodyMedium)
 
@@ -68,11 +67,12 @@ fun ChargeCard(
                 L.valueTemperature, "${fmt(session.tempStart, 0)} → ${fmt(session.tempEnd, 0, "°C")}")
 
             if (live && session.ongoing) {
-                val to80 = session.minutesTo(80.0, fallbackCapacity)
+                val first = target?.let { if (it < 100) it else 80.0 } ?: 80.0
+                val to80 = session.minutesTo(first, fallbackCapacity)
                 val to100 = session.minutesTo(100.0, fallbackCapacity)
                 if (to80 != null || to100 != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        StatPair(L.chargeTo("80 %"), to80?.let { "≈ " + minutesText(it) } ?: "–",
+                        StatPair(L.chargeTo("${first.toInt()} %"), to80?.let { "≈ " + minutesText(it) } ?: "–",
                             L.chargeTo("100 %"), to100?.let { "≈ " + minutesText(it) } ?: "–")
                         Text(L.chargeEstimate, color = Theme.tertiary, style = MaterialTheme.typography.bodySmall)
                     }
@@ -114,13 +114,7 @@ fun ChargeCard(
                     Text(L.chargeExport)
                 }
             }
-            if (onEnd != null && live && session.marked && session.ongoing) {
-                TextButton(onClick = onEnd) {
-                    Icon(Icons.Filled.StopCircle, null)
-                    Spacer(Modifier.width(6.dp))
-                    Text(L.chargeModeEnd, fontWeight = FontWeight.SemiBold)
-                }
-            }
+
         }
     }
 }

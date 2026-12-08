@@ -36,6 +36,7 @@ import net.coraxx.evbatteryinspector.model.RecordingStore
 import net.coraxx.evbatteryinspector.model.Sample
 import net.coraxx.evbatteryinspector.model.SessionSummary
 import net.coraxx.evbatteryinspector.model.fileStamp
+import net.coraxx.evbatteryinspector.model.fmt
 import net.coraxx.evbatteryinspector.model.hex
 import net.coraxx.evbatteryinspector.model.isoDate
 import net.coraxx.evbatteryinspector.model.plain
@@ -55,6 +56,7 @@ import net.coraxx.evbatteryinspector.vehicles.AdapterOnlyProfile
 import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
 import net.coraxx.evbatteryinspector.vehicles.VehicleProfile
 import java.io.File
+import kotlin.math.roundToInt
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -97,7 +99,20 @@ object AppModel {
     var chargeModeSince by mutableStateOf<Long?>(null)
         private set
     /** The charge mode stretches belonging to [chargeInputs]. */
-    private val chargeMarks = mutableListOf<ChargeMark>()
+    private val chargeMarks = mutableStateListOf<ChargeMark>()
+    /** The mark of the running charge mode. */
+    val activeChargeMark: ChargeMark? get() = if (chargeModeSince == null) null else chargeMarks.lastOrNull()
+    /**
+     * Charge mode: tell the user at this state of charge (%), and when the power falls below
+     * [chargeAlarmKW] (0 = off). Kept for the next charge.
+     */
+    var chargeTarget by mutableDoubleStateOf(80.0)
+    var chargeAlarmKW by mutableDoubleStateOf(0.0)
+    private var targetNotified = false
+    private var alarmNotified = false
+    private var belowAlarmSince: Double? = null
+    private var serviceText: String? = null
+    private var serviceTextTime = 0L
     var pairedDevices by mutableStateOf(listOf<PairedDevice>())
     val logTail = mutableStateListOf<String>()
     var pollingPaused by mutableStateOf(false)
@@ -170,6 +185,8 @@ object AppModel {
         bleName = prefs.getString("bleName", "") ?: ""
         wifiHost = prefs.getString("wifiHost", "192.168.0.10") ?: "192.168.0.10"
         wifiPort = prefs.getInt("wifiPort", 35000)
+        chargeTarget = prefs.getFloat("chargeTarget", 80f).toDouble()
+        chargeAlarmKW = prefs.getFloat("chargeAlarmKW", 0f).toDouble()
         recordings = RecordingStore(baseDir)
         garage = GarageStore(baseDir)
         garage.importRecordings(recordings) { ProfileInfo.find(it) }
@@ -207,6 +224,8 @@ object AppModel {
             .putString("bleName", bleName)
             .putString("wifiHost", wifiHost)
             .putInt("wifiPort", wifiPort)
+            .putFloat("chargeTarget", chargeTarget.toFloat())
+            .putFloat("chargeAlarmKW", chargeAlarmKW.toFloat())
             .apply()
     }
 
@@ -377,6 +396,64 @@ object AppModel {
         }
         chargeInputs += input
         charge = ChargeAnalysis.sessions(chargeInputs, chargeMarks).lastOrNull()
+        checkChargeMode()
+    }
+
+    /** Suggests AC or DC once current flows and tells the user about the target and the power alert. */
+    private fun checkChargeMode() {
+        if (chargeModeSince == null) return
+        val c = charge?.takeIf { it.marked && it.ongoing } ?: return
+        val last = c.points.lastOrNull() ?: return
+        if (c.mark?.kind == null) ChargeAnalysis.suggestedKind(c)?.let { kind -> updateChargeMark { it.copy(kind = kind) } }
+        val status = "${fmt(c.socEnd, 0, "%")} · ${fmt(c.nowKW, 1, "kW")}"
+        val start = c.socStart
+        val soc = c.socEnd
+        if (!targetNotified && start != null && soc != null && start < chargeTarget && soc >= chargeTarget) {
+            targetNotified = true
+            notify(L.chargeNotifyTarget("${chargeTarget.toInt()} %"), status)
+        }
+        // Once the power was above the alert, it must stay below it for half a minute.
+        if (chargeAlarmKW > 0 && !alarmNotified && (c.maxKW ?: 0.0) > chargeAlarmKW) {
+            if ((c.nowKW ?: 0.0) < chargeAlarmKW) {
+                val since = belowAlarmSince ?: last.time
+                belowAlarmSince = since
+                if (last.time - since >= 30) {
+                    alarmNotified = true
+                    notify(L.chargeNotifyPower("${chargeAlarmKW.toInt()} kW"), status)
+                }
+            } else {
+                belowAlarmSince = null
+            }
+        }
+        // The session notification shows the charge, at most every 10 seconds.
+        val to = c.minutesTo(chargeTarget, nominalKWh)?.let { " · ${L.chargeTo("${chargeTarget.toInt()} %")} ≈ ${it.roundToInt()} min" } ?: ""
+        val text = status + to
+        val now = System.currentTimeMillis()
+        if (text != serviceText && now - serviceTextTime >= 10_000) {
+            serviceText = text
+            serviceTextTime = now
+            SessionService.update(context, text)
+        }
+    }
+
+    private fun notify(title: String, body: String) {
+        log("# Notification: $title")
+        SessionService.alert(context, title, body)
+    }
+
+    fun setChargeKind(kind: String?) = updateChargeMark { it.copy(kind = kind) }
+
+    fun setChargePlace(place: String) {
+        val name = place.trim().take(60)
+        updateChargeMark { it.copy(place = name.ifEmpty { null }) }
+    }
+
+    private fun updateChargeMark(change: (ChargeMark) -> ChargeMark) {
+        if (chargeModeSince == null || chargeMarks.isEmpty()) return
+        val mark = change(chargeMarks.last())
+        chargeMarks[chargeMarks.size - 1] = mark
+        recorder?.updateChargeMark(mark)
+        charge = ChargeAnalysis.sessions(chargeInputs, chargeMarks).lastOrNull()
     }
 
     // Charge mode
@@ -389,6 +466,9 @@ object AppModel {
         if (phase != Phase.Live || chargeModeSince != null || profileInfo.adapterOnly) return
         val now = System.currentTimeMillis()
         chargeModeSince = now
+        targetNotified = false
+        alarmNotified = false
+        belowAlarmSince = null
         chargeMarks += ChargeMark(now / 1000.0)
         recorder?.startChargeMark(now)
         log("# Charge mode started")
@@ -400,6 +480,8 @@ object AppModel {
         val now = System.currentTimeMillis()
         chargeModeSince = null
         if (chargeMarks.isNotEmpty()) chargeMarks[chargeMarks.size - 1] = chargeMarks.last().copy(end = now / 1000.0)
+        serviceText = null
+        if (sessionActive) SessionService.update(context, null)
         recorder?.endChargeMark(now)
         log("# Charge mode $reason")
         charge = ChargeAnalysis.sessions(chargeInputs, chargeMarks).lastOrNull()

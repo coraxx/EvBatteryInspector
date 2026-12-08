@@ -44,15 +44,7 @@ class SessionService : Service() {
                     description = L.serviceChannelInfo
                 })
         }
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val notification: Notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("EV Battery Inspector")
-            .setContentText(L.serviceText)
-            .setOngoing(true)
-            .setContentIntent(open)
-            .build()
+        val notification = sessionNotification(this, null)
         try {
             ServiceCompat.startForeground(
                 this, 1, notification,
@@ -87,6 +79,52 @@ class SessionService : Service() {
 
     companion object {
         private const val CHANNEL = "session"
+        private const val ALERT_CHANNEL = "charge"
+        private var alertID = 100
+
+        private fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+        /** The quiet notification of the running session; [text] replaces the default line (charge mode). */
+        private fun sessionNotification(context: Context, text: String?): Notification =
+            NotificationCompat.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(if (text == null) "EV Battery Inspector" else L.chargeModeTag)
+                .setContentText(text ?: L.serviceText)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(openApp(context))
+                .build()
+
+        private fun mayNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+
+        /** Shows the charge in the session notification, or the default line again with null. */
+        fun update(context: Context, text: String?) {
+            if (!running || !mayNotify(context)) return
+            context.getSystemService(NotificationManager::class.java).notify(1, sessionNotification(context, text))
+        }
+
+        /** A notification that sounds: charge target reached or the power fell. */
+        fun alert(context: Context, title: String, text: String) {
+            if (!mayNotify(context)) return
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                manager.createNotificationChannel(
+                    NotificationChannel(ALERT_CHANNEL, L.chargeChannel, NotificationManager.IMPORTANCE_HIGH).apply {
+                        description = L.chargeChannelInfo
+                    })
+            }
+            manager.notify(alertID++, NotificationCompat.Builder(context, ALERT_CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(context))
+                .build())
+        }
         private var running = false
         private var starting = false
         private var stopRequested = false

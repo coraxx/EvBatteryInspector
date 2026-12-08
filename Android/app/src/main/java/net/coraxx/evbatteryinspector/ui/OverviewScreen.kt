@@ -2,6 +2,21 @@ package net.coraxx.evbatteryinspector.ui
 
 import net.coraxx.evbatteryinspector.i18n.L
 import androidx.compose.foundation.Canvas
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.StopCircle
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.outlined.CarRepair
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,10 +71,14 @@ fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit, openRep
         val s = model.snapshot
         if (s != null) {
             item { HeroCard(s) }
+            if (model.isConnected && model.chargeModeSince != null) item { ChargeModeCard() }
             AppModel.charge?.let { charge ->
-                item { ChargeCard(charge, live = true, fallbackCapacity = AppModel.nominalKWh, onEnd = { AppModel.endChargeMode() }) }
+                item {
+                    ChargeCard(charge, live = true, fallbackCapacity = AppModel.nominalKWh,
+                        target = if (model.chargeModeSince != null) model.chargeTarget else null)
+                }
             }
-            if (model.isConnected) item { ChargeModeCard() }
+            if (model.isConnected && model.chargeModeSince == null) item { ChargeModeCard() }
             item { StatRow(s) }
             item { HeatmapCard(s) }
         } else if (model.isConnected && model.profileInfo.adapterOnly) {
@@ -70,16 +89,21 @@ fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit, openRep
     }
 }
 
-/** Starts the charge mode, or ends it while its charge is not shown yet (the moment after the tap). */
+/** Starts the charge mode; while it runs, its settings and the end. */
 @Composable
 private fun ChargeModeCard() {
     val model = AppModel
     val charge = model.charge
-    if (model.chargeModeSince == null) {
+    val mark = model.activeChargeMark
+    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    if (mark == null) {
         Card {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { model.startChargeMode() }, modifier = Modifier.weight(1f, fill = false)) {
+                    TextButton(onClick = {
+                        if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        model.startChargeMode()
+                    }, modifier = Modifier.weight(1f, fill = false)) {
                         Icon(Icons.Filled.Bolt, null, tint = Theme.accent)
                         Spacer(Modifier.width(6.dp))
                         Text(L.chargeModeStart, color = Theme.accent, fontWeight = FontWeight.SemiBold)
@@ -90,13 +114,72 @@ private fun ChargeModeCard() {
                 Text(L.chargeModeHint, color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
             }
         }
-    } else if (!(charge != null && charge.marked && charge.ongoing)) {
-        Card {
+        return
+    }
+    var place by remember(mark.start) { mutableStateOf(mark.place ?: "") }
+    Card {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(color = Theme.accent, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(10.dp))
-                Text(L.chargeWaiting, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                TextButton(onClick = { model.endChargeMode() }) { Text(L.chargeModeEnd) }
+                Icon(Icons.Filled.Bolt, null, tint = Theme.accent)
+                Spacer(Modifier.width(8.dp))
+                Text(L.chargeModeTag, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f))
+                InfoButton(L.chargeSettingsInfo)
+            }
+            if (!(charge != null && charge.marked && charge.ongoing)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(color = Theme.accent, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(L.chargeWaiting, color = Theme.secondary, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            ChoiceRow(L.chargeTarget, "${model.chargeTarget.toInt()} %",
+                listOf(50, 60, 70, 80, 90, 100).map { "$it %" to it.toDouble() }) {
+                model.chargeTarget = it
+                model.saveSettings()
+            }
+            ChoiceRow(L.chargeAlarm, if (model.chargeAlarmKW > 0) "< ${model.chargeAlarmKW.toInt()} kW" else L.chargeAlarmOff,
+                listOf(L.chargeAlarmOff to 0.0) + listOf(5, 10, 20, 30, 50, 100).map { "< $it kW" to it.toDouble() }) {
+                model.chargeAlarmKW = it
+                model.saveSettings()
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(L.chargeKind, modifier = Modifier.weight(1f))
+                SingleChoiceSegmentedButtonRow(Modifier.width(140.dp)) {
+                    listOf("ac", "dc").forEachIndexed { i, kind ->
+                        SegmentedButton(mark.kind == kind, { model.setChargeKind(kind) }, SegmentedButtonDefaults.itemShape(i, 2),
+                            colors = segmentColors, icon = {}) { Text(kind.uppercase()) }
+                    }
+                }
+            }
+            OutlinedTextField(place, {
+                place = it
+                model.setChargePlace(it)
+            }, singleLine = true, label = { Text(L.chargePlace) }, modifier = Modifier.fillMaxWidth())
+            TextButton(onClick = { model.endChargeMode() }) {
+                Icon(Icons.Filled.StopCircle, null)
+                Spacer(Modifier.width(6.dp))
+                Text(L.chargeModeEnd, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/** A label with the chosen value; tapping opens the choices. */
+@Composable
+private fun ChoiceRow(label: String, value: String, options: List<Pair<String, Double>>, onPick: (Double) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.weight(1f))
+        Box {
+            TextButton(onClick = { open = true }) { Text(value) }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                options.forEach { (text, v) ->
+                    DropdownMenuItem(text = { Text(text) }, onClick = {
+                        onPick(v)
+                        open = false
+                    })
+                }
             }
         }
     }

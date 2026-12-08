@@ -2,6 +2,7 @@ import ExternalAccessory
 import Foundation
 import Observation
 import UIKit
+import UserNotifications
 
 @MainActor
 @Observable
@@ -29,7 +30,21 @@ final class AppModel {
     /// instead of the session ending.
     var chargeModeSince: Date?
     /// The charge mode stretches belonging to [chargeInputs].
-    @ObservationIgnored private var chargeMarks: [ChargeMark] = []
+    private(set) var chargeMarks: [ChargeMark] = []
+    /// The mark of the running charge mode.
+    var activeChargeMark: ChargeMark? { chargeModeSince == nil ? nil : chargeMarks.last }
+    /// Charge mode: tell the user at this state of charge (%), and when the power falls below
+    /// [chargeAlarmKW] (0 = off). Kept for the next charge.
+    var chargeTarget: Double = UserDefaults.standard.object(forKey: "chargeTarget") as? Double ?? 80 {
+        didSet { UserDefaults.standard.set(chargeTarget, forKey: "chargeTarget") }
+    }
+    var chargeAlarmKW: Double = UserDefaults.standard.double(forKey: "chargeAlarmKW") {
+        didSet { UserDefaults.standard.set(chargeAlarmKW, forKey: "chargeAlarmKW") }
+    }
+    @ObservationIgnored private var targetNotified = false
+    @ObservationIgnored private var alarmNotified = false
+    @ObservationIgnored private var belowAlarmSince: Double?
+    @ObservationIgnored private let notificationPresenter = NotificationPresenter()
     var accessories: [AccessoryInfo] = []
     var adapterName = ""
     var logTail: [String] = []
@@ -143,6 +158,7 @@ final class AppModel {
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
     init() {
+        UNUserNotificationCenter.current().delegate = notificationPresenter
         EAAccessoryManager.shared().registerForLocalNotifications()
         for name in [NSNotification.Name.EAAccessoryDidConnect, .EAAccessoryDidDisconnect] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -636,6 +652,58 @@ final class AppModel {
         }
         chargeInputs.append(input)
         charge = ChargeAnalysis.sessions(chargeInputs, marks: chargeMarks).last
+        checkChargeMode()
+    }
+
+    /// Suggests AC or DC once current flows and tells the user about the target and the power alert.
+    private func checkChargeMode() {
+        guard chargeModeSince != nil, let c = charge, c.marked, c.ongoing, let last = c.points.last else { return }
+        if c.mark?.kind == nil, let kind = ChargeAnalysis.suggestedKind(c) {
+            updateChargeMark { $0.kind = kind }
+        }
+        let status = "\(fmt(c.socEnd, 0, "%")) · \(fmt(c.nowKW, 1, "kW"))"
+        if !targetNotified, let start = c.socStart, let soc = c.socEnd, start < chargeTarget, soc >= chargeTarget {
+            targetNotified = true
+            notify(L.chargeNotifyTarget("\(Int(chargeTarget)) %"), status)
+        }
+        // Once the power was above the alert, it must stay below it for half a minute.
+        if chargeAlarmKW > 0, !alarmNotified, (c.maxKW ?? 0) > chargeAlarmKW {
+            if (c.nowKW ?? 0) < chargeAlarmKW {
+                let since = belowAlarmSince ?? last.time
+                belowAlarmSince = since
+                if last.time - since >= 30 {
+                    alarmNotified = true
+                    notify(L.chargeNotifyPower("\(Int(chargeAlarmKW)) kW"), status)
+                }
+            } else {
+                belowAlarmSince = nil
+            }
+        }
+    }
+
+    private func notify(_ title: String, _ body: String) {
+        log("# Notification: \(title)")
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
+    }
+
+    func setChargeKind(_ kind: String?) {
+        updateChargeMark { $0.kind = kind }
+    }
+
+    func setChargePlace(_ place: String) {
+        let name = String(place.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+        updateChargeMark { $0.place = name.isEmpty ? nil : name }
+    }
+
+    private func updateChargeMark(_ change: (inout ChargeMark) -> Void) {
+        guard chargeModeSince != nil, !chargeMarks.isEmpty else { return }
+        change(&chargeMarks[chargeMarks.count - 1])
+        recorder?.updateChargeMark(chargeMarks[chargeMarks.count - 1])
+        charge = ChargeAnalysis.sessions(chargeInputs, marks: chargeMarks).last
     }
 
     // MARK: - Charge mode
@@ -646,6 +714,10 @@ final class AppModel {
         guard isConnected, chargeModeSince == nil, !profileInfo.adapterOnly else { return }
         let now = Date()
         chargeModeSince = now
+        targetNotified = false
+        alarmNotified = false
+        belowAlarmSince = nil
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         chargeMarks.append(ChargeMark(start: now.timeIntervalSince1970))
         recorder?.startChargeMark(now)
         log("# Charge mode started")
@@ -664,4 +736,12 @@ final class AppModel {
         charge = ChargeAnalysis.sessions(chargeInputs, marks: chargeMarks).last
     }
 
+}
+
+/// Shows the charge mode's notifications also while the app is open.
+final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
+    }
 }

@@ -16,7 +16,9 @@
 
 A free, open-source app for iPhone and Android that reads the high-voltage battery of an electric
 car through an OBD-II adapter: every cell voltage, temperature sensor, state of health, capacity,
-current and charge level, live and as recordings over time.
+current and charge level, live and as recordings over time. Charges are found automatically, or
+recorded from plugging in to unplugging with "Start charge", with the charging curve, a target and
+a power alert.
 
 - **Free, no ads, no account, no tracking.** The app collects no data. See [PRIVACY.md](PRIVACY.md).
 - **Open source** under the [MIT licence](LICENSE).

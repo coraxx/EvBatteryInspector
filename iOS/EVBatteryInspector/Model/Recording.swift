@@ -327,6 +327,15 @@ final class Recorder {
         checkpoint()
     }
 
+    /// The user changed the charge type or the charger name of a mark.
+    func updateChargeMark(_ mark: ChargeMark) {
+        guard var marks = meta.chargeMarks, let i = marks.lastIndex(where: { $0.start == mark.start }) else { return }
+        marks[i].kind = mark.kind
+        marks[i].place = mark.place
+        meta.chargeMarks = marks
+        checkpoint()
+    }
+
     /// Writes the description so far, for when iOS may stop the app without warning.
     func checkpoint() {
         if meta.samples > 0 { store.save(meta) }

@@ -72,8 +72,12 @@
     <string name="ble_unauthorized">De app mag Bluetooth niet gebruiken. Sta het toe in Instellingen › EV Battery.</string>
     <string name="ble_unsupported">Dit apparaat heeft geen Bluetooth LE.</string>
     <string name="bt_connectfailed">Verbinding met %1$s mislukt. Adapter ingestoken, contact aan? (%2$s)</string>
+    <string name="charge_alarm">Melding</string>
+    <string name="charge_alarmoff">Uit</string>
     <string name="charge_average">Gemiddeld</string>
     <string name="charge_axistemp">Temperatuur</string>
+    <string name="charge_channel">Laden</string>
+    <string name="charge_channelinfo">Laaddoel bereikt of laadvermogen gedaald (laadmodus).</string>
     <string name="charge_curve">Laadcurve</string>
     <string name="charge_cutoff">Laadde nog toen de opname stopte</string>
     <string name="charge_duration">Duur</string>
@@ -82,16 +86,23 @@
     <string name="charge_export">Exporteren als CSV</string>
     <string name="charge_finished">Laden klaar</string>
     <string name="charge_info" formatted="false">Een laadsessie wordt herkend als de accu minstens drie minuten vermogen opneemt terwijl de auto stilstaat (snelheid 0, kilometerstand gelijk) en er tussendoor niets wordt afgenomen. Recuperatie tijdens het rijden telt dus niet. Geeft de auto geen snelheid of kilometerstand, dan moet het vermogen ook gelijkmatig zijn. De energie wordt aan de accu gemeten (spanning × stroom), dus laadverliezen zitten er niet in; de laadpaal rekent iets meer. De curve toont laadvermogen, warmste sensor of celspreiding tegen de laadtoestand. De tijden tot 80 % en 100 % zijn schattingen bij het huidige vermogen; de meeste auto\'s laden bovenin langzamer.</string>
+    <string name="charge_kind">Soort</string>
     <string name="charge_modeend">Laadsessie beëindigen</string>
     <string name="charge_modehint">Legt de hele laadsessie vast, vanaf het insteken.</string>
     <string name="charge_modeinfo">Tik vóór het insteken. Alles daarna telt als één laadsessie tot je op ‘Laadsessie beëindigen’ tikt: de waarden bij het insteken, het opstarten van de laadpaal, pauzes van elke lengte (bijv. een herstart van de paal) en korte laadbeurten. Het scherm blijft aan, en als de auto een tijd niet antwoordt, blijft de app vragen in plaats van de sessie te beëindigen. Wegrijden beëindigt de laadmodus. Ook zonder herkent de app laadsessies zelf.</string>
     <string name="charge_modestart">Laadsessie starten</string>
     <string name="charge_modetag">Laadmodus</string>
+    <string name="charge_notifypower">Laadvermogen onder %1$s</string>
+    <string name="charge_notifytarget">Laaddoel %1$s bereikt</string>
     <string name="charge_now">Laadt nu</string>
     <string name="charge_peak">Piek</string>
+    <string name="charge_place">Naam van de laadpaal (optioneel)</string>
+    <string name="charge_settingsinfo">Doel: een melding zodra de laadtoestand het bereikt. Melding: een melding als het laadvermogen een halve minuut onder deze waarde blijft nadat het erboven lag, bijv. om bij een snellader op tijd verder te rijden of als de paal stopt. Soort: AC of DC, na een minuut voorgesteld op basis van het vermogen. De naam van de laadpaal is optioneel en blijft met de opname op de telefoon.</string>
+    <string name="charge_target">Doel</string>
     <string name="charge_title">Laadsessie</string>
     <string name="charge_to">Tot %1$s</string>
     <string name="charge_waiting">Wacht op stroom</string>
+    <string name="charge_wifihint">Met wifi-adapter alleen als de app open is.</string>
     <string name="common_back">Terug</string>
     <string name="common_cancel">Annuleren</string>
     <string name="common_date">Datum</string>

@@ -7,7 +7,8 @@ rec-fixture-nospeed: no speed or odometer. A long descent with jumpy recuperatio
   then a steady AC charge that is still going when the recording ends. Expected: one ongoing charge.
 rec-fixture-marked: charge mode (chargeMarks). Parked, warming the pack, mark, plug in, a DC charge
   with a 200-second pause (longer than the automatic search allows), unplug, end of the mark; then an
-  unmarked AC charge and a drive. Expected: one marked charge from the mark on, one found charge.
+  unmarked AC charge and a drive. The mark carries type and charger name. Expected: one marked
+  charge from the mark on, one found charge.
 rec-fixture-late: an AC charge running for five minutes before the mark, which never ends (app
   stopped). Expected: one marked charge from the first charging moment, cut off.
 Run again only to change the fixtures; then update Tools/replay/charge-expected.txt with run.sh expect.
@@ -36,7 +37,8 @@ def write(name, rows, marks=None):
     meta = {"id": name, "profileID": "ec3", "profileName": "Test fixture", "isDemo": False,
             "start": "2026-12-01T10:00:00Z", "end": "2026-12-01T11:00:00Z", "samples": len(rows), "cellCount": 8}
     if marks is not None:
-        meta["chargeMarks"] = [{"start": START + a} | ({} if b is None else {"end": START + b}) for a, b in marks]
+        meta["chargeMarks"] = [{"start": START + m[0]} | ({} if m[1] is None else {"end": START + m[1]}) | (m[2] if len(m) > 2 else {})
+                               for m in marks]
     (HERE / f"{name}.meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 # 1: drive, DC charge, descent
@@ -115,7 +117,7 @@ km = 2000.0
 for t in range(2400, 2600):                  # driving off
     km += 50 / 3600
     rows.append(sample(t, 15.0, soc, temp, 12, 50.0, int(km) if int(km) != 2000 else None))
-write("rec-fixture-marked", rows, marks=[(290, 1560)])
+write("rec-fixture-marked", rows, marks=[(290, 1560, {"kind": "dc", "place": "Test, station"})])
 
 # 4: charge mode started late, never ended
 rows, soc, temp = [], 55.0, 15.0

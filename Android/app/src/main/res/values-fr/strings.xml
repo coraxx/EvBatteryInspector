@@ -72,8 +72,12 @@
     <string name="ble_unauthorized">L\'app n\'a pas accès au Bluetooth. Autorisez-le dans Réglages › EV Battery.</string>
     <string name="ble_unsupported">Cet appareil ne gère pas le Bluetooth LE.</string>
     <string name="bt_connectfailed">Échec de la connexion à %1$s. Adaptateur branché, contact mis ? (%2$s)</string>
+    <string name="charge_alarm">Alerte</string>
+    <string name="charge_alarmoff">Désactivée</string>
     <string name="charge_average">Moyenne</string>
     <string name="charge_axistemp">Température</string>
+    <string name="charge_channel">Recharge</string>
+    <string name="charge_channelinfo">Objectif atteint ou puissance de charge en baisse (mode recharge).</string>
     <string name="charge_curve">Courbe de recharge</string>
     <string name="charge_cutoff">Encore en charge à la fin de l\'enregistrement</string>
     <string name="charge_duration">Durée</string>
@@ -82,16 +86,23 @@
     <string name="charge_export">Exporter en CSV</string>
     <string name="charge_finished">Recharge terminée</string>
     <string name="charge_info" formatted="false">Une recharge est reconnue lorsque la batterie absorbe de la puissance pendant au moins trois minutes alors que la voiture est à l\'arrêt (vitesse 0, compteur inchangé) et que rien n\'est prélevé entre-temps. La récupération en roulant ne compte donc pas. Si la voiture ne fournit ni vitesse ni kilométrage, la puissance doit aussi être stable. L\'énergie est mesurée à la batterie (tension × courant) : les pertes du chargeur ne sont pas comprises et la borne facture un peu plus. La courbe montre la puissance de charge, le capteur le plus chaud ou l\'écart des cellules en fonction de l\'état de charge. Les durées jusqu\'à 80 % et 100 % sont des estimations à la puissance actuelle ; la plupart des voitures ralentissent vers le haut.</string>
+    <string name="charge_kind">Type</string>
     <string name="charge_modeend">Terminer la recharge</string>
     <string name="charge_modehint">Enregistre toute la recharge, dès le branchement.</string>
     <string name="charge_modeinfo">Touchez avant de brancher. Tout ce qui suit compte comme une seule recharge jusqu\'à ce que vous touchiez « Terminer la recharge » : les valeurs au branchement, le démarrage de la borne, les pauses de toute durée (p. ex. un redémarrage de la borne) et les recharges courtes. L\'écran reste allumé et, si la voiture ne répond plus un moment, l\'app continue d\'interroger au lieu de terminer la session. Démarrer la voiture met fin au mode recharge. Sans lui, l\'app détecte quand même les recharges.</string>
     <string name="charge_modestart">Démarrer la recharge</string>
     <string name="charge_modetag">Mode recharge</string>
+    <string name="charge_notifypower">Puissance de charge sous %1$s</string>
+    <string name="charge_notifytarget">Objectif de charge %1$s atteint</string>
     <string name="charge_now">En charge</string>
     <string name="charge_peak">Pic</string>
+    <string name="charge_place">Nom de la borne (facultatif)</string>
+    <string name="charge_settingsinfo">Objectif : une notification quand l\'état de charge l\'atteint. Alerte : une notification quand la puissance de charge reste une demi-minute sous cette valeur après l\'avoir dépassée, p. ex. pour repartir à temps d\'une borne rapide ou si la borne s\'arrête. Type : AC ou DC, proposé d\'après la puissance au bout d\'une minute. Le nom de la borne est facultatif et reste sur le téléphone avec l\'enregistrement.</string>
+    <string name="charge_target">Objectif</string>
     <string name="charge_title">Session de recharge</string>
     <string name="charge_to">Jusqu\'à %1$s</string>
     <string name="charge_waiting">En attente du courant</string>
+    <string name="charge_wifihint">Avec un adaptateur Wi-Fi, seulement app ouverte.</string>
     <string name="common_back">Retour</string>
     <string name="common_cancel">Annuler</string>
     <string name="common_date">Date</string>

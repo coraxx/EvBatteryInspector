@@ -151,10 +151,18 @@ object L {
     val bleUnsupported: String get() = tr(R.string.ble_unsupported, "ble.unsupported")
     /** Connecting to {0} failed. Adapter plugged in, ignition on? ({1}) */
     fun btConnectFailed(a0: Any, a1: Any): String = tr(R.string.bt_connectfailed, "bt.connectFailed", a0, a1)
+    /** Alert */
+    val chargeAlarm: String get() = tr(R.string.charge_alarm, "charge.alarm")
+    /** Off */
+    val chargeAlarmOff: String get() = tr(R.string.charge_alarmoff, "charge.alarmOff")
     /** Average */
     val chargeAverage: String get() = tr(R.string.charge_average, "charge.average")
     /** Temperature */
     val chargeAxisTemp: String get() = tr(R.string.charge_axistemp, "charge.axisTemp")
+    /** Charging */
+    val chargeChannel: String get() = tr(R.string.charge_channel, "charge.channel")
+    /** Charge target reached or charging power dropped (charge mode). */
+    val chargeChannelInfo: String get() = tr(R.string.charge_channelinfo, "charge.channelInfo")
     /** Charging curve */
     val chargeCurve: String get() = tr(R.string.charge_curve, "charge.curve")
     /** Still charging when the recording ended */
@@ -171,6 +179,8 @@ object L {
     val chargeFinished: String get() = tr(R.string.charge_finished, "charge.finished")
     /** A charge is recognised when the battery takes in power for at least three minutes while the car stands still (speed 0, odometer unchanged) and nothing is drawn in between. Recuperation while driving therefore does not count. Without speed or odometer from the car, the power must also be steady. The energy is measured at the battery (voltage × current), so charger losses are not included and the amount billed at the charger is a little higher. The curve shows the charging power, the warmest sensor or the cell spread against the state of charge. Times to 80 % and 100 % are estimates at the present power; most cars slow down towards the top. */
     val chargeInfo: String get() = tr(R.string.charge_info, "charge.info")
+    /** Type */
+    val chargeKind: String get() = tr(R.string.charge_kind, "charge.kind")
     /** End charge */
     val chargeModeEnd: String get() = tr(R.string.charge_modeend, "charge.modeEnd")
     /** Records the whole charge, from plugging in. */
@@ -181,16 +191,28 @@ object L {
     val chargeModeStart: String get() = tr(R.string.charge_modestart, "charge.modeStart")
     /** Charge mode */
     val chargeModeTag: String get() = tr(R.string.charge_modetag, "charge.modeTag")
+    /** Charging power below {0} */
+    fun chargeNotifyPower(a0: Any): String = tr(R.string.charge_notifypower, "charge.notifyPower", a0)
+    /** Charge target {0} reached */
+    fun chargeNotifyTarget(a0: Any): String = tr(R.string.charge_notifytarget, "charge.notifyTarget", a0)
     /** Charging now */
     val chargeNow: String get() = tr(R.string.charge_now, "charge.now")
     /** Peak */
     val chargePeak: String get() = tr(R.string.charge_peak, "charge.peak")
+    /** Charger name (optional) */
+    val chargePlace: String get() = tr(R.string.charge_place, "charge.place")
+    /** Target: a notification when the state of charge reaches it. Alert: a notification when the charging power stays below this value for half a minute after having been above it, e.g. to move on in time at a fast charger or when the charger stops. Type: AC or DC, suggested from the power after a minute. The charger name is optional and stays on the phone with the recording. */
+    val chargeSettingsInfo: String get() = tr(R.string.charge_settingsinfo, "charge.settingsInfo")
+    /** Target */
+    val chargeTarget: String get() = tr(R.string.charge_target, "charge.target")
     /** Charging session */
     val chargeTitle: String get() = tr(R.string.charge_title, "charge.title")
     /** To {0} */
     fun chargeTo(a0: Any): String = tr(R.string.charge_to, "charge.to", a0)
     /** Waiting for current */
     val chargeWaiting: String get() = tr(R.string.charge_waiting, "charge.waiting")
+    /** With a Wi-Fi adapter only while the app is open. */
+    val chargeWifiHint: String get() = tr(R.string.charge_wifihint, "charge.wifiHint")
     /** Back */
     val commonBack: String get() = tr(R.string.common_back, "common.back")
     /** Cancel */

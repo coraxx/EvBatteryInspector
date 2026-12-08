@@ -10,8 +10,8 @@ struct ChargeCard: View {
     /// Usable capacity to estimate times with when the car does not report one.
     var fallbackCapacity: Double?
     var onExport: (() -> Void)?
-    /// Ends the charge mode; shown while a charge-mode charge runs.
-    var onEnd: (() -> Void)?
+    /// The charge mode's target: its time is estimated instead of 80 %.
+    var target: Double?
     @State private var curve = Curve.power
 
     enum Curve: Hashable { case power, temperature, delta }
@@ -43,12 +43,13 @@ struct ChargeCard: View {
                 }
 
                 if live, session.ongoing {
-                    let to80 = session.minutesTo(80, capacityKWh: fallbackCapacity)
+                    let first = target.map { $0 < 100 ? $0 : 80 } ?? 80
+                    let to80 = session.minutesTo(first, capacityKWh: fallbackCapacity)
                     let to100 = session.minutesTo(100, capacityKWh: fallbackCapacity)
                     if to80 != nil || to100 != nil {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 18) {
-                                if let to80 { stat(L.chargeTo("80 %"), "≈ " + minutesText(to80)) }
+                                if let to80 { stat(L.chargeTo("\(Int(first)) %"), "≈ " + minutesText(to80)) }
                                 if let to100 { stat(L.chargeTo("100 %"), "≈ " + minutesText(to100)) }
                             }
                             Text(L.chargeEstimate).font(.caption).foregroundStyle(.tertiary)
@@ -73,10 +74,6 @@ struct ChargeCard: View {
                     Button(L.chargeExport, systemImage: "tablecells", action: onExport)
                         .font(.subheadline)
                 }
-                if let onEnd, live, session.marked, session.ongoing {
-                    Button(L.chargeModeEnd, systemImage: "stop.circle", action: onEnd)
-                        .font(.subheadline.weight(.semibold))
-                }
             }
         }
     }
@@ -89,7 +86,9 @@ struct ChargeCard: View {
 
     private var subtitle: String {
         var range = "\(session.start.formatted(date: .omitted, time: .shortened)) – \(session.end.formatted(date: .omitted, time: .shortened))"
-        if session.marked { range += " · " + L.chargeModeTag }
+        if let mark = session.mark {
+            range += [mark.kind?.uppercased(), mark.place, L.chargeModeTag].compactMap { $0.map { " · " + $0 } }.joined()
+        }
         return !live && session.ongoing ? range + " · " + L.chargeCutOff : range
     }
 

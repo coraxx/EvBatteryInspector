@@ -49,7 +49,9 @@ data class RecordingMeta(
         .putOpt("socStart", socStart).putOpt("socEnd", socEnd).put("cellCount", cellCount)
         .putOpt("maxDeltaMV", maxDeltaMV).putOpt("distanceKm", distanceKm).putOpt("chargedKWh", chargedKWh)
         .putOpt("chargeMarks", chargeMarks?.let { marks ->
-            JSONArray().also { a -> marks.forEach { a.put(JSONObject().put("start", it.start).putOpt("end", it.end)) } }
+            JSONArray().also { a ->
+                marks.forEach { a.put(JSONObject().put("start", it.start).putOpt("end", it.end).putOpt("kind", it.kind).putOpt("place", it.place)) }
+            }
         })
 
     companion object {
@@ -64,7 +66,7 @@ data class RecordingMeta(
                 distanceKm = o.double("distanceKm"),
                 chargedKWh = o.double("chargedKWh"),
                 chargeMarks = o.optJSONArray("chargeMarks")?.let { a ->
-                    (0 until a.length()).map { i -> a.getJSONObject(i).let { ChargeMark(it.getDouble("start"), it.double("end")) } }
+                    (0 until a.length()).map { i -> a.getJSONObject(i).let { ChargeMark(it.getDouble("start"), it.double("end"), it.string("kind"), it.string("place")) } }
                 },
             )
         } catch (_: Exception) {
@@ -365,6 +367,15 @@ class Recorder(private val store: RecordingStore, info: ProfileInfo, demo: Boole
         val i = marks.indexOfLast { it.end == null }
         if (i < 0) return
         meta.chargeMarks = marks.toMutableList().also { it[i] = it[i].copy(end = time / 1000.0) }
+        checkpoint()
+    }
+
+    /** The user changed the charge type or the charger name of a mark. */
+    fun updateChargeMark(mark: ChargeMark) {
+        val marks = meta.chargeMarks ?: return
+        val i = marks.indexOfLast { it.start == mark.start }
+        if (i < 0) return
+        meta.chargeMarks = marks.toMutableList().also { it[i] = it[i].copy(kind = mark.kind, place = mark.place) }
         checkpoint()
     }
 

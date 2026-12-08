@@ -72,8 +72,12 @@
     <string name="ble_unauthorized">Appen har ikke tilgang til Bluetooth. Tillat det i Innstillinger › EV Battery.</string>
     <string name="ble_unsupported">Denne enheten har ikke Bluetooth LE.</string>
     <string name="bt_connectfailed">Tilkobling til %1$s mislyktes. Adapter satt inn, tenning på? (%2$s)</string>
+    <string name="charge_alarm">Varsel</string>
+    <string name="charge_alarmoff">Av</string>
     <string name="charge_average">Snitt</string>
     <string name="charge_axistemp">Temperatur</string>
+    <string name="charge_channel">Lading</string>
+    <string name="charge_channelinfo">Lademål nådd eller ladeeffekten falt (lademodus).</string>
     <string name="charge_curve">Ladekurve</string>
     <string name="charge_cutoff">Ladet fortsatt da opptaket sluttet</string>
     <string name="charge_duration">Varighet</string>
@@ -82,16 +86,23 @@
     <string name="charge_export">Eksporter som CSV</string>
     <string name="charge_finished">Lading ferdig</string>
     <string name="charge_info" formatted="false">En lading gjenkjennes når batteriet tar imot effekt i minst tre minutter mens bilen står stille (fart 0, kilometerstand uendret) og ingenting trekkes ut innimellom. Regenerering under kjøring teller derfor ikke. Gir bilen verken fart eller kilometerstand, må effekten også være jevn. Energien måles ved batteriet (spenning × strøm), så ladetap er ikke med, og laderen fakturerer litt mer. Kurven viser ladeeffekt, varmeste sensor eller cellespredning mot ladenivå. Tidene til 80 % og 100 % er anslag ved nåværende effekt; de fleste biler lader saktere mot toppen.</string>
+    <string name="charge_kind">Type</string>
     <string name="charge_modeend">Avslutt lading</string>
     <string name="charge_modehint">Tar opp hele ladingen, fra pluggen settes i.</string>
     <string name="charge_modeinfo">Trykk før du setter i pluggen. Alt etterpå teller som én lading til du trykker «Avslutt lading»: verdiene ved tilkobling, oppstarten av laderen, pauser av alle lengder (f.eks. en omstart av laderen) og korte ladinger. Skjermen holdes på, og hvis bilen ikke svarer en stund, fortsetter appen å spørre i stedet for å avslutte økten. Kjører du, avsluttes lademodus. Uten den finner appen ladinger selv.</string>
     <string name="charge_modestart">Start lading</string>
     <string name="charge_modetag">Lademodus</string>
+    <string name="charge_notifypower">Ladeeffekt under %1$s</string>
+    <string name="charge_notifytarget">Lademål %1$s nådd</string>
     <string name="charge_now">Lader nå</string>
     <string name="charge_peak">Topp</string>
+    <string name="charge_place">Navn på laderen (valgfritt)</string>
+    <string name="charge_settingsinfo">Mål: et varsel når ladenivået når det. Varsel: et varsel når ladeeffekten holder seg et halvt minutt under denne verdien etter å ha vært over, f.eks. for å kjøre videre i tide fra en hurtiglader eller når laderen stopper. Type: AC eller DC, foreslått ut fra effekten etter ett minutt. Navnet på laderen er valgfritt og blir på telefonen sammen med opptaket.</string>
+    <string name="charge_target">Mål</string>
     <string name="charge_title">Ladeøkt</string>
     <string name="charge_to">Til %1$s</string>
     <string name="charge_waiting">Venter på strøm</string>
+    <string name="charge_wifihint">Med Wi-Fi-adapter bare når appen er åpen.</string>
     <string name="common_back">Tilbake</string>
     <string name="common_cancel">Avbryt</string>
     <string name="common_date">Dato</string>

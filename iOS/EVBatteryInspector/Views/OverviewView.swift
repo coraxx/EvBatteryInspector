@@ -11,11 +11,14 @@ struct OverviewView: View {
                     StatusBar(showConnection: showConnection)
                     if let s = model.snapshot {
                         HeroCard(snapshot: s)
+                        if model.isConnected, model.chargeModeSince != nil {
+                            ChargeModeCard()
+                        }
                         if let charge = model.charge {
                             ChargeCard(session: charge, live: true, fallbackCapacity: model.nominalKWh,
-                                       onEnd: { model.endChargeMode() })
+                                       target: model.chargeModeSince != nil ? model.chargeTarget : nil)
                         }
-                        if model.isConnected {
+                        if model.isConnected, model.chargeModeSince == nil {
                             ChargeModeCard()
                         }
                         StatRow(snapshot: s)
@@ -35,12 +38,65 @@ struct OverviewView: View {
     }
 }
 
-/// Starts the charge mode, or ends it while its charge is not shown yet (the moment after the tap).
+/// Starts the charge mode; while it runs, its settings and the end.
 private struct ChargeModeCard: View {
     @Environment(AppModel.self) private var model
+    @State private var place = ""
 
     var body: some View {
-        if model.chargeModeSince == nil {
+        if let mark = model.activeChargeMark {
+            Card {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "bolt.badge.clock").foregroundStyle(Theme.accent)
+                        Text(L.chargeModeTag).font(.headline)
+                        Spacer()
+                        InfoButton(text: L.chargeSettingsInfo)
+                    }
+                    if !(model.charge?.marked == true && model.charge?.ongoing == true) {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text(L.chargeWaiting).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                    HStack {
+                        Text(L.chargeTarget).font(.subheadline)
+                        Spacer()
+                        Picker(L.chargeTarget, selection: Binding(get: { model.chargeTarget }, set: { model.chargeTarget = $0 })) {
+                            ForEach([50, 60, 70, 80, 90, 100], id: \.self) { Text(verbatim: "\($0) %").tag(Double($0)) }
+                        }
+                    }
+                    HStack {
+                        Text(L.chargeAlarm).font(.subheadline)
+                        Spacer()
+                        Picker(L.chargeAlarm, selection: Binding(get: { model.chargeAlarmKW }, set: { model.chargeAlarmKW = $0 })) {
+                            Text(L.chargeAlarmOff).tag(0.0)
+                            ForEach([5, 10, 20, 30, 50, 100], id: \.self) { Text(verbatim: "< \($0) kW").tag(Double($0)) }
+                        }
+                    }
+                    HStack {
+                        Text(L.chargeKind).font(.subheadline)
+                        Spacer()
+                        Picker(L.chargeKind, selection: Binding(get: { mark.kind }, set: { model.setChargeKind($0) })) {
+                            Text(verbatim: "AC").tag(String?.some("ac"))
+                            Text(verbatim: "DC").tag(String?.some("dc"))
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 120)
+                    }
+                    TextField(L.chargePlace, text: $place)
+                        .textFieldStyle(.roundedBorder)
+                        .submitLabel(.done)
+                        .onAppear { place = mark.place ?? "" }
+                        .onChange(of: place) { _, value in model.setChargePlace(value) }
+                    if model.adapterKind == "wifi", !model.isDemo {
+                        Text(L.chargeWifiHint).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Button(L.chargeModeEnd, systemImage: "stop.circle") { model.endChargeMode() }
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
+        } else {
             Card {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
@@ -50,16 +106,6 @@ private struct ChargeModeCard: View {
                         InfoButton(text: L.chargeModeInfo)
                     }
                     Text(L.chargeModeHint).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-        } else if !(model.charge?.marked == true && model.charge?.ongoing == true) {
-            Card {
-                HStack {
-                    ProgressView()
-                    Text(L.chargeWaiting).font(.headline)
-                    Spacer()
-                    Button(L.chargeModeEnd, systemImage: "stop.circle") { model.endChargeMode() }
-                        .font(.subheadline.weight(.semibold))
                 }
             }
         }

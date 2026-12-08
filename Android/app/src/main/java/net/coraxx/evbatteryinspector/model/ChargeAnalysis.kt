@@ -46,16 +46,24 @@ data class ChargeInput(
  * A stretch the user marked as one charge with "Start charge" (charge mode). Seconds since 1970;
  * no end while the charge mode runs, or when the app was stopped before it ended.
  */
-data class ChargeMark(val start: Double, val end: Double? = null)
+data class ChargeMark(
+    val start: Double,
+    val end: Double? = null,
+    /** "ac" or "dc": suggested from the power once current flows, changeable by the user. */
+    val kind: String? = null,
+    /** The user's name for the charger. Stays on the phone like the rest of the recording. */
+    val place: String? = null,
+)
 
 /** A stretch of a recording or of the live session in which the car was charged. */
 class ChargeSession(
     val points: List<ChargeInput>,
     /** Still going on: the last moment of the data belongs to it. */
     val ongoing: Boolean,
-    /** Marked by the user (charge mode) rather than found in the data. */
-    val marked: Boolean = false,
+    /** The user's mark (charge mode), when the charge was marked rather than found in the data. */
+    val mark: ChargeMark? = null,
 ) {
+    val marked: Boolean get() = mark != null
     /** Milliseconds since 1970, like the rest of the app. */
     val start: Long get() = ((points.firstOrNull()?.time ?: 0.0) * 1000).toLong()
     val end: Long get() = ((points.lastOrNull()?.time ?: 0.0) * 1000).toLong()
@@ -115,6 +123,18 @@ object ChargeAnalysis {
      * with every touch of the pedal, a charger holds its power.
      */
     const val MAX_JITTER = 0.15
+    /** Above this the charge is suggested as DC; AC chargers give at most 22 kW. */
+    const val DC_KW = 23.0
+
+    /** AC or DC from the power, once current has flowed for a minute; null before. */
+    fun suggestedKind(s: ChargeSession): String? {
+        val charging = s.points.filter { (it.powerKW ?: 0.0) <= CHARGE_KW }
+        val a = charging.firstOrNull() ?: return null
+        val b = charging.last()
+        val peak = s.maxKW ?: return null
+        if (b.time - a.time < 60) return null
+        return if (peak > DC_KW) "dc" else "ac"
+    }
 
     /**
      * The charges in [inputs]. A stretch inside one of the [marks] is one charge however it looks:
@@ -136,7 +156,7 @@ object ChargeAnalysis {
             }
             val start = chargeStart(inputs, first, from)
             result += automatic(inputs.subList(from, start).toList())
-            result += ChargeSession(inputs.subList(start, last + 1).toList(), ongoing = mark.end == null && !cut, marked = true)
+            result += ChargeSession(inputs.subList(start, last + 1).toList(), ongoing = mark.end == null && !cut, mark = mark)
             from = last + 1
         }
         result += automatic(inputs.subList(from, inputs.size).toList())
@@ -242,17 +262,24 @@ object ChargeAnalysis {
         return listOf(f((s.points.firstOrNull()?.time ?: 0.0) - origin, 1), f(s.duration, 1), f(s.energyKWh, 2), f(s.averageKW, 1),
             f(s.maxKW, 1), f(s.socStart, 1), f(s.socEnd, 1), f(s.tempStart, 1), f(s.tempEnd, 1),
             f(s.maxDeltaMV, 0), "${s.points.size}", if (s.ongoing) "ongoing" else "done").joinToString("\t") +
-            if (s.marked) "\tmarked" else ""
+            (s.mark?.let { "\tmarked\t${it.kind ?: "-"}\t${it.place ?: "-"}" } ?: "")
     }
 
     /** The charge as a table for spreadsheets. Column names stay English. */
     fun csv(s: ChargeSession): String {
         fun f(v: Double?, digits: Int) = v?.let { String.format(Locale.ROOT, "%.${digits}f", it) } ?: ""
         val t0 = s.points.firstOrNull()?.time ?: 0.0
-        val lines = mutableListOf("time_s,soc_pct,charge_power_kw,voltage_v,charge_current_a,temp_min_c,temp_max_c,cell_min_v,cell_max_v,cell_delta_mv")
+        /** Quoted when it holds a comma, quote or line break. */
+        fun text(v: String?): String {
+            if (v == null) return ""
+            return if (v.any { it in ",\"\n\r" }) "\"" + v.replace("\"", "\"\"") + "\"" else v
+        }
+        val kind = text(s.mark?.kind)
+        val place = text(s.mark?.place)
+        val lines = mutableListOf("time_s,soc_pct,charge_power_kw,voltage_v,charge_current_a,temp_min_c,temp_max_c,cell_min_v,cell_max_v,cell_delta_mv,kind,place")
         for (p in s.points) {
             lines += listOf(f(p.time - t0, 1), f(p.soc, 1), f(p.powerKW?.let { -it }, 2), f(p.voltage, 1), f(p.current?.let { -it }, 1),
-                f(p.tempMin, 1), f(p.tempMax, 1), f(p.cellMin, 4), f(p.cellMax, 4), f(p.deltaMV, 0)).joinToString(",")
+                f(p.tempMin, 1), f(p.tempMax, 1), f(p.cellMin, 4), f(p.cellMax, 4), f(p.deltaMV, 0), kind, place).joinToString(",")
         }
         return lines.joinToString("\n") + "\n"
     }

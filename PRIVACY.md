@@ -15,7 +15,10 @@ advertising, no crash reporting service and no tracking of any kind.
 - "Backup & restore" (Connection screen) writes your cars, their history, the recordings and a
   few settings into one file, to take them to a new phone. The file contains the full vehicle
   identification numbers; it goes only where you send or save it yourself.
-- The app does not use your location.
+- The app does not use your location. A charger name you type in charge mode is kept with the
+  recording on your phone only.
+- Charge mode notifications (target reached, power dropped) are created on the phone itself; no
+  push service is involved.
 
 ## Car reports
 

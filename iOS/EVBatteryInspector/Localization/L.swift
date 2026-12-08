@@ -145,10 +145,18 @@ enum L {
     static var bleUnsupported: String { tr("ble.unsupported") }
     /// Connecting to {0} failed. Adapter plugged in, ignition on? ({1})
     static func btConnectFailed(_ a0: Any, _ a1: Any) -> String { tr("bt.connectFailed", a0, a1) }
+    /// Alert
+    static var chargeAlarm: String { tr("charge.alarm") }
+    /// Off
+    static var chargeAlarmOff: String { tr("charge.alarmOff") }
     /// Average
     static var chargeAverage: String { tr("charge.average") }
     /// Temperature
     static var chargeAxisTemp: String { tr("charge.axisTemp") }
+    /// Charging
+    static var chargeChannel: String { tr("charge.channel") }
+    /// Charge target reached or charging power dropped (charge mode).
+    static var chargeChannelInfo: String { tr("charge.channelInfo") }
     /// Charging curve
     static var chargeCurve: String { tr("charge.curve") }
     /// Still charging when the recording ended
@@ -165,6 +173,8 @@ enum L {
     static var chargeFinished: String { tr("charge.finished") }
     /// A charge is recognised when the battery takes in power for at least three minutes while the car stands still (speed 0, odometer unchanged) and nothing is drawn in between. Recuperation while driving therefore does not count. Without speed or odometer from the car, the power must also be steady. The energy is measured at the battery (voltage × current), so charger losses are not included and the amount billed at the charger is a little higher. The curve shows the charging power, the warmest sensor or the cell spread against the state of charge. Times to 80 % and 100 % are estimates at the present power; most cars slow down towards the top.
     static var chargeInfo: String { tr("charge.info") }
+    /// Type
+    static var chargeKind: String { tr("charge.kind") }
     /// End charge
     static var chargeModeEnd: String { tr("charge.modeEnd") }
     /// Records the whole charge, from plugging in.
@@ -175,16 +185,28 @@ enum L {
     static var chargeModeStart: String { tr("charge.modeStart") }
     /// Charge mode
     static var chargeModeTag: String { tr("charge.modeTag") }
+    /// Charging power below {0}
+    static func chargeNotifyPower(_ a0: Any) -> String { tr("charge.notifyPower", a0) }
+    /// Charge target {0} reached
+    static func chargeNotifyTarget(_ a0: Any) -> String { tr("charge.notifyTarget", a0) }
     /// Charging now
     static var chargeNow: String { tr("charge.now") }
     /// Peak
     static var chargePeak: String { tr("charge.peak") }
+    /// Charger name (optional)
+    static var chargePlace: String { tr("charge.place") }
+    /// Target: a notification when the state of charge reaches it. Alert: a notification when the charging power stays below this value for half a minute after having been above it, e.g. to move on in time at a fast charger or when the charger stops. Type: AC or DC, suggested from the power after a minute. The charger name is optional and stays on the phone with the recording.
+    static var chargeSettingsInfo: String { tr("charge.settingsInfo") }
+    /// Target
+    static var chargeTarget: String { tr("charge.target") }
     /// Charging session
     static var chargeTitle: String { tr("charge.title") }
     /// To {0}
     static func chargeTo(_ a0: Any) -> String { tr("charge.to", a0) }
     /// Waiting for current
     static var chargeWaiting: String { tr("charge.waiting") }
+    /// With a Wi-Fi adapter only while the app is open.
+    static var chargeWifiHint: String { tr("charge.wifiHint") }
     /// Back
     static var commonBack: String { tr("common.back") }
     /// Cancel

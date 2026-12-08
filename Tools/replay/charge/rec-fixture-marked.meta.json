@@ -10,7 +10,9 @@
   "chargeMarks": [
     {
       "start": 1796119490,
-      "end": 1796120760
+      "end": 1796120760,
+      "kind": "dc",
+      "place": "Test, station"
     }
   ]
 }

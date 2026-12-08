@@ -41,6 +41,10 @@ struct ChargeInput {
 struct ChargeMark: Codable, Hashable {
     var start: Double
     var end: Double?
+    /// "ac" or "dc": suggested from the power once current flows, changeable by the user.
+    var kind: String?
+    /// The user's name for the charger. Stays on the phone like the rest of the recording.
+    var place: String?
 }
 
 /// A stretch of a recording or of the live session in which the car was charged.
@@ -48,8 +52,9 @@ struct ChargeSession {
     let points: [ChargeInput]
     /// Still going on: the last moment of the data belongs to it.
     let ongoing: Bool
-    /// Marked by the user (charge mode) rather than found in the data.
-    var marked = false
+    /// The user's mark (charge mode), when the charge was marked rather than found in the data.
+    var mark: ChargeMark?
+    var marked: Bool { mark != nil }
 
     var start: Date { Date(timeIntervalSince1970: points.first?.time ?? 0) }
     var end: Date { Date(timeIntervalSince1970: points.last?.time ?? 0) }
@@ -101,6 +106,15 @@ enum ChargeAnalysis {
     /// Typical step from one reading to the next, relative to the power. Recuperation jumps
     /// around with every touch of the pedal, a charger holds its power.
     static let maxJitter = 0.15
+    /// Above this the charge is suggested as DC; AC chargers give at most 22 kW.
+    static let dcKW = 23.0
+
+    /// AC or DC from the power, once current has flowed for a minute; nil before.
+    static func suggestedKind(_ s: ChargeSession) -> String? {
+        let charging = s.points.filter { ($0.powerKW ?? 0) <= chargeKW }
+        guard let a = charging.first, let b = charging.last, b.time - a.time >= 60, let peak = s.maxKW else { return nil }
+        return peak > dcKW ? "dc" : "ac"
+    }
 
     /// The charges in [inputs]. A stretch inside one of the [marks] is one charge however it looks:
     /// pauses of any length, the minutes before the current flows and short charges all belong to
@@ -120,7 +134,7 @@ enum ChargeAnalysis {
             }
             let start = chargeStart(inputs, at: first, floor: from)
             result += automatic(Array(inputs[from..<start]))
-            result.append(ChargeSession(points: Array(inputs[start...last]), ongoing: mark.end == nil && !cut, marked: true))
+            result.append(ChargeSession(points: Array(inputs[start...last]), ongoing: mark.end == nil && !cut, mark: mark))
             from = last + 1
         }
         result += automatic(Array(inputs[from...]))
@@ -219,17 +233,23 @@ enum ChargeAnalysis {
         return [f((s.points.first?.time ?? 0) - origin, 1), f(s.duration, 1), f(s.energyKWh, 2), f(s.averageKW, 1),
                 f(s.maxKW, 1), f(s.socStart, 1), f(s.socEnd, 1), f(s.tempStart, 1), f(s.tempEnd, 1),
                 f(s.maxDeltaMV, 0), "\(s.points.count)", s.ongoing ? "ongoing" : "done"].joined(separator: "\t")
-            + (s.marked ? "\tmarked" : "")
+            + (s.mark.map { "\tmarked\t\($0.kind ?? "-")\t\($0.place ?? "-")" } ?? "")
     }
 
     /// The charge as a table for spreadsheets. Column names stay English.
     static func csv(_ s: ChargeSession) -> String {
         func f(_ v: Double?, _ digits: Int) -> String { v.map { String(format: "%.\(digits)f", $0) } ?? "" }
         let t0 = s.points.first?.time ?? 0
-        var lines = ["time_s,soc_pct,charge_power_kw,voltage_v,charge_current_a,temp_min_c,temp_max_c,cell_min_v,cell_max_v,cell_delta_mv"]
+        /// Quoted when it holds a comma, quote or line break.
+        func text(_ v: String?) -> String {
+            guard let v else { return "" }
+            return v.contains(where: { ",\"\n\r".contains($0) }) ? "\"" + v.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : v
+        }
+        let kind = text(s.mark?.kind), place = text(s.mark?.place)
+        var lines = ["time_s,soc_pct,charge_power_kw,voltage_v,charge_current_a,temp_min_c,temp_max_c,cell_min_v,cell_max_v,cell_delta_mv,kind,place"]
         for p in s.points {
             lines.append([f(p.time - t0, 1), f(p.soc, 1), f(p.powerKW.map { -$0 }, 2), f(p.voltage, 1), f(p.current.map { -$0 }, 1),
-                          f(p.tempMin, 1), f(p.tempMax, 1), f(p.cellMin, 4), f(p.cellMax, 4), f(p.deltaMV, 0)].joined(separator: ","))
+                          f(p.tempMin, 1), f(p.tempMax, 1), f(p.cellMin, 4), f(p.cellMax, 4), f(p.deltaMV, 0), kind, place].joined(separator: ","))
         }
         return lines.joined(separator: "\n") + "\n"
     }
