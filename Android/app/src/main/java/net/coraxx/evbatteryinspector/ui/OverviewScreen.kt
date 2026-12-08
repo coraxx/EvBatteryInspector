@@ -271,8 +271,10 @@ fun HeroCard(snapshot: BatterySnapshot) {
         else -> Triple(true, if ((snapshot.speedKmh ?: 0.0) > 1) L.flowRegen else L.flowCharging, true)
     }
     Card {
-      Box {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+      // Full width, so the ⓘ sits in the card's corner; the values leave room for it.
+      Box(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(end = 32.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             Box(Modifier.size(118.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(118.dp)) {
                     val stroke = 10.dp.toPx()
