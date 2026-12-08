@@ -5,6 +5,11 @@ rec-fixture-dc: a drive with recuperation, a DC charge with a one-minute pause, 
   descent with recuperation while moving. Speed and odometer are known. Expected: one charge.
 rec-fixture-nospeed: no speed or odometer. A long descent with jumpy recuperation, a short drain,
   then a steady AC charge that is still going when the recording ends. Expected: one ongoing charge.
+rec-fixture-marked: charge mode (chargeMarks). Parked, warming the pack, mark, plug in, a DC charge
+  with a 200-second pause (longer than the automatic search allows), unplug, end of the mark; then an
+  unmarked AC charge and a drive. Expected: one marked charge from the mark on, one found charge.
+rec-fixture-late: an AC charge running for five minutes before the mark, which never ends (app
+  stopped). Expected: one marked charge from the first charging moment, cut off.
 Run again only to change the fixtures; then update Tools/replay/charge-expected.txt with run.sh expect.
 """
 import json, random
@@ -24,10 +29,14 @@ def sample(t, kW, soc, temp, delta_mv, spd=None, odo=None, pv=None):
     if odo is not None: o["odo"] = odo
     return o
 
-def write(name, rows):
+START = 1796119200   # 2026-12-01T10:00:00Z, the start of every fixture
+
+def write(name, rows, marks=None):
     (HERE / f"{name}.jsonl").write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows))
     meta = {"id": name, "profileID": "ec3", "profileName": "Test fixture", "isDemo": False,
             "start": "2026-12-01T10:00:00Z", "end": "2026-12-01T11:00:00Z", "samples": len(rows), "cellCount": 8}
+    if marks is not None:
+        meta["chargeMarks"] = [{"start": START + a} | ({} if b is None else {"end": START + b}) for a, b in marks]
     (HERE / f"{name}.meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 # 1: drive, DC charge, descent
@@ -81,4 +90,40 @@ for t in range(600, 1500):                   # steady AC charge, still running a
     temp += 0.003
     rows.append(sample(t, kW, soc, temp, 9))
 write("rec-fixture-nospeed", rows)
+
+# 3: charge mode with a long pause, then an unmarked charge
+rows, soc, temp = [], 30.0, 8.0
+for t in range(0, 240):                      # parked
+    rows.append(sample(t, 0.2, soc, temp, 11, 0.0, 2000))
+for t in range(240, 300):                    # warming the pack before plugging in
+    temp += 0.02
+    rows.append(sample(t, 4.0, soc, temp, 11, 0.0, None))
+for t in range(300, 360):                    # plugged in, the charger starting
+    rows.append(sample(t, 0.0, soc, temp, 11, 0.0, None))
+for t in range(360, 1500):                   # DC charge, paused 600-800
+    kW = 0.0 if 600 <= t < 800 else -48.0 + random.uniform(-0.4, 0.4)
+    soc += -kW / 50 / 36
+    temp += 0.006
+    rows.append(sample(t, kW, soc, temp, 9, 0.0, None))
+for t in range(1500, 1800):                  # unplugged, parked
+    rows.append(sample(t, 0.2, soc, temp, 10, 0.0, None))
+for t in range(1800, 2400):                  # AC charge without charge mode
+    kW = -7.2 + random.uniform(-0.05, 0.05)
+    soc += -kW / 50 / 36
+    rows.append(sample(t, kW, soc, temp, 9, 0.0, None))
+km = 2000.0
+for t in range(2400, 2600):                  # driving off
+    km += 50 / 3600
+    rows.append(sample(t, 15.0, soc, temp, 12, 50.0, int(km) if int(km) != 2000 else None))
+write("rec-fixture-marked", rows, marks=[(290, 1560)])
+
+# 4: charge mode started late, never ended
+rows, soc, temp = [], 55.0, 15.0
+for t in range(0, 100):                      # parked
+    rows.append(sample(t, 0.2, soc, temp, 10, 0.0, 3000 if t == 0 else None))
+for t in range(100, 1300):                   # AC charge; the mark comes at 400
+    kW = -11.0 + random.uniform(-0.1, 0.1)
+    soc += -kW / 50 / 36
+    rows.append(sample(t, kW, soc, temp, 9, 0.0, None))
+write("rec-fixture-late", rows, marks=[(400, None)])
 print("fixtures written")

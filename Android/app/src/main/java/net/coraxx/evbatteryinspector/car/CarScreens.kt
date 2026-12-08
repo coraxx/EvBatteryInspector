@@ -137,7 +137,7 @@ class CarScreens(private val model: AppModel, private val debug: Boolean) {
             CardSpec("chargeCurve", L.chargeCurve, "${L.chargePeak} ${fmt(c.maxKW, 0, "kW")}", opensDetail = false) { a, size ->
                 a.chargeCurveCard(size, curve)
             },
-            CardSpec("power", if (c.ongoing) L.chargeNow else L.chargeFinished, fmt(if (c.ongoing) c.nowKW else null, 1, "kW")) { a, size ->
+            CardSpec("power", if (c.waiting) L.chargeWaiting else if (c.ongoing) L.chargeNow else L.chargeFinished, fmt(if (c.ongoing) c.nowKW else null, 1, "kW")) { a, size ->
                 a.powerCard(size, if (c.ongoing) c.points.lastOrNull()?.powerKW else 0.0)
             },
             CardSpec("soc", L.valueSoc, "${fmt(c.socStart, 0)} → ${fmt(c.socEnd, 0, "%")}") { a, size ->

@@ -171,6 +171,16 @@ object L {
     val chargeFinished: String get() = tr(R.string.charge_finished, "charge.finished")
     /** A charge is recognised when the battery takes in power for at least three minutes while the car stands still (speed 0, odometer unchanged) and nothing is drawn in between. Recuperation while driving therefore does not count. Without speed or odometer from the car, the power must also be steady. The energy is measured at the battery (voltage × current), so charger losses are not included and the amount billed at the charger is a little higher. The curve shows the charging power, the warmest sensor or the cell spread against the state of charge. Times to 80 % and 100 % are estimates at the present power; most cars slow down towards the top. */
     val chargeInfo: String get() = tr(R.string.charge_info, "charge.info")
+    /** End charge */
+    val chargeModeEnd: String get() = tr(R.string.charge_modeend, "charge.modeEnd")
+    /** Records the whole charge, from plugging in. */
+    val chargeModeHint: String get() = tr(R.string.charge_modehint, "charge.modeHint")
+    /** Tap before plugging in. Everything from then on counts as one charge until you tap End charge: the values at plugging in, the start of the charger, pauses of any length (e.g. a charger restart) and short charges. The screen stays on, and if the car stops answering for a while the app keeps asking instead of ending the session. Driving off ends the charge mode. Without it the app still finds charges on its own. */
+    val chargeModeInfo: String get() = tr(R.string.charge_modeinfo, "charge.modeInfo")
+    /** Start charge */
+    val chargeModeStart: String get() = tr(R.string.charge_modestart, "charge.modeStart")
+    /** Charge mode */
+    val chargeModeTag: String get() = tr(R.string.charge_modetag, "charge.modeTag")
     /** Charging now */
     val chargeNow: String get() = tr(R.string.charge_now, "charge.now")
     /** Peak */
@@ -179,6 +189,8 @@ object L {
     val chargeTitle: String get() = tr(R.string.charge_title, "charge.title")
     /** To {0} */
     fun chargeTo(a0: Any): String = tr(R.string.charge_to, "charge.to", a0)
+    /** Waiting for current */
+    val chargeWaiting: String get() = tr(R.string.charge_waiting, "charge.waiting")
     /** Back */
     val commonBack: String get() = tr(R.string.common_back, "common.back")
     /** Cancel */

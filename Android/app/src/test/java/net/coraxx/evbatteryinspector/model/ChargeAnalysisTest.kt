@@ -47,7 +47,7 @@ class ChargeAnalysisTest {
             previous = RecordedSample.decode(line, previous, meta.start, meta) ?: continue
             inputs += ChargeInput(previous)
         }
-        val sessions = ChargeAnalysis.sessions(inputs)
+        val sessions = ChargeAnalysis.sessions(inputs, meta.chargeMarks.orEmpty())
         if (sessions.isEmpty()) return listOf("${meta.id}\tnone")
         return sessions.map { "${meta.id}\t" + ChargeAnalysis.summary(it, meta.start / 1000.0) }
     }

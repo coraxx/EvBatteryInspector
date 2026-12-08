@@ -227,7 +227,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
         kmFromSpeed = loadedSnapshots.any { (it.speedKmh ?: 0.0) > 0 }
         energyKWh = Playback.energy(loadedSnapshots)
         pins = HeatmapPins(loadedSnapshots)
-        charges = withContext(Dispatchers.Default) { ChargeAnalysis.sessions(loadedSnapshots.map(::ChargeInput)) }
+        charges = withContext(Dispatchers.Default) { ChargeAnalysis.sessions(loadedSnapshots.map(::ChargeInput), meta.chargeMarks.orEmpty()) }
         loaded = true
     }
     LaunchedEffect(playing) {

@@ -82,10 +82,16 @@
     <string name="charge_export">Esporta come CSV</string>
     <string name="charge_finished">Ricarica terminata</string>
     <string name="charge_info" formatted="false">Una ricarica viene riconosciuta quando la batteria assorbe potenza per almeno tre minuti a vettura ferma (velocità 0, contachilometri invariato) senza prelievi nel frattempo. Il recupero in marcia quindi non conta. Se l\'auto non fornisce né velocità né chilometraggio, la potenza deve anche essere costante. L\'energia è misurata alla batteria (tensione × corrente): le perdite del caricatore non sono incluse e la colonnina conteggia un po\' di più. La curva mostra la potenza di ricarica, il sensore più caldo o la dispersione delle celle rispetto allo stato di carica. I tempi fino all\'80 % e al 100 % sono stime alla potenza attuale; quasi tutte le auto rallentano verso la fine.</string>
+    <string name="charge_modeend">Termina ricarica</string>
+    <string name="charge_modehint">Registra tutta la ricarica, dall\'inserimento della spina.</string>
+    <string name="charge_modeinfo">Tocca prima di inserire la spina. Tutto ciò che segue conta come un\'unica ricarica finché non tocchi «Termina ricarica»: i valori all\'inserimento, l\'avvio della colonnina, pause di qualsiasi durata (ad es. un riavvio della colonnina) e ricariche brevi. Lo schermo resta acceso e, se l\'auto non risponde per un po\', l\'app continua a chiedere invece di chiudere la sessione. Partire termina la modalità ricarica. Anche senza, l\'app riconosce le ricariche da sola.</string>
+    <string name="charge_modestart">Avvia ricarica</string>
+    <string name="charge_modetag">Modalità ricarica</string>
     <string name="charge_now">In ricarica</string>
     <string name="charge_peak">Picco</string>
     <string name="charge_title">Sessione di ricarica</string>
     <string name="charge_to">Fino a %1$s</string>
+    <string name="charge_waiting">In attesa di corrente</string>
     <string name="common_back">Indietro</string>
     <string name="common_cancel">Annulla</string>
     <string name="common_date">Data</string>

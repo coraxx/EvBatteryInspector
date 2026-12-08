@@ -36,11 +36,20 @@ struct ChargeInput {
     }
 }
 
+/// A stretch the user marked as one charge with "Start charge" (charge mode). Seconds since 1970;
+/// no end while the charge mode runs, or when the app was stopped before it ended.
+struct ChargeMark: Codable, Hashable {
+    var start: Double
+    var end: Double?
+}
+
 /// A stretch of a recording or of the live session in which the car was charged.
 struct ChargeSession {
     let points: [ChargeInput]
     /// Still going on: the last moment of the data belongs to it.
     let ongoing: Bool
+    /// Marked by the user (charge mode) rather than found in the data.
+    var marked = false
 
     var start: Date { Date(timeIntervalSince1970: points.first?.time ?? 0) }
     var end: Date { Date(timeIntervalSince1970: points.last?.time ?? 0) }
@@ -51,6 +60,8 @@ struct ChargeSession {
     var averageKW: Double? { duration > 0 ? energyKWh / (duration / 3600) : nil }
     var maxKW: Double? { points.compactMap { $0.powerKW.map { -$0 } }.max() }
     var nowKW: Double? { points.last?.powerKW.map { -$0 } }
+    /// In charge mode, but no current flows yet (or the charger paused).
+    var waiting: Bool { marked && ongoing && (nowKW ?? 0) < -ChargeAnalysis.chargeKW }
     var socStart: Double? { points.first { $0.soc != nil }?.soc }
     var socEnd: Double? { points.last { $0.soc != nil }?.soc }
     var tempStart: Double? { points.first { $0.tempMax != nil }?.tempMax }
@@ -91,7 +102,52 @@ enum ChargeAnalysis {
     /// around with every touch of the pedal, a charger holds its power.
     static let maxJitter = 0.15
 
-    static func sessions(_ inputs: [ChargeInput]) -> [ChargeSession] {
+    /// The charges in [inputs]. A stretch inside one of the [marks] is one charge however it looks:
+    /// pauses of any length, the minutes before the current flows and short charges all belong to
+    /// it. Only moving ends it early. The rest is searched as described above.
+    static func sessions(_ inputs: [ChargeInput], marks: [ChargeMark] = []) -> [ChargeSession] {
+        var result: [ChargeSession] = []
+        var from = 0    // first moment not yet handed out
+        for mark in marks.sorted(by: { $0.start < $1.start }) {
+            let endTime = mark.end ?? .infinity
+            guard let first = inputs[from...].firstIndex(where: { $0.time >= mark.start }) else { break }
+            guard inputs[first].time <= endTime, !isMoving(inputs[first]) else { continue }
+            var last = first
+            var cut = false
+            while last + 1 < inputs.count, inputs[last + 1].time <= endTime {
+                if isMoving(inputs[last + 1]) { cut = true; break }
+                last += 1
+            }
+            let start = chargeStart(inputs, at: first, floor: from)
+            result += automatic(Array(inputs[from..<start]))
+            result.append(ChargeSession(points: Array(inputs[start...last]), ongoing: mark.end == nil && !cut, marked: true))
+            from = last + 1
+        }
+        result += automatic(Array(inputs[from...]))
+        return result
+    }
+
+    private static func isMoving(_ p: ChargeInput) -> Bool { (p.speedKmh ?? 0) > movingKmh }
+
+    /// A charge already running when the mark began belongs to it: walks back over charging
+    /// moments and short pauses, but not over driving or drawing power.
+    private static func chargeStart(_ inputs: [ChargeInput], at index: Int, floor: Int) -> Int {
+        var start = index
+        var lastCharge = inputs[index].time
+        var i = index - 1
+        while i >= floor {
+            let p = inputs[i]
+            if lastCharge - p.time > maxPause || isMoving(p) || (p.powerKW ?? 0) >= drainKW { break }
+            if let kW = p.powerKW, kW <= chargeKW {
+                start = i
+                lastCharge = p.time
+            }
+            i -= 1
+        }
+        return start
+    }
+
+    private static func automatic(_ inputs: [ChargeInput]) -> [ChargeSession] {
         var result: [ChargeSession] = []
         var first: Int?
         var lastCharge = 0
@@ -122,8 +178,8 @@ enum ChargeAnalysis {
     }
 
     /// The charge going on at the end of [inputs], if any.
-    static func ongoing(_ inputs: [ChargeInput]) -> ChargeSession? {
-        guard let last = sessions(inputs).last, last.ongoing else { return nil }
+    static func ongoing(_ inputs: [ChargeInput], marks: [ChargeMark] = []) -> ChargeSession? {
+        guard let last = sessions(inputs, marks: marks).last, last.ongoing else { return nil }
         return last
     }
 
@@ -163,6 +219,7 @@ enum ChargeAnalysis {
         return [f((s.points.first?.time ?? 0) - origin, 1), f(s.duration, 1), f(s.energyKWh, 2), f(s.averageKW, 1),
                 f(s.maxKW, 1), f(s.socStart, 1), f(s.socEnd, 1), f(s.tempStart, 1), f(s.tempEnd, 1),
                 f(s.maxDeltaMV, 0), "\(s.points.count)", s.ongoing ? "ongoing" : "done"].joined(separator: "\t")
+            + (s.marked ? "\tmarked" : "")
     }
 
     /// The charge as a table for spreadsheets. Column names stay English.

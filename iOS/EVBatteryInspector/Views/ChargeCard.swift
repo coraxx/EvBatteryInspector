@@ -10,6 +10,8 @@ struct ChargeCard: View {
     /// Usable capacity to estimate times with when the car does not report one.
     var fallbackCapacity: Double?
     var onExport: (() -> Void)?
+    /// Ends the charge mode; shown while a charge-mode charge runs.
+    var onEnd: (() -> Void)?
     @State private var curve = Curve.power
 
     enum Curve: Hashable { case power, temperature, delta }
@@ -71,17 +73,23 @@ struct ChargeCard: View {
                     Button(L.chargeExport, systemImage: "tablecells", action: onExport)
                         .font(.subheadline)
                 }
+                if let onEnd, live, session.marked, session.ongoing {
+                    Button(L.chargeModeEnd, systemImage: "stop.circle", action: onEnd)
+                        .font(.subheadline.weight(.semibold))
+                }
             }
         }
     }
 
     private var title: String {
         guard live else { return L.chargeTitle }
+        if session.waiting { return L.chargeWaiting }
         return session.ongoing ? L.chargeNow : L.chargeFinished
     }
 
     private var subtitle: String {
-        let range = "\(session.start.formatted(date: .omitted, time: .shortened)) – \(session.end.formatted(date: .omitted, time: .shortened))"
+        var range = "\(session.start.formatted(date: .omitted, time: .shortened)) – \(session.end.formatted(date: .omitted, time: .shortened))"
+        if session.marked { range += " · " + L.chargeModeTag }
         return !live && session.ongoing ? range + " · " + L.chargeCutOff : range
     }
 

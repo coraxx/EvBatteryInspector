@@ -12,7 +12,11 @@ struct OverviewView: View {
                     if let s = model.snapshot {
                         HeroCard(snapshot: s)
                         if let charge = model.charge {
-                            ChargeCard(session: charge, live: true, fallbackCapacity: model.nominalKWh)
+                            ChargeCard(session: charge, live: true, fallbackCapacity: model.nominalKWh,
+                                       onEnd: { model.endChargeMode() })
+                        }
+                        if model.isConnected {
+                            ChargeModeCard()
                         }
                         StatRow(snapshot: s)
                         HeatmapCard(snapshot: s)
@@ -27,6 +31,37 @@ struct OverviewView: View {
             }
             .background(Theme.background)
             .navigationTitle(L.overviewTitle)
+        }
+    }
+}
+
+/// Starts the charge mode, or ends it while its charge is not shown yet (the moment after the tap).
+private struct ChargeModeCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if model.chargeModeSince == nil {
+            Card {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Button(L.chargeModeStart, systemImage: "bolt.badge.clock") { model.startChargeMode() }
+                            .font(.headline)
+                        Spacer()
+                        InfoButton(text: L.chargeModeInfo)
+                    }
+                    Text(L.chargeModeHint).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        } else if !(model.charge?.marked == true && model.charge?.ongoing == true) {
+            Card {
+                HStack {
+                    ProgressView()
+                    Text(L.chargeWaiting).font(.headline)
+                    Spacer()
+                    Button(L.chargeModeEnd, systemImage: "stop.circle") { model.endChargeMode() }
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
         }
     }
 }

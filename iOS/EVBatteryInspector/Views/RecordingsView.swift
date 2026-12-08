@@ -201,7 +201,7 @@ struct PlaybackView: View {
             kmFromSpeed = snapshots.contains { ($0.speedKmh ?? 0) > 0 }
             energyKWh = Self.energy(snapshots)
             pins = HeatmapPins(snapshots)
-            charges = ChargeAnalysis.sessions(snapshots.map(ChargeInput.init))
+            charges = ChargeAnalysis.sessions(snapshots.map(ChargeInput.init), marks: meta.chargeMarks ?? [])
             loaded = true
         }
         .task(id: playing) {

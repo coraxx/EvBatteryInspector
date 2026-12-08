@@ -165,6 +165,16 @@ enum L {
     static var chargeFinished: String { tr("charge.finished") }
     /// A charge is recognised when the battery takes in power for at least three minutes while the car stands still (speed 0, odometer unchanged) and nothing is drawn in between. Recuperation while driving therefore does not count. Without speed or odometer from the car, the power must also be steady. The energy is measured at the battery (voltage × current), so charger losses are not included and the amount billed at the charger is a little higher. The curve shows the charging power, the warmest sensor or the cell spread against the state of charge. Times to 80 % and 100 % are estimates at the present power; most cars slow down towards the top.
     static var chargeInfo: String { tr("charge.info") }
+    /// End charge
+    static var chargeModeEnd: String { tr("charge.modeEnd") }
+    /// Records the whole charge, from plugging in.
+    static var chargeModeHint: String { tr("charge.modeHint") }
+    /// Tap before plugging in. Everything from then on counts as one charge until you tap End charge: the values at plugging in, the start of the charger, pauses of any length (e.g. a charger restart) and short charges. The screen stays on, and if the car stops answering for a while the app keeps asking instead of ending the session. Driving off ends the charge mode. Without it the app still finds charges on its own.
+    static var chargeModeInfo: String { tr("charge.modeInfo") }
+    /// Start charge
+    static var chargeModeStart: String { tr("charge.modeStart") }
+    /// Charge mode
+    static var chargeModeTag: String { tr("charge.modeTag") }
     /// Charging now
     static var chargeNow: String { tr("charge.now") }
     /// Peak
@@ -173,6 +183,8 @@ enum L {
     static var chargeTitle: String { tr("charge.title") }
     /// To {0}
     static func chargeTo(_ a0: Any) -> String { tr("charge.to", a0) }
+    /// Waiting for current
+    static var chargeWaiting: String { tr("charge.waiting") }
     /// Back
     static var commonBack: String { tr("common.back") }
     /// Cancel

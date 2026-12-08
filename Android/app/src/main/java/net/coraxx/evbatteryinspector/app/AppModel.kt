@@ -27,6 +27,7 @@ import net.coraxx.evbatteryinspector.model.Backup
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
 import net.coraxx.evbatteryinspector.model.ChargeAnalysis
 import net.coraxx.evbatteryinspector.model.ChargeInput
+import net.coraxx.evbatteryinspector.model.ChargeMark
 import net.coraxx.evbatteryinspector.model.ChargeSession
 import net.coraxx.evbatteryinspector.model.GarageStore
 import net.coraxx.evbatteryinspector.model.Recorder
@@ -88,6 +89,15 @@ object AppModel {
     var charge by mutableStateOf<ChargeSession?>(null)
     /** The moments since the car last drove or drew power, so the list only ever holds one charge. */
     private val chargeInputs = mutableListOf<ChargeInput>()
+    /**
+     * Charge mode: the user said a charge starts (milliseconds since 1970). Everything from then on
+     * is one charge (see ChargeAnalysis.sessions), the screen stays on and a silent car is asked
+     * again instead of the session ending.
+     */
+    var chargeModeSince by mutableStateOf<Long?>(null)
+        private set
+    /** The charge mode stretches belonging to [chargeInputs]. */
+    private val chargeMarks = mutableListOf<ChargeMark>()
     var pairedDevices by mutableStateOf(listOf<PairedDevice>())
     val logTail = mutableStateListOf<String>()
     var pollingPaused by mutableStateOf(false)
@@ -201,7 +211,8 @@ object AppModel {
     }
 
     /** Whether the screen should stay on right now. */
-    val screenOn: Boolean get() = sessionActive && (keepAwake || fullScanRunning || scanRunning || reportRunning)
+    val screenOn: Boolean get() = sessionActive &&
+        (keepAwake || chargeModeSince != null || fullScanRunning || scanRunning || reportRunning)
 
     fun hasBluetoothPermission(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
@@ -296,6 +307,8 @@ object AppModel {
         snapshot = null
         history.clear()
         chargeInputs.clear()
+        chargeMarks.clear()
+        chargeModeSince = null
         charge = null
         scanResults.clear()
         report = null
@@ -347,17 +360,53 @@ object AppModel {
         pollJob = scope.launch { run(client, profile) }
     }
 
-    /** Keeps the charge of this session up to date; driving or drawing power starts afresh. */
+    /**
+     * Keeps the charge of this session up to date; driving or drawing power starts afresh.
+     * In charge mode drawing power (e.g. warming the battery before the plug goes in) does not,
+     * driving ends the charge mode.
+     */
     private fun trackCharge(s: BatterySnapshot) {
         val input = ChargeInput(s)
-        if ((input.speedKmh ?: 0.0) > ChargeAnalysis.MOVING_KMH || (input.powerKW ?: 0.0) >= ChargeAnalysis.DRAIN_KW) {
+        if ((input.speedKmh ?: 0.0) > ChargeAnalysis.MOVING_KMH) {
+            endChargeMode("ended: the car is moving")
             chargeInputs.clear()
+            chargeMarks.clear()
+        } else if (chargeModeSince == null && (input.powerKW ?: 0.0) >= ChargeAnalysis.DRAIN_KW) {
+            chargeInputs.clear()
+            chargeMarks.clear()
         }
         chargeInputs += input
-        charge = ChargeAnalysis.sessions(chargeInputs).lastOrNull()
+        charge = ChargeAnalysis.sessions(chargeInputs, chargeMarks).lastOrNull()
+    }
+
+    // Charge mode
+
+    /**
+     * The user is about to charge: from now on everything is one charge, from plugging in to
+     * "End charge". A charge already running a moment ago belongs to it as well.
+     */
+    fun startChargeMode() {
+        if (phase != Phase.Live || chargeModeSince != null || profileInfo.adapterOnly) return
+        val now = System.currentTimeMillis()
+        chargeModeSince = now
+        chargeMarks += ChargeMark(now / 1000.0)
+        recorder?.startChargeMark(now)
+        log("# Charge mode started")
+        charge = ChargeAnalysis.sessions(chargeInputs, chargeMarks).lastOrNull()
+    }
+
+    fun endChargeMode(reason: String = "ended") {
+        if (chargeModeSince == null) return
+        val now = System.currentTimeMillis()
+        chargeModeSince = null
+        if (chargeMarks.isNotEmpty()) chargeMarks[chargeMarks.size - 1] = chargeMarks.last().copy(end = now / 1000.0)
+        recorder?.endChargeMark(now)
+        log("# Charge mode $reason")
+        charge = ChargeAnalysis.sessions(chargeInputs, chargeMarks).lastOrNull()
     }
 
     fun stop() {
+        endChargeMode("ended with the session")
         saveLogPoint()
         recorder?.finish()
         recorder = null
@@ -429,12 +478,15 @@ object AppModel {
                         notice = L.appNotResponding
                         // In the background the session only lives for the recording. Once the
                         // car has been silent for two minutes (ignition off, parked), end it.
-                        if (!inForeground && System.currentTimeMillis() - lastData > 120_000) {
+                        // In charge mode keep asking, slower: some cars fall silent for a while
+                        // during a charge.
+                        val silent = System.currentTimeMillis() - lastData > 120_000
+                        if (silent && chargeModeSince == null && !inForeground) {
                             log("# Vehicle silent for 2 minutes, background recording stopped")
                             stop()
                             return
                         }
-                        delay(1500)
+                        delay(if (silent) 15_000 else 1500)
                     }
                 }
                 busy = false
@@ -444,6 +496,7 @@ object AppModel {
             throw e
         } catch (e: Exception) {
             busy = false
+            endChargeMode("ended with the session")
             saveLogPoint()
             recorder?.finish()
             recorder = null

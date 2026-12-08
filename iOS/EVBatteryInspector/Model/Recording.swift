@@ -18,6 +18,7 @@ struct RecordingMeta: Codable, Identifiable, Hashable {
     var maxDeltaMV: Double?
     var distanceKm: Double?     // driven during the recording; nil in old files until worked out
     var chargedKWh: Double?     // taken in by all charges found in it (0 = none); nil until worked out
+    var chargeMarks: [ChargeMark]?  // stretches the user marked as a charge (charge mode)
 
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
@@ -138,7 +139,7 @@ final class RecordingStore {
                     var updated = meta
                     let snapshots = load(meta)
                     updated.distanceKm = updated.distanceKm ?? drivenDistances(snapshots).last ?? 0
-                    updated.chargedKWh = chargedEnergy(snapshots)
+                    updated.chargedKWh = chargedEnergy(snapshots, marks: meta.chargeMarks ?? [])
                     let done = updated
                     await MainActor.run {
                         // Deleted in the meantime: leave it gone.
@@ -224,8 +225,8 @@ final class RecordingStore {
 }
 
 /// Energy taken in by all charges in the snapshots, 0 when there was none.
-func chargedEnergy(_ snapshots: [BatterySnapshot]) -> Double {
-    let kWh = ChargeAnalysis.sessions(snapshots.map(ChargeInput.init)).reduce(0) { $0 + $1.energyKWh }
+func chargedEnergy(_ snapshots: [BatterySnapshot], marks: [ChargeMark]) -> Double {
+    let kWh = ChargeAnalysis.sessions(snapshots.map(ChargeInput.init), marks: marks).reduce(0) { $0 + $1.energyKWh }
     return (kWh * 100).rounded() / 100
 }
 
@@ -312,6 +313,20 @@ final class Recorder {
         if meta.samples == 1 || meta.samples % 20 == 0 { store.save(meta) }
     }
 
+    /// The charge mode began: the stretch from now on is one charge.
+    func startChargeMark(_ date: Date) {
+        meta.chargeMarks = (meta.chargeMarks ?? []) + [ChargeMark(start: date.timeIntervalSince1970)]
+        checkpoint()
+    }
+
+    /// The charge mode ended (or the session did): closes the open mark.
+    func endChargeMark(_ date: Date) {
+        guard var marks = meta.chargeMarks, let i = marks.lastIndex(where: { $0.end == nil }) else { return }
+        marks[i].end = date.timeIntervalSince1970
+        meta.chargeMarks = marks
+        checkpoint()
+    }
+
     /// Writes the description so far, for when iOS may stop the app without warning.
     func checkpoint() {
         if meta.samples > 0 { store.save(meta) }
@@ -324,7 +339,7 @@ final class Recorder {
         if meta.samples < 3 {
             store.delete(meta)
         } else {
-            meta.chargedKWh = chargedEnergy(store.load(meta))
+            meta.chargedKWh = chargedEnergy(store.load(meta), marks: meta.chargeMarks ?? [])
             store.save(meta)
             store.pack(meta.id)
         }

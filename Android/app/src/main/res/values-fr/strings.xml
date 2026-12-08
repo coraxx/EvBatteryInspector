@@ -82,10 +82,16 @@
     <string name="charge_export">Exporter en CSV</string>
     <string name="charge_finished">Recharge terminée</string>
     <string name="charge_info" formatted="false">Une recharge est reconnue lorsque la batterie absorbe de la puissance pendant au moins trois minutes alors que la voiture est à l\'arrêt (vitesse 0, compteur inchangé) et que rien n\'est prélevé entre-temps. La récupération en roulant ne compte donc pas. Si la voiture ne fournit ni vitesse ni kilométrage, la puissance doit aussi être stable. L\'énergie est mesurée à la batterie (tension × courant) : les pertes du chargeur ne sont pas comprises et la borne facture un peu plus. La courbe montre la puissance de charge, le capteur le plus chaud ou l\'écart des cellules en fonction de l\'état de charge. Les durées jusqu\'à 80 % et 100 % sont des estimations à la puissance actuelle ; la plupart des voitures ralentissent vers le haut.</string>
+    <string name="charge_modeend">Terminer la recharge</string>
+    <string name="charge_modehint">Enregistre toute la recharge, dès le branchement.</string>
+    <string name="charge_modeinfo">Touchez avant de brancher. Tout ce qui suit compte comme une seule recharge jusqu\'à ce que vous touchiez « Terminer la recharge » : les valeurs au branchement, le démarrage de la borne, les pauses de toute durée (p. ex. un redémarrage de la borne) et les recharges courtes. L\'écran reste allumé et, si la voiture ne répond plus un moment, l\'app continue d\'interroger au lieu de terminer la session. Démarrer la voiture met fin au mode recharge. Sans lui, l\'app détecte quand même les recharges.</string>
+    <string name="charge_modestart">Démarrer la recharge</string>
+    <string name="charge_modetag">Mode recharge</string>
     <string name="charge_now">En charge</string>
     <string name="charge_peak">Pic</string>
     <string name="charge_title">Session de recharge</string>
     <string name="charge_to">Jusqu\'à %1$s</string>
+    <string name="charge_waiting">En attente du courant</string>
     <string name="common_back">Retour</string>
     <string name="common_cancel">Annuler</string>
     <string name="common_date">Date</string>

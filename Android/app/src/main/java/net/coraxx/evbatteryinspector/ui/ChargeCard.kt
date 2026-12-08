@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,8 @@ fun ChargeCard(
     /** Usable capacity to estimate times with when the car does not report one. */
     fallbackCapacity: Double? = null,
     onExport: (() -> Unit)? = null,
+    /** Ends the charge mode; shown while a charge-mode charge runs. */
+    onEnd: (() -> Unit)? = null,
 ) {
     var curve by remember { mutableIntStateOf(0) }   // 0 power, 1 temperature, 2 cell spread
     Card {
@@ -50,11 +53,12 @@ fun ChargeCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Bolt, null, tint = Theme.accent)
                 Spacer(Modifier.width(8.dp))
-                Text(if (!live) L.chargeTitle else if (session.ongoing) L.chargeNow else L.chargeFinished,
+                Text(if (!live) L.chargeTitle else if (session.waiting) L.chargeWaiting else if (session.ongoing) L.chargeNow else L.chargeFinished,
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 InfoButton(L.chargeInfo)
             }
-            val range = "${timeShort(session.start)} – ${timeShort(session.end)}"
+            val range = "${timeShort(session.start)} – ${timeShort(session.end)}" +
+                if (session.marked) " · ${L.chargeModeTag}" else ""
             Text(if (!live && session.ongoing) "$range · ${L.chargeCutOff}" else range,
                 color = Theme.secondary, style = MaterialTheme.typography.bodyMedium)
 
@@ -108,6 +112,13 @@ fun ChargeCard(
                     Icon(Icons.Filled.TableChart, null)
                     Spacer(Modifier.width(6.dp))
                     Text(L.chargeExport)
+                }
+            }
+            if (onEnd != null && live && session.marked && session.ongoing) {
+                TextButton(onClick = onEnd) {
+                    Icon(Icons.Filled.StopCircle, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(L.chargeModeEnd, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

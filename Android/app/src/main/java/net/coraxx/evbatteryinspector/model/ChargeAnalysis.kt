@@ -42,11 +42,19 @@ data class ChargeInput(
         }
 }
 
+/**
+ * A stretch the user marked as one charge with "Start charge" (charge mode). Seconds since 1970;
+ * no end while the charge mode runs, or when the app was stopped before it ended.
+ */
+data class ChargeMark(val start: Double, val end: Double? = null)
+
 /** A stretch of a recording or of the live session in which the car was charged. */
 class ChargeSession(
     val points: List<ChargeInput>,
     /** Still going on: the last moment of the data belongs to it. */
     val ongoing: Boolean,
+    /** Marked by the user (charge mode) rather than found in the data. */
+    val marked: Boolean = false,
 ) {
     /** Milliseconds since 1970, like the rest of the app. */
     val start: Long get() = ((points.firstOrNull()?.time ?: 0.0) * 1000).toLong()
@@ -58,6 +66,8 @@ class ChargeSession(
     val averageKW: Double? get() = if (duration > 0) energyKWh / (duration / 3600) else null
     val maxKW: Double? get() = points.mapNotNull { it.powerKW?.let { p -> -p } }.maxOrNull()
     val nowKW: Double? get() = points.lastOrNull()?.powerKW?.let { -it }
+    /** In charge mode, but no current flows yet (or the charger paused). */
+    val waiting: Boolean get() = marked && ongoing && (nowKW ?: 0.0) < -ChargeAnalysis.CHARGE_KW
     val socStart: Double? get() = points.firstOrNull { it.soc != null }?.soc
     val socEnd: Double? get() = points.lastOrNull { it.soc != null }?.soc
     val tempStart: Double? get() = points.firstOrNull { it.tempMax != null }?.tempMax
@@ -106,7 +116,57 @@ object ChargeAnalysis {
      */
     const val MAX_JITTER = 0.15
 
-    fun sessions(inputs: List<ChargeInput>): List<ChargeSession> {
+    /**
+     * The charges in [inputs]. A stretch inside one of the [marks] is one charge however it looks:
+     * pauses of any length, the minutes before the current flows and short charges all belong to
+     * it. Only moving ends it early. The rest is searched as described above.
+     */
+    fun sessions(inputs: List<ChargeInput>, marks: List<ChargeMark> = emptyList()): List<ChargeSession> {
+        val result = mutableListOf<ChargeSession>()
+        var from = 0    // first moment not yet handed out
+        for (mark in marks.sortedBy { it.start }) {
+            val endTime = mark.end ?: Double.POSITIVE_INFINITY
+            val first = (from until inputs.size).firstOrNull { inputs[it].time >= mark.start } ?: break
+            if (inputs[first].time > endTime || isMoving(inputs[first])) continue
+            var last = first
+            var cut = false
+            while (last + 1 < inputs.size && inputs[last + 1].time <= endTime) {
+                if (isMoving(inputs[last + 1])) { cut = true; break }
+                last++
+            }
+            val start = chargeStart(inputs, first, from)
+            result += automatic(inputs.subList(from, start).toList())
+            result += ChargeSession(inputs.subList(start, last + 1).toList(), ongoing = mark.end == null && !cut, marked = true)
+            from = last + 1
+        }
+        result += automatic(inputs.subList(from, inputs.size).toList())
+        return result
+    }
+
+    private fun isMoving(p: ChargeInput) = (p.speedKmh ?: 0.0) > MOVING_KMH
+
+    /**
+     * A charge already running when the mark began belongs to it: walks back over charging
+     * moments and short pauses, but not over driving or drawing power.
+     */
+    private fun chargeStart(inputs: List<ChargeInput>, index: Int, floor: Int): Int {
+        var start = index
+        var lastCharge = inputs[index].time
+        var i = index - 1
+        while (i >= floor) {
+            val p = inputs[i]
+            if (lastCharge - p.time > MAX_PAUSE || isMoving(p) || (p.powerKW ?: 0.0) >= DRAIN_KW) break
+            val kW = p.powerKW
+            if (kW != null && kW <= CHARGE_KW) {
+                start = i
+                lastCharge = p.time
+            }
+            i--
+        }
+        return start
+    }
+
+    private fun automatic(inputs: List<ChargeInput>): List<ChargeSession> {
         val result = mutableListOf<ChargeSession>()
         var first: Int? = null
         var lastCharge = 0
@@ -138,7 +198,8 @@ object ChargeAnalysis {
     }
 
     /** The charge going on at the end of [inputs], if any. */
-    fun ongoing(inputs: List<ChargeInput>): ChargeSession? = sessions(inputs).lastOrNull()?.takeIf { it.ongoing }
+    fun ongoing(inputs: List<ChargeInput>, marks: List<ChargeMark> = emptyList()): ChargeSession? =
+        sessions(inputs, marks).lastOrNull()?.takeIf { it.ongoing }
 
     private fun accept(run: List<ChargeInput>, ongoing: Boolean): Boolean {
         val a = run.firstOrNull() ?: return false
@@ -180,7 +241,8 @@ object ChargeAnalysis {
         fun f(v: Double?, digits: Int) = v?.let { String.format(Locale.ROOT, "%.${digits}f", it) } ?: "-"
         return listOf(f((s.points.firstOrNull()?.time ?: 0.0) - origin, 1), f(s.duration, 1), f(s.energyKWh, 2), f(s.averageKW, 1),
             f(s.maxKW, 1), f(s.socStart, 1), f(s.socEnd, 1), f(s.tempStart, 1), f(s.tempEnd, 1),
-            f(s.maxDeltaMV, 0), "${s.points.size}", if (s.ongoing) "ongoing" else "done").joinToString("\t")
+            f(s.maxDeltaMV, 0), "${s.points.size}", if (s.ongoing) "ongoing" else "done").joinToString("\t") +
+            if (s.marked) "\tmarked" else ""
     }
 
     /** The charge as a table for spreadsheets. Column names stay English. */

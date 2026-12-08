@@ -146,7 +146,7 @@ func printCharges(_ metaPath: String) {
         previous = sample.snapshot(after: previous, start: meta.start, meta: meta)
         inputs.append(ChargeInput(previous))
     }
-    let sessions = ChargeAnalysis.sessions(inputs)
+    let sessions = ChargeAnalysis.sessions(inputs, marks: meta.chargeMarks ?? [])
     if sessions.isEmpty { print("\(meta.id)\tnone") }
     for s in sessions { print("\(meta.id)\t" + ChargeAnalysis.summary(s, since: meta.start.timeIntervalSince1970)) }
 }

@@ -82,10 +82,16 @@
     <string name="charge_export">Eksportér som CSV</string>
     <string name="charge_finished">Opladning færdig</string>
     <string name="charge_info" formatted="false">En opladning genkendes, når batteriet optager effekt i mindst tre minutter, mens bilen holder stille (hastighed 0, kilometertæller uændret), og intet trækkes ud imellem. Regenerering under kørsel tæller derfor ikke. Giver bilen hverken hastighed eller kilometerstand, skal effekten desuden være jævn. Energien måles ved batteriet (spænding × strøm), så tab i laderen er ikke med, og ladestanderen afregner lidt mere. Kurven viser ladeeffekt, varmeste føler eller cellespredning mod ladeniveauet. Tiderne til 80 % og 100 % er skøn ved den nuværende effekt; de fleste biler lader langsommere mod toppen.</string>
+    <string name="charge_modeend">Afslut opladning</string>
+    <string name="charge_modehint">Optager hele opladningen, fra stikket sættes i.</string>
+    <string name="charge_modeinfo">Tryk før du sætter stikket i. Alt derefter tæller som én opladning, indtil du trykker “Afslut opladning”: værdierne ved tilslutning, ladestanderens opstart, pauser af enhver længde (f.eks. en genstart af standeren) og korte opladninger. Skærmen forbliver tændt, og hvis bilen ikke svarer et stykke tid, bliver appen ved med at spørge i stedet for at afslutte sessionen. At køre afslutter ladetilstanden. Også uden den finder appen selv opladninger.</string>
+    <string name="charge_modestart">Start opladning</string>
+    <string name="charge_modetag">Ladetilstand</string>
     <string name="charge_now">Oplader nu</string>
     <string name="charge_peak">Top</string>
     <string name="charge_title">Opladning</string>
     <string name="charge_to">Til %1$s</string>
+    <string name="charge_waiting">Venter på strøm</string>
     <string name="common_back">Tilbage</string>
     <string name="common_cancel">Annuller</string>
     <string name="common_date">Dato</string>

@@ -82,10 +82,16 @@
     <string name="charge_export">Vie CSV-tiedostona</string>
     <string name="charge_finished">Lataus päättyi</string>
     <string name="charge_info" formatted="false">Lataus tunnistetaan, kun akku ottaa tehoa vastaan vähintään kolme minuuttia auton seistessä (nopeus 0, matkamittari ennallaan) eikä välissä oteta tehoa. Ajon aikainen regenerointi ei siksi lasketa. Jos auto ei kerro nopeutta eikä matkamittaria, tehon on lisäksi oltava tasainen. Energia mitataan akusta (jännite × virta), joten laturin häviöt eivät sisälly ja latausasema laskuttaa hieman enemmän. Käyrä näyttää lataustehon, lämpimimmän anturin tai kennojen hajonnan varaustilaa vasten. Ajat 80 %:iin ja 100 %:iin ovat arvioita nykyisellä teholla; useimmat autot lataavat lopussa hitaammin.</string>
+    <string name="charge_modeend">Lopeta lataus</string>
+    <string name="charge_modehint">Tallentaa koko latauksen pistokkeen kytkemisestä alkaen.</string>
+    <string name="charge_modeinfo">Napauta ennen kuin kytket pistokkeen. Kaikki sen jälkeen lasketaan yhdeksi lataukseksi, kunnes napautat ”Lopeta lataus”: arvot kytkettäessä, latausaseman käynnistys, minkä pituiset tauot tahansa (esim. aseman uudelleenkäynnistys) ja lyhyet lataukset. Näyttö pysyy päällä, ja jos auto ei vastaa hetkeen, sovellus kysyy edelleen eikä lopeta istuntoa. Liikkeelle lähtö lopettaa lataustilan. Ilman sitäkin sovellus tunnistaa lataukset itse.</string>
+    <string name="charge_modestart">Aloita lataus</string>
+    <string name="charge_modetag">Lataustila</string>
     <string name="charge_now">Lataa nyt</string>
     <string name="charge_peak">Huippu</string>
     <string name="charge_title">Lataus</string>
     <string name="charge_to">%1$s asti</string>
+    <string name="charge_waiting">Odottaa virtaa</string>
     <string name="common_back">Takaisin</string>
     <string name="common_cancel">Peruuta</string>
     <string name="common_date">Päivämäärä</string>

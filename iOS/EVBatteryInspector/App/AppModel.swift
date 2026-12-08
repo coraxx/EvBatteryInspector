@@ -24,6 +24,12 @@ final class AppModel {
     var charge: ChargeSession?
     /// The moments since the car last drove or drew power, so the list only ever holds one charge.
     @ObservationIgnored private var chargeInputs: [ChargeInput] = []
+    /// Charge mode: the user said a charge starts. Everything from then on is one charge (see
+    /// ChargeAnalysis.sessions(_:marks:)), the screen stays on and a silent car is asked again
+    /// instead of the session ending.
+    var chargeModeSince: Date?
+    /// The charge mode stretches belonging to [chargeInputs].
+    @ObservationIgnored private var chargeMarks: [ChargeMark] = []
     var accessories: [AccessoryInfo] = []
     var adapterName = ""
     var logTail: [String] = []
@@ -130,7 +136,8 @@ final class AppModel {
     }
 
     private func updateIdleTimer() {
-        UIApplication.shared.isIdleTimerDisabled = sessionActive && (keepAwake || fullScanRunning || scanRunning || reportRunning)
+        UIApplication.shared.isIdleTimerDisabled = sessionActive
+            && (keepAwake || chargeModeSince != nil || fullScanRunning || scanRunning || reportRunning)
     }
     @ObservationIgnored private var logHandle: FileHandle?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
@@ -179,6 +186,8 @@ final class AppModel {
         snapshot = nil
         history = []
         chargeInputs = []
+        chargeMarks = []
+        chargeModeSince = nil
         charge = nil
         scanResults = []
         report = nil
@@ -223,6 +232,7 @@ final class AppModel {
     }
 
     func stop() {
+        endChargeMode(reason: "ended with the session")
         saveLogPoint()
         recorder?.finish()
         recorder = nil
@@ -295,12 +305,15 @@ final class AppModel {
                         // In the background the session only lives for the recording. Once the
                         // car has been silent for two minutes (ignition off, parked), end it, so
                         // that iOS can suspend the app instead of it asking the dongle forever.
-                        if UIApplication.shared.applicationState == .background, Date().timeIntervalSince(lastData) > 120 {
+                        // In charge mode keep asking, slower: some cars fall silent for a while
+                        // during a charge.
+                        let silent = Date().timeIntervalSince(lastData) > 120
+                        if silent, chargeModeSince == nil, UIApplication.shared.applicationState == .background {
                             log("# Vehicle silent for 2 minutes, background recording stopped")
                             stop()
                             return
                         }
-                        try await Task.sleep(nanoseconds: 1_500_000_000)
+                        try await Task.sleep(nanoseconds: silent ? 15_000_000_000 : 1_500_000_000)
                     }
                 }
                 busy = false
@@ -310,6 +323,7 @@ final class AppModel {
             return
         } catch {
             busy = false
+            endChargeMode(reason: "ended with the session")
             saveLogPoint()
             recorder?.finish()
             recorder = nil
@@ -608,13 +622,46 @@ final class AppModel {
     }
 
     /// Keeps the charge of this session up to date; driving or drawing power starts afresh.
+    /// In charge mode drawing power (e.g. warming the battery before the plug goes in) does not,
+    /// driving ends the charge mode.
     private func trackCharge(_ s: BatterySnapshot) {
         let input = ChargeInput(s)
-        if (input.speedKmh ?? 0) > ChargeAnalysis.movingKmh || (input.powerKW ?? 0) >= ChargeAnalysis.drainKW {
+        if (input.speedKmh ?? 0) > ChargeAnalysis.movingKmh {
+            endChargeMode(reason: "ended: the car is moving")
             chargeInputs = []
+            chargeMarks = []
+        } else if chargeModeSince == nil, (input.powerKW ?? 0) >= ChargeAnalysis.drainKW {
+            chargeInputs = []
+            chargeMarks = []
         }
         chargeInputs.append(input)
-        charge = ChargeAnalysis.sessions(chargeInputs).last
+        charge = ChargeAnalysis.sessions(chargeInputs, marks: chargeMarks).last
+    }
+
+    // MARK: - Charge mode
+
+    /// The user is about to charge: from now on everything is one charge, from plugging in to
+    /// "End charge". A charge already running a moment ago belongs to it as well.
+    func startChargeMode() {
+        guard isConnected, chargeModeSince == nil, !profileInfo.adapterOnly else { return }
+        let now = Date()
+        chargeModeSince = now
+        chargeMarks.append(ChargeMark(start: now.timeIntervalSince1970))
+        recorder?.startChargeMark(now)
+        log("# Charge mode started")
+        updateIdleTimer()
+        charge = ChargeAnalysis.sessions(chargeInputs, marks: chargeMarks).last
+    }
+
+    func endChargeMode(reason: String = "ended") {
+        guard chargeModeSince != nil else { return }
+        let now = Date()
+        chargeModeSince = nil
+        if !chargeMarks.isEmpty { chargeMarks[chargeMarks.count - 1].end = now.timeIntervalSince1970 }
+        recorder?.endChargeMark(now)
+        log("# Charge mode \(reason)")
+        updateIdleTimer()
+        charge = ChargeAnalysis.sessions(chargeInputs, marks: chargeMarks).last
     }
 
 }

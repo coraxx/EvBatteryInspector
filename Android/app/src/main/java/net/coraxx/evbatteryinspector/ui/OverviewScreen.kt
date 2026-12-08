@@ -57,14 +57,47 @@ fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit, openRep
         if (s != null) {
             item { HeroCard(s) }
             AppModel.charge?.let { charge ->
-                item { ChargeCard(charge, live = true, fallbackCapacity = AppModel.nominalKWh) }
+                item { ChargeCard(charge, live = true, fallbackCapacity = AppModel.nominalKWh, onEnd = { AppModel.endChargeMode() }) }
             }
+            if (model.isConnected) item { ChargeModeCard() }
             item { StatRow(s) }
             item { HeatmapCard(s) }
         } else if (model.isConnected && model.profileInfo.adapterOnly) {
             item { OtherCarCard(openReport) }
         } else {
             item { EmptyState(showConnection, startAdapter) }
+        }
+    }
+}
+
+/** Starts the charge mode, or ends it while its charge is not shown yet (the moment after the tap). */
+@Composable
+private fun ChargeModeCard() {
+    val model = AppModel
+    val charge = model.charge
+    if (model.chargeModeSince == null) {
+        Card {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { model.startChargeMode() }, modifier = Modifier.weight(1f, fill = false)) {
+                        Icon(Icons.Filled.Bolt, null, tint = Theme.accent)
+                        Spacer(Modifier.width(6.dp))
+                        Text(L.chargeModeStart, color = Theme.accent, fontWeight = FontWeight.SemiBold)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    InfoButton(L.chargeModeInfo)
+                }
+                Text(L.chargeModeHint, color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    } else if (!(charge != null && charge.marked && charge.ongoing)) {
+        Card {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(color = Theme.accent, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(L.chargeWaiting, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                TextButton(onClick = { model.endChargeMode() }) { Text(L.chargeModeEnd) }
+            }
         }
     }
 }

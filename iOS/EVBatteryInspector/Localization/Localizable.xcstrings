@@ -6724,6 +6724,421 @@
         }
       }
     },
+    "charge.modeEnd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončit nabíjení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afslut opladning"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladevorgang beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End charge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar carga"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta lataus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer la recharge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina ricarica"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avslutt lading"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laadsessie beëindigen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ ładowanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar carregamento"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta laddning"
+          }
+        }
+      }
+    },
+    "charge.modeHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznamená celé nabíjení od zapojení zástrčky."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optager hele opladningen, fra stikket sættes i."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichnet den ganzen Ladevorgang auf, ab dem Einstecken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records the whole charge, from plugging in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra toda la carga, desde que se enchufa."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallentaa koko latauksen pistokkeen kytkemisestä alkaen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre toute la recharge, dès le branchement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra tutta la ricarica, dall'inserimento della spina."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tar opp hele ladingen, fra pluggen settes i."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt de hele laadsessie vast, vanaf het insteken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuje całe ładowanie, od podłączenia wtyczki."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regista todo o carregamento, desde a ligação da ficha."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelar in hela laddningen, från att kontakten sätts i."
+          }
+        }
+      }
+    },
+    "charge.modeInfo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepněte před zapojením zástrčky. Vše potom se počítá jako jedno nabíjení, dokud neklepnete na „Ukončit nabíjení“: hodnoty při zapojení, rozběh nabíječky, pauzy libovolné délky (např. restart nabíječky) i krátká nabíjení. Displej zůstane zapnutý, a když auto chvíli neodpovídá, aplikace se ptá dál, místo aby relaci ukončila. Rozjezd režim nabíjení ukončí. I bez něj aplikace nabíjení rozpozná sama."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk før du sætter stikket i. Alt derefter tæller som én opladning, indtil du trykker “Afslut opladning”: værdierne ved tilslutning, ladestanderens opstart, pauser af enhver længde (f.eks. en genstart af standeren) og korte opladninger. Skærmen forbliver tændt, og hvis bilen ikke svarer et stykke tid, bliver appen ved med at spørge i stedet for at afslutte sessionen. At køre afslutter ladetilstanden. Også uden den finder appen selv opladninger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Einstecken tippen. Alles danach zählt als ein Ladevorgang, bis du auf „Ladevorgang beenden“ tippst: die Werte beim Einstecken, der Anlauf der Ladesäule, Pausen beliebiger Länge (z. B. ein Neustart der Säule) und auch kurze Ladungen. Der Bildschirm bleibt an, und wenn das Auto eine Weile nicht antwortet, fragt die App weiter, statt die Sitzung zu beenden. Losfahren beendet den Lademodus. Auch ohne ihn erkennt die App Ladevorgänge selbst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap before plugging in. Everything from then on counts as one charge until you tap End charge: the values at plugging in, the start of the charger, pauses of any length (e.g. a charger restart) and short charges. The screen stays on, and if the car stops answering for a while the app keeps asking instead of ending the session. Driving off ends the charge mode. Without it the app still finds charges on its own."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca antes de enchufar. Todo lo que sigue cuenta como una sola carga hasta que toques «Terminar carga»: los valores al enchufar, el arranque del cargador, pausas de cualquier duración (p. ej. un reinicio del cargador) y cargas cortas. La pantalla sigue encendida y, si el coche deja de responder un rato, la app sigue preguntando en lugar de terminar la sesión. Arrancar el coche termina el modo de carga. Sin él, la app detecta las cargas igualmente."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napauta ennen kuin kytket pistokkeen. Kaikki sen jälkeen lasketaan yhdeksi lataukseksi, kunnes napautat ”Lopeta lataus”: arvot kytkettäessä, latausaseman käynnistys, minkä pituiset tauot tahansa (esim. aseman uudelleenkäynnistys) ja lyhyet lataukset. Näyttö pysyy päällä, ja jos auto ei vastaa hetkeen, sovellus kysyy edelleen eikä lopeta istuntoa. Liikkeelle lähtö lopettaa lataustilan. Ilman sitäkin sovellus tunnistaa lataukset itse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez avant de brancher. Tout ce qui suit compte comme une seule recharge jusqu'à ce que vous touchiez « Terminer la recharge » : les valeurs au branchement, le démarrage de la borne, les pauses de toute durée (p. ex. un redémarrage de la borne) et les recharges courtes. L'écran reste allumé et, si la voiture ne répond plus un moment, l'app continue d'interroger au lieu de terminer la session. Démarrer la voiture met fin au mode recharge. Sans lui, l'app détecte quand même les recharges."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca prima di inserire la spina. Tutto ciò che segue conta come un'unica ricarica finché non tocchi «Termina ricarica»: i valori all'inserimento, l'avvio della colonnina, pause di qualsiasi durata (ad es. un riavvio della colonnina) e ricariche brevi. Lo schermo resta acceso e, se l'auto non risponde per un po', l'app continua a chiedere invece di chiudere la sessione. Partire termina la modalità ricarica. Anche senza, l'app riconosce le ricariche da sola."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trykk før du setter i pluggen. Alt etterpå teller som én lading til du trykker «Avslutt lading»: verdiene ved tilkobling, oppstarten av laderen, pauser av alle lengder (f.eks. en omstart av laderen) og korte ladinger. Skjermen holdes på, og hvis bilen ikke svarer en stund, fortsetter appen å spørre i stedet for å avslutte økten. Kjører du, avsluttes lademodus. Uten den finner appen ladinger selv."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik vóór het insteken. Alles daarna telt als één laadsessie tot je op ‘Laadsessie beëindigen’ tikt: de waarden bij het insteken, het opstarten van de laadpaal, pauzes van elke lengte (bijv. een herstart van de paal) en korte laadbeurten. Het scherm blijft aan, en als de auto een tijd niet antwoordt, blijft de app vragen in plaats van de sessie te beëindigen. Wegrijden beëindigt de laadmodus. Ook zonder herkent de app laadsessies zelf."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij przed podłączeniem wtyczki. Wszystko potem liczy się jako jedno ładowanie, aż stukniesz „Zakończ ładowanie”: wartości przy podłączeniu, rozruch ładowarki, przerwy dowolnej długości (np. restart ładowarki) i krótkie ładowania. Ekran pozostaje włączony, a gdy auto przez chwilę nie odpowiada, aplikacja pyta dalej zamiast kończyć sesję. Ruszenie kończy tryb ładowania. Także bez niego aplikacja sama rozpoznaje ładowania."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque antes de ligar a ficha. Tudo a seguir conta como um único carregamento até tocar em «Terminar carregamento»: os valores ao ligar, o arranque do posto, pausas de qualquer duração (p. ex. um reinício do posto) e carregamentos curtos. O ecrã mantém-se ligado e, se o carro deixar de responder durante algum tempo, a app continua a perguntar em vez de terminar a sessão. Arrancar com o carro termina o modo de carregamento. Mesmo sem ele, a app reconhece carregamentos sozinha."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck innan du sätter i kontakten. Allt därefter räknas som en laddning tills du trycker ”Avsluta laddning”: värdena vid anslutning, laddarens uppstart, pauser av alla längder (t.ex. en omstart av laddaren) och korta laddningar. Skärmen hålls tänd, och om bilen inte svarar en stund fortsätter appen att fråga i stället för att avsluta sessionen. Att köra iväg avslutar laddläget. Även utan det hittar appen laddningar själv."
+          }
+        }
+      }
+    },
+    "charge.modeStart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahájit nabíjení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start opladning"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladevorgang starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start charge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar carga"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aloita lataus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer la recharge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvia ricarica"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start lading"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laadsessie starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij ładowanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar carregamento"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta laddning"
+          }
+        }
+      }
+    },
+    "charge.modeTag" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Režim nabíjení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladetilstand"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lademodus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo carga"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lataustila"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode recharge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità ricarica"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lademodus"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laadmodus"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb ładowania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de carregamento"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laddläge"
+          }
+        }
+      }
+    },
     "charge.now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7052,6 +7467,89 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Till %1$@"
+          }
+        }
+      }
+    },
+    "charge.waiting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká na proud"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venter på strøm"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf Strom"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for current"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando corriente"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odottaa virtaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente du courant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa di corrente"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venter på strøm"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht op stroom"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czeka na prąd"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À espera de corrente"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntar på ström"
           }
         }
       }

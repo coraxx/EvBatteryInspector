@@ -82,10 +82,16 @@
     <string name="charge_export">Exportar como CSV</string>
     <string name="charge_finished">Carregamento terminado</string>
     <string name="charge_info" formatted="false">Um carregamento é reconhecido quando a bateria recebe potência durante pelo menos três minutos com o carro parado (velocidade 0, conta-quilómetros inalterado) e nada é consumido entretanto. Por isso, a regeneração em andamento não conta. Se o carro não fornecer velocidade nem quilometragem, a potência também tem de ser estável. A energia é medida na bateria (tensão × corrente), pelo que as perdas do carregador não estão incluídas e o posto cobra um pouco mais. A curva mostra a potência de carga, o sensor mais quente ou a dispersão das células em função do estado de carga. Os tempos até 80 % e 100 % são estimativas com a potência atual; a maioria dos carros carrega mais devagar no fim.</string>
+    <string name="charge_modeend">Terminar carregamento</string>
+    <string name="charge_modehint">Regista todo o carregamento, desde a ligação da ficha.</string>
+    <string name="charge_modeinfo">Toque antes de ligar a ficha. Tudo a seguir conta como um único carregamento até tocar em «Terminar carregamento»: os valores ao ligar, o arranque do posto, pausas de qualquer duração (p. ex. um reinício do posto) e carregamentos curtos. O ecrã mantém-se ligado e, se o carro deixar de responder durante algum tempo, a app continua a perguntar em vez de terminar a sessão. Arrancar com o carro termina o modo de carregamento. Mesmo sem ele, a app reconhece carregamentos sozinha.</string>
+    <string name="charge_modestart">Iniciar carregamento</string>
+    <string name="charge_modetag">Modo de carregamento</string>
     <string name="charge_now">A carregar</string>
     <string name="charge_peak">Pico</string>
     <string name="charge_title">Sessão de carregamento</string>
     <string name="charge_to">Até %1$s</string>
+    <string name="charge_waiting">À espera de corrente</string>
     <string name="common_back">Voltar</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_date">Data</string>

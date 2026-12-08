@@ -82,10 +82,16 @@
     <string name="charge_export">Exportar como CSV</string>
     <string name="charge_finished">Carga terminada</string>
     <string name="charge_info" formatted="false">Se reconoce una carga cuando la batería recibe potencia durante al menos tres minutos con el coche parado (velocidad 0, cuentakilómetros sin cambios) y sin consumo entre medias. Por eso la regeneración al conducir no cuenta. Si el coche no da velocidad ni kilometraje, la potencia además debe ser estable. La energía se mide en la batería (tensión × corriente), así que no incluye las pérdidas del cargador y el punto de carga cobra algo más. La curva muestra la potencia de carga, el sensor más caliente o la dispersión de celdas frente al estado de carga. Los tiempos hasta 80 % y 100 % son estimaciones con la potencia actual; la mayoría de coches cargan más despacio al final.</string>
+    <string name="charge_modeend">Terminar carga</string>
+    <string name="charge_modehint">Registra toda la carga, desde que se enchufa.</string>
+    <string name="charge_modeinfo">Toca antes de enchufar. Todo lo que sigue cuenta como una sola carga hasta que toques «Terminar carga»: los valores al enchufar, el arranque del cargador, pausas de cualquier duración (p. ej. un reinicio del cargador) y cargas cortas. La pantalla sigue encendida y, si el coche deja de responder un rato, la app sigue preguntando en lugar de terminar la sesión. Arrancar el coche termina el modo de carga. Sin él, la app detecta las cargas igualmente.</string>
+    <string name="charge_modestart">Iniciar carga</string>
+    <string name="charge_modetag">Modo carga</string>
     <string name="charge_now">Cargando</string>
     <string name="charge_peak">Pico</string>
     <string name="charge_title">Sesión de carga</string>
     <string name="charge_to">Hasta %1$s</string>
+    <string name="charge_waiting">Esperando corriente</string>
     <string name="common_back">Atrás</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_date">Fecha</string>

@@ -82,10 +82,16 @@
     <string name="charge_export">Als CSV exportieren</string>
     <string name="charge_finished">Ladung beendet</string>
     <string name="charge_info" formatted="false">Ein Ladevorgang wird erkannt, wenn der Akku mindestens drei Minuten lang Leistung aufnimmt, während das Auto steht (Geschwindigkeit 0, Kilometerstand unverändert), und dazwischen nichts entnommen wird. Rekuperation während der Fahrt zählt deshalb nicht. Liefert das Auto weder Geschwindigkeit noch Kilometerstand, muss die Leistung außerdem gleichmäßig sein. Die Energie wird am Akku gemessen (Spannung × Strom), Ladeverluste sind also nicht enthalten; an der Ladesäule wird etwas mehr berechnet. Die Kurve zeigt Ladeleistung, wärmsten Sensor oder Zellspreizung über dem Ladezustand. Die Zeiten bis 80 % und 100 % sind Schätzungen bei der aktuellen Leistung; die meisten Autos laden nach oben hin langsamer.</string>
+    <string name="charge_modeend">Ladevorgang beenden</string>
+    <string name="charge_modehint">Zeichnet den ganzen Ladevorgang auf, ab dem Einstecken.</string>
+    <string name="charge_modeinfo">Vor dem Einstecken tippen. Alles danach zählt als ein Ladevorgang, bis du auf „Ladevorgang beenden“ tippst: die Werte beim Einstecken, der Anlauf der Ladesäule, Pausen beliebiger Länge (z. B. ein Neustart der Säule) und auch kurze Ladungen. Der Bildschirm bleibt an, und wenn das Auto eine Weile nicht antwortet, fragt die App weiter, statt die Sitzung zu beenden. Losfahren beendet den Lademodus. Auch ohne ihn erkennt die App Ladevorgänge selbst.</string>
+    <string name="charge_modestart">Ladevorgang starten</string>
+    <string name="charge_modetag">Lademodus</string>
     <string name="charge_now">Lädt gerade</string>
     <string name="charge_peak">Spitze</string>
     <string name="charge_title">Ladevorgang</string>
     <string name="charge_to">Bis %1$s</string>
+    <string name="charge_waiting">Wartet auf Strom</string>
     <string name="common_back">Zurück</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="common_date">Datum</string>

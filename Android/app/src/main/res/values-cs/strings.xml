@@ -82,10 +82,16 @@
     <string name="charge_export">Exportovat jako CSV</string>
     <string name="charge_finished">Nabíjení skončilo</string>
     <string name="charge_info" formatted="false">Nabíjení se rozpozná, když baterie alespoň tři minuty přijímá výkon, auto stojí (rychlost 0, počítadlo beze změny) a mezitím se nic neodebírá. Rekuperace za jízdy se proto nepočítá. Pokud auto neposkytuje rychlost ani stav tachometru, musí být výkon navíc stálý. Energie se měří na baterii (napětí × proud), ztráty nabíječky tedy nejsou zahrnuty a nabíjecí stanice účtuje o něco víc. Křivka ukazuje nabíjecí výkon, nejteplejší čidlo nebo rozptyl článků v závislosti na stavu nabití. Časy do 80 % a 100 % jsou odhady při současném výkonu; většina aut nabíjí ke konci pomaleji.</string>
+    <string name="charge_modeend">Ukončit nabíjení</string>
+    <string name="charge_modehint">Zaznamená celé nabíjení od zapojení zástrčky.</string>
+    <string name="charge_modeinfo">Klepněte před zapojením zástrčky. Vše potom se počítá jako jedno nabíjení, dokud neklepnete na „Ukončit nabíjení“: hodnoty při zapojení, rozběh nabíječky, pauzy libovolné délky (např. restart nabíječky) i krátká nabíjení. Displej zůstane zapnutý, a když auto chvíli neodpovídá, aplikace se ptá dál, místo aby relaci ukončila. Rozjezd režim nabíjení ukončí. I bez něj aplikace nabíjení rozpozná sama.</string>
+    <string name="charge_modestart">Zahájit nabíjení</string>
+    <string name="charge_modetag">Režim nabíjení</string>
     <string name="charge_now">Nabíjí se</string>
     <string name="charge_peak">Špička</string>
     <string name="charge_title">Nabíjení</string>
     <string name="charge_to">Do %1$s</string>
+    <string name="charge_waiting">Čeká na proud</string>
     <string name="common_back">Zpět</string>
     <string name="common_cancel">Zrušit</string>
     <string name="common_date">Datum</string>

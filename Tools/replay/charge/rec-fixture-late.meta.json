@@ -1,0 +1,15 @@
+{
+  "id": "rec-fixture-late",
+  "profileID": "ec3",
+  "profileName": "Test fixture",
+  "isDemo": false,
+  "start": "2026-12-01T10:00:00Z",
+  "end": "2026-12-01T11:00:00Z",
+  "samples": 1300,
+  "cellCount": 8,
+  "chargeMarks": [
+    {
+      "start": 1796119600
+    }
+  ]
+}

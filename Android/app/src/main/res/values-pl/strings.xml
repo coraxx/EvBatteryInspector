@@ -82,10 +82,16 @@
     <string name="charge_export">Eksportuj jako CSV</string>
     <string name="charge_finished">Ładowanie zakończone</string>
     <string name="charge_info" formatted="false">Ładowanie jest rozpoznawane, gdy akumulator przyjmuje moc przez co najmniej trzy minuty, a auto stoi (prędkość 0, licznik bez zmian) i nic nie jest w tym czasie pobierane. Rekuperacja w czasie jazdy więc się nie liczy. Jeśli auto nie podaje prędkości ani przebiegu, moc musi być też stała. Energia jest mierzona na akumulatorze (napięcie × prąd), więc straty ładowarki nie są wliczone, a stacja nalicza nieco więcej. Krzywa pokazuje moc ładowania, najcieplejszy czujnik lub rozrzut ogniw względem stanu naładowania. Czasy do 80 % i 100 % to szacunki przy obecnej mocy; większość aut ładuje wolniej pod koniec.</string>
+    <string name="charge_modeend">Zakończ ładowanie</string>
+    <string name="charge_modehint">Zapisuje całe ładowanie, od podłączenia wtyczki.</string>
+    <string name="charge_modeinfo">Stuknij przed podłączeniem wtyczki. Wszystko potem liczy się jako jedno ładowanie, aż stukniesz „Zakończ ładowanie”: wartości przy podłączeniu, rozruch ładowarki, przerwy dowolnej długości (np. restart ładowarki) i krótkie ładowania. Ekran pozostaje włączony, a gdy auto przez chwilę nie odpowiada, aplikacja pyta dalej zamiast kończyć sesję. Ruszenie kończy tryb ładowania. Także bez niego aplikacja sama rozpoznaje ładowania.</string>
+    <string name="charge_modestart">Rozpocznij ładowanie</string>
+    <string name="charge_modetag">Tryb ładowania</string>
     <string name="charge_now">Trwa ładowanie</string>
     <string name="charge_peak">Szczyt</string>
     <string name="charge_title">Sesja ładowania</string>
     <string name="charge_to">Do %1$s</string>
+    <string name="charge_waiting">Czeka na prąd</string>
     <string name="common_back">Wstecz</string>
     <string name="common_cancel">Anuluj</string>
     <string name="common_date">Data</string>

@@ -37,6 +37,8 @@ data class RecordingMeta(
     var distanceKm: Double? = null,
     /** Taken in by all charges found in it (0 = none); null until worked out. */
     var chargedKWh: Double? = null,
+    /** Stretches the user marked as a charge (charge mode). */
+    var chargeMarks: List<ChargeMark>? = null,
 ) {
     val durationSeconds: Double get() = (end - start) / 1000.0
 
@@ -46,6 +48,9 @@ data class RecordingMeta(
         .put("start", isoDate(start)).put("end", isoDate(end)).put("samples", samples)
         .putOpt("socStart", socStart).putOpt("socEnd", socEnd).put("cellCount", cellCount)
         .putOpt("maxDeltaMV", maxDeltaMV).putOpt("distanceKm", distanceKm).putOpt("chargedKWh", chargedKWh)
+        .putOpt("chargeMarks", chargeMarks?.let { marks ->
+            JSONArray().also { a -> marks.forEach { a.put(JSONObject().put("start", it.start).putOpt("end", it.end)) } }
+        })
 
     companion object {
         fun fromJson(o: JSONObject): RecordingMeta? = try {
@@ -58,6 +63,9 @@ data class RecordingMeta(
                 cellCount = o.getInt("cellCount"), maxDeltaMV = o.double("maxDeltaMV"),
                 distanceKm = o.double("distanceKm"),
                 chargedKWh = o.double("chargedKWh"),
+                chargeMarks = o.optJSONArray("chargeMarks")?.let { a ->
+                    (0 until a.length()).map { i -> a.getJSONObject(i).let { ChargeMark(it.getDouble("start"), it.double("end")) } }
+                },
             )
         } catch (_: Exception) {
             null
@@ -154,7 +162,7 @@ class RecordingStore(base: File) {
                 if ((meta.distanceKm == null || meta.chargedKWh == null) && (orphan || packedFile(meta.id).exists())) {
                     val snapshots = load(meta)
                     val updated = meta.copy(distanceKm = meta.distanceKm ?: drivenDistances(snapshots).lastOrNull() ?: 0.0,
-                        chargedKWh = chargedEnergy(snapshots))
+                        chargedKWh = chargedEnergy(snapshots, meta.chargeMarks.orEmpty()))
                     // Deleted in the meantime: leave it gone.
                     main.post { if (recordings.any { it.id == updated.id }) save(updated) }
                 }
@@ -262,8 +270,8 @@ fun writeAtomic(file: File, bytes: ByteArray) {
 }
 
 /** Energy taken in by all charges in the snapshots, 0 when there was none. */
-fun chargedEnergy(snapshots: List<BatterySnapshot>): Double {
-    val kWh = ChargeAnalysis.sessions(snapshots.map(::ChargeInput)).sumOf { it.energyKWh }
+fun chargedEnergy(snapshots: List<BatterySnapshot>, marks: List<ChargeMark>): Double {
+    val kWh = ChargeAnalysis.sessions(snapshots.map(::ChargeInput), marks).sumOf { it.energyKWh }
     return Math.round(kWh * 100) / 100.0
 }
 
@@ -345,6 +353,21 @@ class Recorder(private val store: RecordingStore, info: ProfileInfo, demo: Boole
         if (meta.samples == 1 || meta.samples % 20 == 0) store.save(meta)
     }
 
+    /** The charge mode began: the stretch from now on is one charge. */
+    fun startChargeMark(time: Long) {
+        meta.chargeMarks = meta.chargeMarks.orEmpty() + ChargeMark(time / 1000.0)
+        checkpoint()
+    }
+
+    /** The charge mode ended (or the session did): closes the open mark. */
+    fun endChargeMark(time: Long) {
+        val marks = meta.chargeMarks ?: return
+        val i = marks.indexOfLast { it.end == null }
+        if (i < 0) return
+        meta.chargeMarks = marks.toMutableList().also { it[i] = it[i].copy(end = time / 1000.0) }
+        checkpoint()
+    }
+
     /** Writes the description so far, for when Android may stop the app without warning. */
     fun checkpoint() {
         if (meta.samples > 0) store.save(meta)
@@ -358,7 +381,7 @@ class Recorder(private val store: RecordingStore, info: ProfileInfo, demo: Boole
         if (meta.samples < 3) {
             store.delete(meta)
         } else {
-            meta.chargedKWh = chargedEnergy(store.load(meta))
+            meta.chargedKWh = chargedEnergy(store.load(meta), meta.chargeMarks.orEmpty())
             store.save(meta)
             store.pack(meta.id)
         }

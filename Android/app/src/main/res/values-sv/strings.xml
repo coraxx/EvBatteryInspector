@@ -82,10 +82,16 @@
     <string name="charge_export">Exportera som CSV</string>
     <string name="charge_finished">Laddning klar</string>
     <string name="charge_info" formatted="false">En laddning känns igen när batteriet tar emot effekt i minst tre minuter medan bilen står still (hastighet 0, mätarställning oförändrad) och inget tas ut emellan. Regenerering under körning räknas därför inte. Om bilen varken ger hastighet eller mätarställning måste effekten också vara jämn. Energin mäts vid batteriet (spänning × ström), så laddförluster ingår inte och laddaren debiterar lite mer. Kurvan visar laddeffekt, varmaste givare eller cellspridning mot laddnivån. Tiderna till 80 % och 100 % är uppskattningar vid nuvarande effekt; de flesta bilar laddar långsammare mot slutet.</string>
+    <string name="charge_modeend">Avsluta laddning</string>
+    <string name="charge_modehint">Spelar in hela laddningen, från att kontakten sätts i.</string>
+    <string name="charge_modeinfo">Tryck innan du sätter i kontakten. Allt därefter räknas som en laddning tills du trycker ”Avsluta laddning”: värdena vid anslutning, laddarens uppstart, pauser av alla längder (t.ex. en omstart av laddaren) och korta laddningar. Skärmen hålls tänd, och om bilen inte svarar en stund fortsätter appen att fråga i stället för att avsluta sessionen. Att köra iväg avslutar laddläget. Även utan det hittar appen laddningar själv.</string>
+    <string name="charge_modestart">Starta laddning</string>
+    <string name="charge_modetag">Laddläge</string>
     <string name="charge_now">Laddar nu</string>
     <string name="charge_peak">Topp</string>
     <string name="charge_title">Laddning</string>
     <string name="charge_to">Till %1$s</string>
+    <string name="charge_waiting">Väntar på ström</string>
     <string name="common_back">Tillbaka</string>
     <string name="common_cancel">Avbryt</string>
     <string name="common_date">Datum</string>

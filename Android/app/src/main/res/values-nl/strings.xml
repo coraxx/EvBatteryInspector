@@ -82,10 +82,16 @@
     <string name="charge_export">Exporteren als CSV</string>
     <string name="charge_finished">Laden klaar</string>
     <string name="charge_info" formatted="false">Een laadsessie wordt herkend als de accu minstens drie minuten vermogen opneemt terwijl de auto stilstaat (snelheid 0, kilometerstand gelijk) en er tussendoor niets wordt afgenomen. Recuperatie tijdens het rijden telt dus niet. Geeft de auto geen snelheid of kilometerstand, dan moet het vermogen ook gelijkmatig zijn. De energie wordt aan de accu gemeten (spanning × stroom), dus laadverliezen zitten er niet in; de laadpaal rekent iets meer. De curve toont laadvermogen, warmste sensor of celspreiding tegen de laadtoestand. De tijden tot 80 % en 100 % zijn schattingen bij het huidige vermogen; de meeste auto\'s laden bovenin langzamer.</string>
+    <string name="charge_modeend">Laadsessie beëindigen</string>
+    <string name="charge_modehint">Legt de hele laadsessie vast, vanaf het insteken.</string>
+    <string name="charge_modeinfo">Tik vóór het insteken. Alles daarna telt als één laadsessie tot je op ‘Laadsessie beëindigen’ tikt: de waarden bij het insteken, het opstarten van de laadpaal, pauzes van elke lengte (bijv. een herstart van de paal) en korte laadbeurten. Het scherm blijft aan, en als de auto een tijd niet antwoordt, blijft de app vragen in plaats van de sessie te beëindigen. Wegrijden beëindigt de laadmodus. Ook zonder herkent de app laadsessies zelf.</string>
+    <string name="charge_modestart">Laadsessie starten</string>
+    <string name="charge_modetag">Laadmodus</string>
     <string name="charge_now">Laadt nu</string>
     <string name="charge_peak">Piek</string>
     <string name="charge_title">Laadsessie</string>
     <string name="charge_to">Tot %1$s</string>
+    <string name="charge_waiting">Wacht op stroom</string>
     <string name="common_back">Terug</string>
     <string name="common_cancel">Annuleren</string>
     <string name="common_date">Datum</string>

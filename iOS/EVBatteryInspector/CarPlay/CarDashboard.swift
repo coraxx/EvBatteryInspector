@@ -348,7 +348,7 @@ struct CarScreens {
             CardSpec(id: "chargeCurve", title: L.chargeCurve, subtitle: "\(L.chargePeak) \(fmt(c.maxKW, 0, "kW"))") { a, size in
                 a.chargeCurveCard(size, points: curve)
             },
-            CardSpec(id: "power", title: c.ongoing ? L.chargeNow : L.chargeFinished, subtitle: fmt(c.ongoing ? c.nowKW : nil, 1, "kW")) { a, size in
+            CardSpec(id: "power", title: c.waiting ? L.chargeWaiting : c.ongoing ? L.chargeNow : L.chargeFinished, subtitle: fmt(c.ongoing ? c.nowKW : nil, 1, "kW")) { a, size in
                 a.powerCard(size, kW: c.ongoing ? c.points.last?.powerKW : 0)
             },
             CardSpec(id: "soc", title: L.valueSoc, subtitle: "\(fmt(c.socStart, 0)) → \(fmt(c.socEnd, 0, "%"))") { a, size in
