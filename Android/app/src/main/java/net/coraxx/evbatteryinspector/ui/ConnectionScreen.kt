@@ -205,8 +205,10 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openRep
         item {
             Section(L.connectionTitle, footer = L.connectionReadOnly) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(L.connectionKeepAwake, Modifier.weight(1f))
+                    // The info button sits right after the text, well away from the switch.
+                    Text(L.connectionKeepAwake)
                     InfoButton(L.connectionKeepAwakeInfo + "\n\n" + L.connectionBackground)
+                    Spacer(Modifier.weight(1f))
                     Switch(model.keepAwake, { model.keepAwake = it; model.saveSettings() },
                         colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
                 }

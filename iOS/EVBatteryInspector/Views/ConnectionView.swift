@@ -67,9 +67,12 @@ struct ConnectionView: View {
                 .listRowBackground(Theme.card)
 
                 Section {
-                    HStack {
-                        Toggle(L.connectionKeepAwake, isOn: $model.keepAwake)
-                        InfoButton(text: L.connectionKeepAwakeInfo)
+                    // The info button sits right after the text, well away from the switch.
+                    Toggle(isOn: $model.keepAwake) {
+                        HStack(spacing: 6) {
+                            Text(L.connectionKeepAwake)
+                            InfoButton(text: L.connectionKeepAwakeInfo)
+                        }
                     }
                     switch model.phase {
                     case .idle, .failed:
