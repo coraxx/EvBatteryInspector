@@ -775,6 +775,38 @@ enum L {
     static var tabRecordings: String { tr("tab.recordings") }
     /// History
     static var tabTrend: String { tr("tab.trend") }
+    /// Every connection is recorded. For a whole charge, tap Start charge before plugging in.
+    static var tourChargeText: String { tr("tour.charge.text") }
+    /// Record a charge
+    static var tourChargeTitle: String { tr("tour.charge.title") }
+    /// Plug the adapter into the diagnostic socket and switch the car on. Choose the vehicle type and adapter, then connect.
+    static var tourConnectText: String { tr("tour.connect.text") }
+    /// Connect
+    static var tourConnectTitle: String { tr("tour.connect.title") }
+    /// Details lists every value read. History keeps each connection and shows how the battery ages.
+    static var tourDetailsText: String { tr("tour.details.text") }
+    /// All values and history
+    static var tourDetailsTitle: String { tr("tour.details.title") }
+    /// Let's go
+    static var tourDone: String { tr("tour.done") }
+    /// Next
+    static var tourNext: String { tr("tour.next") }
+    /// App tour
+    static var tourOpen: String { tr("tour.open") }
+    /// State of health, state of charge, cell voltages and temperatures. Tap ⓘ for an explanation.
+    static var tourOverviewText: String { tr("tour.overview.text") }
+    /// Battery at a glance
+    static var tourOverviewTitle: String { tr("tour.overview.title") }
+    /// Everything stays on your phone. Only a car report is sent, after you have seen it and tap Send.
+    static var tourPrivacyText: String { tr("tour.privacy.text") }
+    /// Your data
+    static var tourPrivacyTitle: String { tr("tour.privacy.title") }
+    /// Skip
+    static var tourSkip: String { tr("tour.skip") }
+    /// The app reads your EV's high-voltage battery through an OBD adapter. It only reads and never changes anything in the car.
+    static var tourWelcomeText: String { tr("tour.welcome.text") }
+    /// Welcome
+    static var tourWelcomeTitle: String { tr("tour.welcome.title") }
     /// All readings
     static var trendAllPoints: String { tr("trend.allPoints") }
     /// Axis

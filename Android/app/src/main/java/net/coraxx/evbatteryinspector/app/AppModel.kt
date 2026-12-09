@@ -134,6 +134,12 @@ object AppModel {
     /** Set by the activity; the background rules only apply while nobody looks. */
     var inForeground = true
 
+    /** The app tour has been seen or skipped once; it is not offered again at start. */
+    var tourSeen by mutableStateOf(false)
+        private set
+    /** The app tour is on screen: at the first start, or opened again from Connection. */
+    var showTour by mutableStateOf(false)
+
     // Settings
     var keepAwake by mutableStateOf(true)
     var extendedScanNext by mutableIntStateOf(0)
@@ -190,6 +196,9 @@ object AppModel {
         recordings = RecordingStore(baseDir)
         garage = GarageStore(baseDir)
         garage.importRecordings(recordings) { ProfileInfo.find(it) }
+        // Someone who already used the app before the tour existed does not need it at start.
+        tourSeen = prefs.getBoolean("tourSeen", false) || recordings.recordings.isNotEmpty()
+        showTour = !tourSeen
         refreshDevices()
     }
 
@@ -208,6 +217,13 @@ object AppModel {
         s.wifiPort?.let { if (it in 1..65535) wifiPort = it }
         saveSettings()
         return done
+    }
+
+    /** Closes the app tour; it is not offered at start again. */
+    fun finishTour() {
+        showTour = false
+        tourSeen = true
+        prefs.edit().putBoolean("tourSeen", true).apply()
     }
 
     /** Stores the settings; called by the screens after a change. */

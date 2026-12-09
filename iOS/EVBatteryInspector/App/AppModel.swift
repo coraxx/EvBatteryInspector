@@ -73,6 +73,12 @@ final class AppModel {
             updateIdleTimer()
         }
     }
+    /// The app tour has been seen or skipped once; it is not offered again at start.
+    var tourSeen: Bool = UserDefaults.standard.bool(forKey: "tourSeen") {
+        didSet { UserDefaults.standard.set(tourSeen, forKey: "tourSeen") }
+    }
+    /// The app tour is on screen: at the first start, or opened again from Connection.
+    var showTour = false
     /// Where the long scan of the vehicle control unit continues; 0x10000 means finished.
     var extendedScanNext: Int = UserDefaults.standard.integer(forKey: "extendedScanNext") {
         didSet { UserDefaults.standard.set(extendedScanNext, forKey: "extendedScanNext") }
@@ -167,6 +173,9 @@ final class AppModel {
         }
         refreshAccessories()
         garage.importRecordings(from: recordings)
+        // Someone who already used the app before the tour existed does not need it at start.
+        if !tourSeen && !recordings.recordings.isEmpty { tourSeen = true }
+        showTour = !tourSeen && !ProcessInfo.processInfo.arguments.contains("-demo")
         // With the MX+ the app keeps running in the background (external-accessory mode) and
         // goes on recording. A Wi-Fi adapter has no such mode, so iOS freezes the app a few
         // seconds later; save what is there now, the data lines themselves are already on disk.

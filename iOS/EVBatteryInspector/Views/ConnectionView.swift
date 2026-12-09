@@ -172,6 +172,11 @@ struct ConnectionView: View {
                     NavigationLink { BackupView() } label: {
                         Label(L.backupTitle, systemImage: "externaldrive")
                     }
+                    // Looks like the rows around it: white text, green icon.
+                    Button { model.showTour = true } label: {
+                        Label { Text(L.tourOpen) } icon: { Image(systemName: "hand.point.up.left").foregroundStyle(Theme.accent) }
+                    }
+                    .tint(.primary)
                     NavigationLink { AboutView() } label: {
                         Label(L.connectionAbout, systemImage: "info.circle")
                     }

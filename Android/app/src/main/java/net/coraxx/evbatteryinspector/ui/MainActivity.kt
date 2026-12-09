@@ -82,7 +82,10 @@ class MainActivity : ComponentActivity() {
                 AppModel.saveSettings()
             }
         }
-        if (intent.getBooleanExtra("demo", false)) AppModel.start(demo = true)
+        if (intent.getBooleanExtra("demo", false)) {
+            AppModel.showTour = false
+            AppModel.start(demo = true)
+        }
     }
 
     override fun onStart() {
@@ -107,9 +110,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class TabItem(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+internal data class TabItem(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
-private val tabs get() = listOf(
+/** The tabs in the order of the navigation bar; the tour shows the same ones. */
+internal val tabs get() = listOf(
     TabItem(L.tabOverview, Icons.Default.GridView),
     TabItem(L.tabDetails, Icons.Default.ViewList),
     TabItem(L.tabTrend, Icons.AutoMirrored.Filled.ShowChart),
@@ -153,6 +157,11 @@ private fun Root() {
     BackHandler(enabled = stack.isNotEmpty()) { stack.removeAt(stack.lastIndex) }
     val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
 
+    if (AppModel.showTour) {
+        TourScreen(showOverview = { stacks[tab].clear(); tab = 0 })
+        return
+    }
+
     Column(Modifier.fillMaxSize().background(Theme.background)) {
         Box(Modifier.weight(1f).statusBarsPadding()) {
             when (val route = stack.lastOrNull()) {
@@ -169,7 +178,7 @@ private fun Root() {
                     2 -> TrendScreen(openPoints = { stack.add(Route.Points(it)) })
                     3 -> RecordingsScreen(openHistory = { stack.add(Route.History) }, openRecording = { stack.add(Route.Playback(it)) })
                     else -> ConnectionScreen(startAdapter = startAdapter, askBluetooth = askBluetooth, openReport = { stack.add(Route.Report) }, openDiagnostics = { stack.add(Route.Diagnostics) },
-                        openBackup = { stack.add(Route.Backup) }, openAbout = { stack.add(Route.About) })
+                        openBackup = { stack.add(Route.Backup) }, openAbout = { stack.add(Route.About) }, openTour = { AppModel.showTour = true })
                 }
             }
         }

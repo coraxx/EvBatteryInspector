@@ -781,6 +781,38 @@ object L {
     val tabRecordings: String get() = tr(R.string.tab_recordings, "tab.recordings")
     /** History */
     val tabTrend: String get() = tr(R.string.tab_trend, "tab.trend")
+    /** Every connection is recorded. For a whole charge, tap Start charge before plugging in. */
+    val tourChargeText: String get() = tr(R.string.tour_charge_text, "tour.charge.text")
+    /** Record a charge */
+    val tourChargeTitle: String get() = tr(R.string.tour_charge_title, "tour.charge.title")
+    /** Plug the adapter into the diagnostic socket and switch the car on. Choose the vehicle type and adapter, then connect. */
+    val tourConnectText: String get() = tr(R.string.tour_connect_text, "tour.connect.text")
+    /** Connect */
+    val tourConnectTitle: String get() = tr(R.string.tour_connect_title, "tour.connect.title")
+    /** Details lists every value read. History keeps each connection and shows how the battery ages. */
+    val tourDetailsText: String get() = tr(R.string.tour_details_text, "tour.details.text")
+    /** All values and history */
+    val tourDetailsTitle: String get() = tr(R.string.tour_details_title, "tour.details.title")
+    /** Let's go */
+    val tourDone: String get() = tr(R.string.tour_done, "tour.done")
+    /** Next */
+    val tourNext: String get() = tr(R.string.tour_next, "tour.next")
+    /** App tour */
+    val tourOpen: String get() = tr(R.string.tour_open, "tour.open")
+    /** State of health, state of charge, cell voltages and temperatures. Tap ⓘ for an explanation. */
+    val tourOverviewText: String get() = tr(R.string.tour_overview_text, "tour.overview.text")
+    /** Battery at a glance */
+    val tourOverviewTitle: String get() = tr(R.string.tour_overview_title, "tour.overview.title")
+    /** Everything stays on your phone. Only a car report is sent, after you have seen it and tap Send. */
+    val tourPrivacyText: String get() = tr(R.string.tour_privacy_text, "tour.privacy.text")
+    /** Your data */
+    val tourPrivacyTitle: String get() = tr(R.string.tour_privacy_title, "tour.privacy.title")
+    /** Skip */
+    val tourSkip: String get() = tr(R.string.tour_skip, "tour.skip")
+    /** The app reads your EV's high-voltage battery through an OBD adapter. It only reads and never changes anything in the car. */
+    val tourWelcomeText: String get() = tr(R.string.tour_welcome_text, "tour.welcome.text")
+    /** Welcome */
+    val tourWelcomeTitle: String get() = tr(R.string.tour_welcome_title, "tour.welcome.title")
     /** All readings */
     val trendAllPoints: String get() = tr(R.string.trend_allpoints, "trend.allPoints")
     /** Axis */

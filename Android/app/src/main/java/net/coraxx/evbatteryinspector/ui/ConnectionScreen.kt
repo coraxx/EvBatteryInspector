@@ -3,6 +3,7 @@ package net.coraxx.evbatteryinspector.ui
 import androidx.compose.material.icons.outlined.CarRepair
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.filled.MedicalServices
 import net.coraxx.evbatteryinspector.i18n.L
 import android.content.Intent
@@ -71,7 +72,7 @@ import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
 private val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp)
 
 @Composable
-fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openReport: () -> Unit, openDiagnostics: () -> Unit, openBackup: () -> Unit, openAbout: () -> Unit) {
+fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openReport: () -> Unit, openDiagnostics: () -> Unit, openBackup: () -> Unit, openAbout: () -> Unit, openTour: () -> Unit) {
     val model = AppModel
     val context = LocalContext.current
     val phase = model.phase
@@ -245,6 +246,8 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openRep
                 NavRow(Icons.Default.MedicalServices, L.connectionDiagnostics, openDiagnostics)
                 HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
                 NavRow(Icons.Outlined.Backup, L.backupTitle, openBackup)
+                HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
+                NavRow(Icons.Outlined.TouchApp, L.tourOpen, openTour)
                 HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
                 NavRow(Icons.Outlined.Info, L.connectionAbout, openAbout)
             }

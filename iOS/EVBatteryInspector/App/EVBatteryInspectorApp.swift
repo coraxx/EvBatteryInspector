@@ -29,27 +29,58 @@ enum Theme {
     static let hot = Color(red: 0.96, green: 0.33, blue: 0.30)
 }
 
+/// The tabs, in the order of the tab bar. The raw value is the tab's selection value.
+enum AppTab: Int, CaseIterable {
+    case overview = 0, details = 1, trend = 4, recordings = 2, connection = 3
+
+    static let order: [AppTab] = [.overview, .details, .trend, .recordings, .connection]
+
+    var title: String {
+        switch self {
+        case .overview: L.tabOverview
+        case .details: L.tabDetails
+        case .trend: L.tabTrend
+        case .recordings: L.tabRecordings
+        case .connection: L.connectionTitle
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .overview: "square.grid.3x3.fill"
+        case .details: "list.bullet.rectangle"
+        case .trend: "chart.line.uptrend.xyaxis"
+        case .recordings: "record.circle"
+        case .connection: "dot.radiowaves.left.and.right"
+        }
+    }
+}
+
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @State private var tab = 0
+    @State private var tab = AppTab.overview.rawValue
 
     var body: some View {
+        @Bindable var model = model
         TabView(selection: $tab) {
-            Tab(L.tabOverview, systemImage: "square.grid.3x3.fill", value: 0) {
-                OverviewView(showConnection: { tab = 3 })
+            Tab(AppTab.overview.title, systemImage: AppTab.overview.icon, value: AppTab.overview.rawValue) {
+                OverviewView(showConnection: { tab = AppTab.connection.rawValue })
             }
-            Tab(L.tabDetails, systemImage: "list.bullet.rectangle", value: 1) {
+            Tab(AppTab.details.title, systemImage: AppTab.details.icon, value: AppTab.details.rawValue) {
                 DetailsView()
             }
-            Tab(L.tabTrend, systemImage: "chart.line.uptrend.xyaxis", value: 4) {
+            Tab(AppTab.trend.title, systemImage: AppTab.trend.icon, value: AppTab.trend.rawValue) {
                 TrendView()
             }
-            Tab(L.tabRecordings, systemImage: "record.circle", value: 2) {
+            Tab(AppTab.recordings.title, systemImage: AppTab.recordings.icon, value: AppTab.recordings.rawValue) {
                 RecordingsView()
             }
-            Tab(L.connectionTitle, systemImage: "dot.radiowaves.left.and.right", value: 3) {
+            Tab(AppTab.connection.title, systemImage: AppTab.connection.icon, value: AppTab.connection.rawValue) {
                 ConnectionView()
             }
+        }
+        .fullScreenCover(isPresented: $model.showTour, onDismiss: { model.tourSeen = true }) {
+            TourView(showOverview: { tab = AppTab.overview.rawValue })
         }
     }
 }
