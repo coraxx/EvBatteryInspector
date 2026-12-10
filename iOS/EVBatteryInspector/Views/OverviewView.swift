@@ -49,6 +49,7 @@ struct OverviewView: View {
                        vin: s.vin, profileID: model.profileID, recordingID: model.recordingID)
         }
         if model.isConnected, model.chargeModeSince == nil {
+            TripCard()
             ChargeModeCard()
         }
         StatRow(snapshot: s)

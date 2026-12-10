@@ -1,7 +1,7 @@
 import Foundation
 
 /// Rough forecast of the charge left on arrival, from the route's length, speed and climbs, the
-/// car's mass and how much the car used on its last drives. During the drive the energy measured
+/// car's mass and how much more (or less) than the plain physics the car used on its last drives. During the drive the energy measured
 /// so far takes over step by step, so the forecast and its range get closer the further one gets.
 /// Android has the same arithmetic in ArrivalForecast.kt; Tools/replay checks both give the same
 /// numbers (forecast-expected.txt).
@@ -43,7 +43,8 @@ enum ArrivalForecast {
 
     /// Used when the vehicle file gives no mass ("Other car").
     static let defaultMassKg = 1800.0
-    // A typical car; how much the user's car differs is learned from its drives (calibration).
+    // A typical car; how much the user's car differs is learned from its drives (calibration),
+    // as energy per km on top, so city drives do not inflate the air resistance at motorway speed.
     static let rollingResistance = 0.010
     static let dragAreaM2 = 0.70
     static let airDensity = 1.2
@@ -65,27 +66,28 @@ enum ArrivalForecast {
         return (force / 3600, auxKW / speed)
     }
 
-    /// How much this car uses compared with the plain physics, from the last 10 drives of at least
-    /// 5 km. 1 until there are 20 km together; kept between 0.6 and 1.8.
+    /// kWh per km this car used beyond the plain physics on its last 10 drives of at least 5 km
+    /// (heating, stop and go, the car itself). 0 until there are 20 km together; kept between
+    /// -0.04 and 0.10.
     static func calibration(_ drives: [PastDrive], massKg: Double) -> Double {
         let usable = drives.filter { $0.km >= 5 && $0.kWh > 0 && $0.hours > 0 }.suffix(10)
         let km = usable.reduce(0) { $0 + $1.km }
-        guard km >= 20 else { return 1 }
+        guard km >= 20 else { return 0 }
         var predicted = 0.0, measured = 0.0
         for d in usable {
             let e = level(speedKmh: d.km / d.hours, massKg: massKg)
             predicted += d.km * (e.wheel / driveEfficiency + e.aux)
             measured += d.kWh
         }
-        return min(max(measured / predicted, 0.6), 1.8)
+        return min(max((measured - predicted) / km, -0.04), 0.10)
     }
 
     /// Battery energy of one segment in kWh; negative when a descent gives back more than the
     /// stretch costs. Going down, gravity first pays for rolling and air; only the rest is recovered.
-    static func energy(_ s: Segment, massKg: Double, factor: Double) -> (all: Double, level: Double) {
+    static func energy(_ s: Segment, massKg: Double, extra: Double) -> (all: Double, level: Double) {
         let e = level(speedKmh: s.speedKmh, massKg: massKg)
-        let wheel = e.wheel * s.km * factor
-        let aux = e.aux * s.km * factor
+        let wheel = e.wheel * s.km
+        let aux = max(e.aux + extra, 0) * s.km
         let levelKWh = wheel / driveEfficiency + aux
         let height = massKg * gravity * abs(s.climbM) / 3_600_000
         if s.climbM >= 0 { return ((wheel + height) / driveEfficiency + aux, levelKWh) }
@@ -93,8 +95,8 @@ enum ArrivalForecast {
         return (aux - (height - wheel) * recovery, levelKWh)
     }
 
-    static func plan(_ route: [Segment], massKg: Double, factor: Double) -> Plan {
-        let parts = route.map { energy($0, massKg: massKg, factor: factor) }
+    static func plan(_ route: [Segment], massKg: Double, extra: Double) -> Plan {
+        let parts = route.map { energy($0, massKg: massKg, extra: extra) }
         return Plan(segments: route, energyKWh: parts.map(\.all), flatKWh: parts.map(\.level))
     }
 
@@ -138,3 +140,120 @@ enum ArrivalForecast {
     }
 }
 
+
+/// A point of a route, in degrees.
+struct RoutePoint: Codable, Hashable {
+    var lat: Double
+    var lon: Double
+}
+
+/// Turns a route line from a routing service into evenly spaced points, which get their heights
+/// from an elevation service, and those into forecast segments. Also finds how far along the
+/// route a position is. Android has the same in ArrivalForecast.kt (RouteProfile).
+enum RouteProfile {
+    static let earthRadiusM = 6_371_000.0
+
+    /// Great-circle distance in metres.
+    static func distanceM(_ a: RoutePoint, _ b: RoutePoint) -> Double {
+        let rad = Double.pi / 180
+        let dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad
+        let h = sin(dLat / 2) * sin(dLat / 2) + cos(a.lat * rad) * cos(b.lat * rad) * sin(dLon / 2) * sin(dLon / 2)
+        return 2 * earthRadiusM * atan2(sqrt(h), sqrt(1 - h))
+    }
+
+    /// Spacing of the points: 200 m, wider on long routes so there are at most about 400 points.
+    static func spacingM(totalM: Double) -> Double { max(200, totalM / 400) }
+
+    /// Points every `spacingM` along the line plus its end, with the distance from the start in
+    /// km and the speed of the stretch each lies on. `speeds` gives the speed of the stretch that
+    /// starts at each point of `line`; nil means `defaultSpeedKmh` everywhere.
+    static func resample(_ line: [RoutePoint], speeds: [Double]?, defaultSpeedKmh: Double,
+                         spacingM: Double) -> (points: [RoutePoint], km: [Double], speeds: [Double]) {
+        guard let first = line.first else { return ([], [], []) }
+        func speed(_ i: Int) -> Double {
+            guard let speeds, i < speeds.count, speeds[i] > 0 else { return defaultSpeedKmh }
+            return speeds[i]
+        }
+        var points = [first], km = [0.0], out = [speed(0)]
+        var travelled = 0.0, next = spacingM
+        for i in 1..<max(line.count, 1) {
+            let a = line[i - 1], b = line[i]
+            let length = distanceM(a, b)
+            guard length > 0 else { continue }
+            while next <= travelled + length {
+                let t = (next - travelled) / length
+                points.append(RoutePoint(lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t))
+                km.append(next / 1000)
+                out.append(speed(i - 1))
+                next += spacingM
+            }
+            travelled += length
+        }
+        if travelled > (km.last ?? 0) * 1000 + 1, let last = line.last {
+            points.append(last)
+            km.append(travelled / 1000)
+            out.append(speed(line.count - 2))
+        }
+        return (points, km, out)
+    }
+
+    /// Heights without the elevation model's spikes (a bridge, a slope beside the road: the
+    /// median of five points) and evened out over five points, so small steps do not add up to
+    /// climbs that are not there.
+    static func smooth(_ heights: [Double]) -> [Double] {
+        let median = heights.indices.map { i -> Double in
+            let lo = max(0, i - 2), hi = min(heights.count - 1, i + 2)
+            let sorted = heights[lo...hi].sorted()
+            return sorted.count % 2 == 1 ? sorted[sorted.count / 2] : (sorted[sorted.count / 2 - 1] + sorted[sorted.count / 2]) / 2
+        }
+        return median.indices.map { i in
+            let lo = max(0, i - 2), hi = min(median.count - 1, i + 2)
+            var sum = 0.0
+            for j in lo...hi { sum += median[j] }
+            return sum / Double(hi - lo + 1)
+        }
+    }
+
+    /// One segment between each two neighbouring points.
+    static func segments(km: [Double], heights: [Double], speeds: [Double]) -> [ArrivalForecast.Segment] {
+        guard km.count > 1, heights.count == km.count, speeds.count == km.count else { return [] }
+        return (1..<km.count).map { i in
+            ArrivalForecast.Segment(km: km[i] - km[i - 1], climbM: heights[i] - heights[i - 1], speedKmh: speeds[i - 1])
+        }
+    }
+
+    /// Metres up and down along the heights.
+    static func climb(_ heights: [Double]) -> (up: Double, down: Double) {
+        var up = 0.0, down = 0.0
+        for (a, b) in zip(heights, heights.dropFirst()) {
+            if b > a { up += b - a } else { down += a - b }
+        }
+        return (up, down)
+    }
+
+    /// How far along the route `position` is (km) and how far it is from the route (m).
+    static func progress(_ position: RoutePoint, points: [RoutePoint], km: [Double]) -> (km: Double, offM: Double) {
+        guard !points.isEmpty, points.count == km.count else { return (0, .infinity) }
+        var nearest = 0, best = Double.infinity
+        for (i, p) in points.enumerated() {
+            let d = distanceM(position, p)
+            if d < best { best = d; nearest = i }
+        }
+        var result = (km: km[nearest], offM: best)
+        // Closer still on the stretch before or after the nearest point, in a flat local frame.
+        let rad = Double.pi / 180
+        let scale = cos(position.lat * rad) * earthRadiusM * rad
+        for j in [nearest - 1, nearest] where j >= 0 && j + 1 < points.count {
+            let a = points[j], b = points[j + 1]
+            let bx = (b.lon - a.lon) * scale, by = (b.lat - a.lat) * earthRadiusM * rad
+            let px = (position.lon - a.lon) * scale, py = (position.lat - a.lat) * earthRadiusM * rad
+            let length2 = bx * bx + by * by
+            guard length2 > 0 else { continue }
+            let t = min(max((px * bx + py * by) / length2, 0), 1)
+            let dx = px - t * bx, dy = py - t * by
+            let d = sqrt(dx * dx + dy * dy)
+            if d < result.offM { result = (km[j] + t * (km[j + 1] - km[j]), d) }
+        }
+        return result
+    }
+}

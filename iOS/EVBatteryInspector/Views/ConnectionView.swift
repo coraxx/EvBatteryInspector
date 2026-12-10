@@ -97,6 +97,22 @@ struct ConnectionView: View {
                     default:
                         EmptyView()
                     }
+                    Toggle(isOn: Binding(get: { model.trip.enabled }, set: { model.trip.enabled = $0 })) {
+                        HStack(spacing: 6) {
+                            Text(L.tripTitle)
+                            InfoButton(text: L.tripInfo)
+                        }
+                    }
+                    .onAppear { model.trip.refreshAccess() }
+                    if model.trip.enabled, model.trip.access == .denied {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(L.tripLocationDenied).font(.footnote).foregroundStyle(.orange)
+                            Button(L.connectionAltitudeOpenSettings) {
+                                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                            }
+                            .font(.footnote)
+                        }
+                    }
                     switch model.phase {
                     case .idle, .failed:
                         if case .failed(let why) = model.phase {

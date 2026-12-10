@@ -191,6 +191,89 @@
         }
       }
     },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen dokud je nastaven cíl: pro trasu a postup po ní v odhadu při příjezdu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun mens et mål er valgt: til ruten og hvor langt du er nået, til ankomstprognosen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur solange du ein Ziel gesetzt hast: für die Route und wie weit du auf ihr bist, für die Ankunftsprognose."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only while you have set a destination: to work out the route and how far along it you are for the arrival forecast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo mientras hay un destino: para la ruta y cuánto llevas recorrido, para la previsión de llegada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vain kun määränpää on asetettu: reittiä ja edistymistäsi varten saapumisennusteessa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement quand une destination est définie : pour l’itinéraire et votre progression, pour la prévision à l’arrivée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo finché è impostata una destinazione: per il percorso e quanto ne hai fatto, per la previsione all’arrivo."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare mens et mål er satt: for ruten og hvor langt du har kommet, til ankomstprognosen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen zolang je een bestemming hebt: voor de route en hoe ver je bent, voor de aankomstprognose."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko gdy ustawiono cel: do trasy i postępu jazdy w prognozie na cel."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só enquanto houver um destino: para o percurso e o progresso, para a previsão à chegada."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara medan ett mål är valt: för rutten och hur långt du har kommit, till ankomstprognosen."
+          }
+        }
+      }
+    },
     "NSMotionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {

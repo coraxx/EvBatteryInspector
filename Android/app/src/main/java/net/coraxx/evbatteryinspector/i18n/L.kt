@@ -963,6 +963,44 @@ object L {
     val trendTitle: String get() = tr(R.string.trend_title, "trend.title")
     /** Vehicle */
     val trendVehicle: String get() = tr(R.string.trend_vehicle, "trend.vehicle")
+    /** On arrival */
+    val tripArrival: String get() = tr(R.string.trip_arrival, "trip.arrival")
+    /** Choose destination */
+    val tripChoose: String get() = tr(R.string.trip_choose, "trip.choose")
+    /** Heights: Open-Meteo (CC BY 4.0) */
+    val tripHeightsSource: String get() = tr(R.string.trip_heightssource, "trip.heightsSource")
+    /** Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. */
+    val tripInfo: String get() = tr(R.string.trip_info, "trip.info")
+    /** Location access is off. */
+    val tripLocationDenied: String get() = tr(R.string.trip_locationdenied, "trip.locationDenied")
+    /** The heights along the route could not be loaded. */
+    val tripNoHeights: String get() = tr(R.string.trip_noheights, "trip.noHeights")
+    /** Your location is not available. */
+    val tripNoLocation: String get() = tr(R.string.trip_nolocation, "trip.noLocation")
+    /** Nothing found. */
+    val tripNoResults: String get() = tr(R.string.trip_noresults, "trip.noResults")
+    /** No route found. */
+    val tripNoRoute: String get() = tr(R.string.trip_noroute, "trip.noRoute")
+    /** Not enough charge to get there. */
+    val tripNotEnough: String get() = tr(R.string.trip_notenough, "trip.notEnough")
+    /** Charge on arrival, from the route's climbs. */
+    val tripOffHint: String get() = tr(R.string.trip_offhint, "trip.offHint")
+    /** Other destination */
+    val tripOther: String get() = tr(R.string.trip_other, "trip.other")
+    /** Remove */
+    val tripRemove: String get() = tr(R.string.trip_remove, "trip.remove")
+    /** Route: © OpenStreetMap contributors, Valhalla */
+    val tripRouteSource: String get() = tr(R.string.trip_routesource, "trip.routeSource")
+    /** Working out the route … */
+    val tripRouting: String get() = tr(R.string.trip_routing, "trip.routing")
+    /** Search for a place */
+    val tripSearch: String get() = tr(R.string.trip_search, "trip.search")
+    /** Search is not available on this phone. */
+    val tripSearchUnavailable: String get() = tr(R.string.trip_searchunavailable, "trip.searchUnavailable")
+    /** Arrival forecast */
+    val tripTitle: String get() = tr(R.string.trip_title, "trip.title")
+    /** Turn on */
+    val tripTurnOn: String get() = tr(R.string.trip_turnon, "trip.turnOn")
     /** Capacity */
     val valueCapacity: String get() = tr(R.string.value_capacity, "value.capacity")
     /** Capacity per BMS */

@@ -1,5 +1,6 @@
 import ExternalAccessory
 import Foundation
+import MapKit
 import Observation
 import UIKit
 import UserNotifications
@@ -155,6 +156,8 @@ final class AppModel {
     private(set) var logURL: URL?
     let recordings = RecordingStore()
     let garage = GarageStore()
+    /// The arrival forecast (opt-in): destination, route and the charge on arrival.
+    let trip = TripPlanner()
     @ObservationIgnored private var recorder: Recorder?
     @ObservationIgnored private var summary = SessionSummary()
     @ObservationIgnored private var sessionProfile = ProfileInfo.all[0]
@@ -205,6 +208,7 @@ final class AppModel {
                                                                 object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
                 self?.refreshAltitudeAccess()
+                self?.trip.refreshAccess()
                 if self?.sessionActive == true { self?.log("# App back in the foreground") }
             }
         })
@@ -325,6 +329,7 @@ final class AppModel {
         busy = false
         scanRunning = false
         sessionActive = false
+        trip.clear()
         updateAltimeter()
         updateIdleTimer()
         try? logHandle?.close()
@@ -370,6 +375,7 @@ final class AppModel {
                     history.append(Sample(next))
                     if history.count > 3000 { history.removeFirst(history.count - 3000) }
                     trackCharge(next)
+                    trip.update(next, usableKWh: next.capacityKWh ?? nominalKWh)
                     phase = .live
                     notice = nil
                     failures = 0
@@ -414,6 +420,7 @@ final class AppModel {
             guard !Task.isCancelled else { return }
             client.transport.close()
             sessionActive = false
+            trip.clear()
             updateAltimeter()
             updateIdleTimer()
             phase = .failed(error.localizedDescription)
@@ -422,6 +429,18 @@ final class AppModel {
 
     /// The recording being written now, if any.
     var recordingID: String? { recorder?.id }
+
+    /// Plans the route to a destination with this car's mass and its last drives.
+    func planTrip(to item: MKMapItem, name: String) {
+        let drives = (snapshot?.vin.map { garage.points($0) } ?? [])
+            .filter { $0.kind == .drive }
+            .sorted { $0.date < $1.date }
+            .compactMap { p -> ArrivalForecast.PastDrive? in
+                guard let km = p.kmDriven, let e = p.energyKWh else { return nil }
+                return ArrivalForecast.PastDrive(km: km, kWh: e, hours: p.duration / 3600)
+            }
+        trip.go(to: item, name: name, history: drives, massKg: ProfileInfo.massKg(profileID) ?? ArrivalForecast.defaultMassKg)
+    }
 
     /// Recordings of the same car with a charge in them, newest first, to compare a charge with.
     func comparableCharges(vin: String?, profileID: String, excluding: String?) -> [RecordingMeta] {

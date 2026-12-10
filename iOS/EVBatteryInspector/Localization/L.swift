@@ -957,6 +957,44 @@ enum L {
     static var trendTitle: String { tr("trend.title") }
     /// Vehicle
     static var trendVehicle: String { tr("trend.vehicle") }
+    /// On arrival
+    static var tripArrival: String { tr("trip.arrival") }
+    /// Choose destination
+    static var tripChoose: String { tr("trip.choose") }
+    /// Heights: Open-Meteo (CC BY 4.0)
+    static var tripHeightsSource: String { tr("trip.heightsSource") }
+    /// Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time.
+    static var tripInfo: String { tr("trip.info") }
+    /// Location access is off.
+    static var tripLocationDenied: String { tr("trip.locationDenied") }
+    /// The heights along the route could not be loaded.
+    static var tripNoHeights: String { tr("trip.noHeights") }
+    /// Your location is not available.
+    static var tripNoLocation: String { tr("trip.noLocation") }
+    /// Nothing found.
+    static var tripNoResults: String { tr("trip.noResults") }
+    /// No route found.
+    static var tripNoRoute: String { tr("trip.noRoute") }
+    /// Not enough charge to get there.
+    static var tripNotEnough: String { tr("trip.notEnough") }
+    /// Charge on arrival, from the route's climbs.
+    static var tripOffHint: String { tr("trip.offHint") }
+    /// Other destination
+    static var tripOther: String { tr("trip.other") }
+    /// Remove
+    static var tripRemove: String { tr("trip.remove") }
+    /// Route: © OpenStreetMap contributors, Valhalla
+    static var tripRouteSource: String { tr("trip.routeSource") }
+    /// Working out the route …
+    static var tripRouting: String { tr("trip.routing") }
+    /// Search for a place
+    static var tripSearch: String { tr("trip.search") }
+    /// Search is not available on this phone.
+    static var tripSearchUnavailable: String { tr("trip.searchUnavailable") }
+    /// Arrival forecast
+    static var tripTitle: String { tr("trip.title") }
+    /// Turn on
+    static var tripTurnOn: String { tr("trip.turnOn") }
     /// Capacity
     static var valueCapacity: String { tr("value.capacity") }
     /// Capacity per BMS

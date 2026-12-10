@@ -1,5 +1,8 @@
 package net.coraxx.evbatteryinspector.ui
 
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.Manifest
 import androidx.compose.material.icons.outlined.CarRepair
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Info
@@ -74,6 +77,7 @@ private val Mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp
 @Composable
 fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openReport: () -> Unit, openDiagnostics: () -> Unit, openBackup: () -> Unit, openAbout: () -> Unit, openTour: () -> Unit) {
     val model = AppModel
+    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { model.trip.refreshAccess() }
     val context = LocalContext.current
     val phase = model.phase
     val editable = phase == Phase.Idle || phase is Phase.Failed
@@ -224,6 +228,15 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openRep
                 if (!model.altimeterAvailable) {
                     Text(L.connectionAltitudeNone, color = Theme.secondary, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(bottom = 6.dp))
+                }
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(L.tripTitle)
+                    InfoButton(L.tripInfo)
+                    Spacer(Modifier.weight(1f))
+                    Switch(model.trip.enabled, {
+                        model.trip.enabled = it
+                        if (it) locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }, colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
                 }
                 HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
                 when (phase) {

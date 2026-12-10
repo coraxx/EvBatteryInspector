@@ -1,12 +1,16 @@
 package net.coraxx.evbatteryinspector.model
 
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Rough forecast of the charge left on arrival, from the route's length, speed and climbs, the
- * car's mass and how much the car used on its last drives. During the drive the energy measured
+ * car's mass and how much more (or less) than the plain physics the car used on its last drives. During the drive the energy measured
  * so far takes over step by step, so the forecast and its range get closer the further one gets.
  * iOS has the same arithmetic in ArrivalForecast.swift; Tools/replay checks both give the same
  * numbers (forecast-expected.txt).
@@ -40,7 +44,8 @@ object ArrivalForecast {
 
     /** Used when the vehicle file gives no mass ("Other car"). */
     const val DEFAULT_MASS_KG = 1800.0
-    // A typical car; how much the user's car differs is learned from its drives (calibration).
+    // A typical car; how much the user's car differs is learned from its drives (calibration),
+    // as energy per km on top, so city drives do not inflate the air resistance at motorway speed.
     private const val ROLLING_RESISTANCE = 0.010
     private const val DRAG_AREA_M2 = 0.70
     private const val AIR_DENSITY = 1.2
@@ -63,13 +68,14 @@ object ArrivalForecast {
     }
 
     /**
-     * How much this car uses compared with the plain physics, from the last 10 drives of at least
-     * 5 km. 1 until there are 20 km together; kept between 0.6 and 1.8.
+     * kWh per km this car used beyond the plain physics on its last 10 drives of at least 5 km
+     * (heating, stop and go, the car itself). 0 until there are 20 km together; kept between
+     * -0.04 and 0.10.
      */
     fun calibration(drives: List<PastDrive>, massKg: Double): Double {
         val usable = drives.filter { it.km >= 5 && it.kWh > 0 && it.hours > 0 }.takeLast(10)
         val km = usable.fold(0.0) { a, d -> a + d.km }
-        if (km < 20) return 1.0
+        if (km < 20) return 0.0
         var predicted = 0.0
         var measured = 0.0
         for (d in usable) {
@@ -77,7 +83,7 @@ object ArrivalForecast {
             predicted += d.km * (wheel / DRIVE_EFFICIENCY + aux)
             measured += d.kWh
         }
-        return min(max(measured / predicted, 0.6), 1.8)
+        return min(max((measured - predicted) / km, -0.04), 0.10)
     }
 
     /**
@@ -85,10 +91,10 @@ object ArrivalForecast {
      * more than the stretch costs. Going down, gravity first pays for rolling and air; only the
      * rest is recovered.
      */
-    fun energy(s: Segment, massKg: Double, factor: Double): Pair<Double, Double> {
+    fun energy(s: Segment, massKg: Double, extra: Double): Pair<Double, Double> {
         val (perKmWheel, perKmAux) = level(s.speedKmh, massKg)
-        val wheel = perKmWheel * s.km * factor
-        val aux = perKmAux * s.km * factor
+        val wheel = perKmWheel * s.km
+        val aux = max(perKmAux + extra, 0.0) * s.km
         val levelKWh = wheel / DRIVE_EFFICIENCY + aux
         val height = massKg * GRAVITY * abs(s.climbM) / 3_600_000
         if (s.climbM >= 0) return Pair((wheel + height) / DRIVE_EFFICIENCY + aux, levelKWh)
@@ -96,8 +102,8 @@ object ArrivalForecast {
         return Pair(aux - (height - wheel) * RECOVERY, levelKWh)
     }
 
-    fun plan(route: List<Segment>, massKg: Double, factor: Double): Plan {
-        val parts = route.map { energy(it, massKg, factor) }
+    fun plan(route: List<Segment>, massKg: Double, extra: Double): Plan {
+        val parts = route.map { energy(it, massKg, extra) }
         return Plan(route, parts.map { it.first }, parts.map { it.second })
     }
 
@@ -145,5 +151,136 @@ object ArrivalForecast {
             socLow = socNow - (restKWh + spread) * perKWh,
             socHigh = socNow - (restKWh - spread) * perKWh,
         )
+    }
+}
+
+/** A point of a route, in degrees. */
+data class RoutePoint(val lat: Double, val lon: Double)
+
+/**
+ * Turns a route line from a routing service into evenly spaced points, which get their heights
+ * from an elevation service, and those into forecast segments. Also finds how far along the
+ * route a position is. iOS has the same in ArrivalForecast.swift (RouteProfile).
+ */
+object RouteProfile {
+    const val EARTH_RADIUS_M = 6_371_000.0
+
+    class Resampled(val points: List<RoutePoint>, val km: List<Double>, val speeds: List<Double>)
+
+    /** Great-circle distance in metres. */
+    fun distanceM(a: RoutePoint, b: RoutePoint): Double {
+        val rad = Math.PI / 180
+        val dLat = (b.lat - a.lat) * rad
+        val dLon = (b.lon - a.lon) * rad
+        val h = sin(dLat / 2) * sin(dLat / 2) + cos(a.lat * rad) * cos(b.lat * rad) * sin(dLon / 2) * sin(dLon / 2)
+        return 2 * EARTH_RADIUS_M * atan2(sqrt(h), sqrt(1 - h))
+    }
+
+    /** Spacing of the points: 200 m, wider on long routes so there are at most about 400 points. */
+    fun spacingM(totalM: Double): Double = max(200.0, totalM / 400)
+
+    /**
+     * Points every [spacingM] along the line plus its end, with the distance from the start in km
+     * and the speed of the stretch each lies on. [speeds] gives the speed of the stretch that
+     * starts at each point of [line]; null means [defaultSpeedKmh] everywhere.
+     */
+    fun resample(line: List<RoutePoint>, speeds: List<Double>?, defaultSpeedKmh: Double, spacingM: Double): Resampled {
+        if (line.isEmpty()) return Resampled(emptyList(), emptyList(), emptyList())
+        fun speed(i: Int): Double = if (speeds == null || i >= speeds.size || speeds[i] <= 0) defaultSpeedKmh else speeds[i]
+        val points = mutableListOf(line[0])
+        val km = mutableListOf(0.0)
+        val out = mutableListOf(speed(0))
+        var travelled = 0.0
+        var next = spacingM
+        for (i in 1 until line.size) {
+            val a = line[i - 1]
+            val b = line[i]
+            val length = distanceM(a, b)
+            if (length <= 0) continue
+            while (next <= travelled + length) {
+                val t = (next - travelled) / length
+                points += RoutePoint(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t)
+                km += next / 1000
+                out += speed(i - 1)
+                next += spacingM
+            }
+            travelled += length
+        }
+        if (travelled > km.last() * 1000 + 1) {
+            points += line.last()
+            km += travelled / 1000
+            out += speed(line.size - 2)
+        }
+        return Resampled(points, km, out)
+    }
+
+    /**
+     * Heights without the elevation model's spikes (a bridge, a slope beside the road: the median
+     * of five points) and evened out over five points, so small steps do not add up to climbs
+     * that are not there.
+     */
+    fun smooth(heights: List<Double>): List<Double> {
+        val median = heights.indices.map { i ->
+            val sorted = heights.subList(max(0, i - 2), min(heights.size - 1, i + 2) + 1).sorted()
+            if (sorted.size % 2 == 1) sorted[sorted.size / 2] else (sorted[sorted.size / 2 - 1] + sorted[sorted.size / 2]) / 2
+        }
+        return median.indices.map { i ->
+            val lo = max(0, i - 2)
+            val hi = min(median.size - 1, i + 2)
+            var sum = 0.0
+            for (j in lo..hi) sum += median[j]
+            sum / (hi - lo + 1)
+        }
+    }
+
+    /** One segment between each two neighbouring points. */
+    fun segments(km: List<Double>, heights: List<Double>, speeds: List<Double>): List<ArrivalForecast.Segment> {
+        if (km.size < 2 || heights.size != km.size || speeds.size != km.size) return emptyList()
+        return (1 until km.size).map { i -> ArrivalForecast.Segment(km[i] - km[i - 1], heights[i] - heights[i - 1], speeds[i - 1]) }
+    }
+
+    /** Metres up and down along the heights. */
+    fun climb(heights: List<Double>): Pair<Double, Double> {
+        var up = 0.0
+        var down = 0.0
+        for (i in 1 until heights.size) {
+            val a = heights[i - 1]
+            val b = heights[i]
+            if (b > a) up += b - a else down += a - b
+        }
+        return Pair(up, down)
+    }
+
+    /** How far along the route [position] is (km) and how far it is from the route (m). */
+    fun progress(position: RoutePoint, points: List<RoutePoint>, km: List<Double>): Pair<Double, Double> {
+        if (points.isEmpty() || points.size != km.size) return Pair(0.0, Double.POSITIVE_INFINITY)
+        var nearest = 0
+        var best = Double.POSITIVE_INFINITY
+        for ((i, p) in points.withIndex()) {
+            val d = distanceM(position, p)
+            if (d < best) { best = d; nearest = i }
+        }
+        var resultKm = km[nearest]
+        var resultOff = best
+        // Closer still on the stretch before or after the nearest point, in a flat local frame.
+        val rad = Math.PI / 180
+        val scale = cos(position.lat * rad) * EARTH_RADIUS_M * rad
+        for (j in listOf(nearest - 1, nearest)) {
+            if (j < 0 || j + 1 >= points.size) continue
+            val a = points[j]
+            val b = points[j + 1]
+            val bx = (b.lon - a.lon) * scale
+            val by = (b.lat - a.lat) * EARTH_RADIUS_M * rad
+            val px = (position.lon - a.lon) * scale
+            val py = (position.lat - a.lat) * EARTH_RADIUS_M * rad
+            val length2 = bx * bx + by * by
+            if (length2 <= 0) continue
+            val t = min(max((px * bx + py * by) / length2, 0.0), 1.0)
+            val dx = px - t * bx
+            val dy = py - t * by
+            val d = sqrt(dx * dx + dy * dy)
+            if (d < resultOff) { resultKm = km[j] + t * (km[j + 1] - km[j]); resultOff = d }
+        }
+        return Pair(resultKm, resultOff)
     }
 }

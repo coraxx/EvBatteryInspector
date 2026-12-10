@@ -20,9 +20,12 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
 - **No tracking, no user data.** Using the network is fine; collecting data about users is not: no
   analytics, no crash reporting service, no account, no device identifiers, nothing sent unseen in
   the background. Whatever leaves the phone is shown to the user first and listed in `PRIVACY.md`.
-  So far the only thing sent is the car report (`ReportSender` in `Report.swift` / `Report.kt`): sent to report.evbi.coraxx.net only
+  So far two things are sent. The car report (`ReportSender` in `Report.swift` / `Report.kt`): sent to report.evbi.coraxx.net only
   when the user taps Send after seeing the complete text. `ReportText` masks the VIN and drops
-  identifying requests; keep that, and never add device data to a report.
+  identifying requests; keep that, and never add device data to a report. And the arrival
+  forecast (`TripPlanner.swift` / `.kt`, opt-in): search, position and destination to Apple
+  (iOS) or valhalla1.openstreetmap.de (Android), route points to api.open-meteo.com, once per
+  destination; the location only while a destination is set.
 - **No personal data in the repository.** Logs under `Logs/` must go through
   `Tools/anonymize-logs.py` first (masks the last 6 characters of every VIN). Never commit full
   VINs, names, locations, Bluetooth addresses or Bluetooth captures (`.pklg`). Raw logs live outside

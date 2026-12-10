@@ -174,9 +174,9 @@ struct ForecastFixture: Decodable {
 func printForecasts(_ defs: [String: VehicleDefinition], fixture: ForecastFixture) {
     func f(_ v: Double, _ digits: Int) -> String { String(format: "%.\(digits)f", v) }
     func line(_ name: String, mass: Double, history: [ArrivalForecast.PastDrive]) -> String {
-        let factor = ArrivalForecast.calibration(history, massKg: mass)
-        let plan = ArrivalForecast.plan(fixture.route, massKg: mass, factor: factor)
-        var out = "\(name)\tmass \(f(mass, 0))\tfactor \(f(factor, 3))\tplan \(f(plan.totalKWh, 2)) kWh / \(f(plan.totalKm, 1)) km"
+        let extra = ArrivalForecast.calibration(history, massKg: mass)
+        let plan = ArrivalForecast.plan(fixture.route, massKg: mass, extra: extra)
+        var out = "\(name)\tmass \(f(mass, 0))\textra \(f(extra, 4))\tplan \(f(plan.totalKWh, 2)) kWh / \(f(plan.totalKm, 1)) km"
         for c in fixture.checkpoints {
             let soc = fixture.socStart - (c.usedKWh ?? 0) / fixture.usableKWh * 100
             let r = ArrivalForecast.forecast(plan, drivenKm: c.km, usedKWh: c.usedKWh, socNow: soc, usableKWh: fixture.usableKWh)
@@ -188,6 +188,34 @@ func printForecasts(_ defs: [String: VehicleDefinition], fixture: ForecastFixtur
         print(line(id, mass: defs[id]!.massKg ?? ArrivalForecast.defaultMassKg, history: fixture.history))
     }
     print(line("no-history", mass: ArrivalForecast.defaultMassKg, history: []))
+}
+
+/// A made-up route line for RouteProfile, as read by both apps.
+struct GeometryFixture: Decodable {
+    var massKg: Double
+    var line: [RoutePoint]
+    var speeds: [Double]
+    var positions: [RoutePoint]
+}
+
+/// Heights of the geometry fixture: 40 m per km up to km 10, then 25 m per km down.
+func fixtureHeight(_ km: Double) -> Double { km < 10 ? 300 + 40 * km : 700 - 25 * (km - 10) }
+
+/// One line: the evenly spaced points, climbs, the plan and where each position lies on the route.
+func printRoute(_ g: GeometryFixture) {
+    func f(_ v: Double, _ digits: Int) -> String { String(format: "%.\(digits)f", v) }
+    var total = 0.0
+    for (a, b) in zip(g.line, g.line.dropFirst()) { total += RouteProfile.distanceM(a, b) }
+    let r = RouteProfile.resample(g.line, speeds: g.speeds, defaultSpeedKmh: 60, spacingM: RouteProfile.spacingM(totalM: total))
+    let heights = RouteProfile.smooth(r.km.map(fixtureHeight))
+    let c = RouteProfile.climb(heights)
+    let plan = ArrivalForecast.plan(RouteProfile.segments(km: r.km, heights: heights, speeds: r.speeds), massKg: g.massKg, extra: 0)
+    var out = "route\tpoints \(r.points.count)\tkm \(f(r.km.last ?? 0, 2))\tup \(f(c.up, 1)) down \(f(c.down, 1))\tplan \(f(plan.totalKWh, 2)) kWh"
+    for p in g.positions {
+        let at = RouteProfile.progress(p, points: r.points, km: r.km)
+        out += "\tat \(f(at.km, 2)) km off \(f(at.offM, 0)) m"
+    }
+    print(out)
 }
 
 @MainActor
@@ -225,6 +253,17 @@ func main() async {
         }
         exit(0)
     }
+    // "route <geometry.json>": route line to evenly spaced points and segments, which Android
+    // must work out identically.
+    if args.count == 3, args[1] == "route" {
+        do {
+            printRoute(try JSONDecoder().decode(GeometryFixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2]))))
+            exit(0)
+        } catch {
+            print("route: \(error)")
+            exit(1)
+        }
+    }
     // "forecast <vehicles dir> <fixture.json>": the arrival forecast for a made-up route, which
     // Android must work out identically.
     if args.count == 4, args[1] == "forecast" {
@@ -238,7 +277,7 @@ func main() async {
         }
     }
     guard args.count >= 4, args[1] == "expect" else {
-        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>... | replay forecast <vehicles dir> <fixture.json>")
+        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>... | replay forecast <vehicles dir> <fixture.json> | replay route <geometry.json>")
         exit(2)
     }
     let defs: [String: VehicleDefinition]

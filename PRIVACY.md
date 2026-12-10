@@ -1,22 +1,25 @@
 # Privacy
 
 **Short version: EV Battery Inspector collects no data.** There is no account, no analytics, no
-advertising, no crash reporting service and no tracking of any kind.
+advertising, no crash reporting service and no tracking of any kind. Only two things you start
+yourself leave the phone: a car report you send, and the route requests of the arrival forecast
+when you turned it on (below).
 
 ## In the app
 
 - Everything the app reads from your car (cell voltages, temperatures, charge level, odometer,
   vehicle identification number) stays on your phone. It is stored in the app's own folder and
   deleted when you delete the app.
-- The app only connects to your OBD adapter (Bluetooth or Wi-Fi). The one exception is a car
-  report you send yourself (below); nothing else ever goes to the internet.
+- The app only connects to your OBD adapter (Bluetooth or Wi-Fi). The exceptions are a car
+  report you send yourself and the arrival forecast when you turned it on (both below); nothing
+  else ever goes to the internet.
 - You can export logs and recordings yourself, for example to send them to someone. Nothing is
   sent automatically.
 - "Backup & restore" (Connection screen) writes your cars, their history, the recordings and a
   few settings into one file, to take them to a new phone. The file contains the full vehicle
   identification numbers; it goes only where you send or save it yourself.
-- The app does not use your location. A charger name you type in charge mode is kept with the
-  recording on your phone only.
+- The app only uses your location for the arrival forecast (below), and only while a destination
+  is set. A charger name you type in charge mode is kept with the recording on your phone only.
 - "Record altitude" (Connection screen) is off until you turn it on. While a car is connected it
   reads the phone's air pressure sensor (barometer) and stores how many metres higher or lower you
   are than at the start of the recording. No location and no GPS are used. The values stay in your
@@ -24,6 +27,27 @@ advertising, no crash reporting service and no tracking of any kind.
   switch off at any time, and change the permission later in the iPhone's Settings.
 - Charge mode notifications (target reached, power dropped) are created on the phone itself; no
   push service is involved.
+
+## Arrival forecast
+
+"Arrival forecast" (Connection screen, or the card on the overview) is off until you turn it on.
+It estimates the charge on arrival from the route's climbs and descents and your car's
+consumption on its last drives.
+
+- The app uses your location only while a destination is set, and only while the app is open.
+  Removing the destination, ending the connection or turning the forecast off stops it. On iOS
+  this needs the "While Using the App" location permission, on Android the location permission;
+  you can take it back at any time in the phone's settings.
+- To find the destination, the search text goes to Apple (iPhone) or to the phone's own place
+  search, the geocoder (Android).
+- To plan the route, your position and the destination go to Apple Maps (iPhone) or to the
+  OpenStreetMap routing server `valhalla1.openstreetmap.de`, run by the FOSSGIS association
+  (Android).
+- For the heights, points along the route (about every 200 m) go to `api.open-meteo.com`.
+- These requests carry only the places and a fixed user agent with the app version and platform.
+  They are made once per destination; nothing is sent in the background, and nothing about you
+  or your car goes with them.
+- The route, its heights and the forecast stay on your phone and are not stored in recordings.
 
 ## Car reports
 

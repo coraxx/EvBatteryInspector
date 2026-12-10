@@ -23,6 +23,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import net.coraxx.evbatteryinspector.model.ArrivalForecast
 import net.coraxx.evbatteryinspector.model.Backup
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
 import net.coraxx.evbatteryinspector.model.ChargeAnalysis
@@ -30,6 +31,7 @@ import net.coraxx.evbatteryinspector.model.ChargeInput
 import net.coraxx.evbatteryinspector.model.ChargeMark
 import net.coraxx.evbatteryinspector.model.ChargeSession
 import net.coraxx.evbatteryinspector.model.GarageStore
+import net.coraxx.evbatteryinspector.model.PointKind
 import net.coraxx.evbatteryinspector.model.Recorder
 import net.coraxx.evbatteryinspector.model.RecordingMeta
 import net.coraxx.evbatteryinspector.model.ReportData
@@ -82,6 +84,9 @@ object AppModel {
     lateinit var recordings: RecordingStore
         private set
     lateinit var garage: GarageStore
+        private set
+    /** The arrival forecast (opt-in): destination, route and the charge on arrival. */
+    lateinit var trip: TripPlanner
         private set
     /** Logs and recordings live here; reachable with adb under Android/data/<app>/files. */
     lateinit var baseDir: File
@@ -210,6 +215,7 @@ object AppModel {
         chargeAlarmKW = prefs.getFloat("chargeAlarmKW", 0f).toDouble()
         recordings = RecordingStore(baseDir)
         garage = GarageStore(baseDir)
+        trip = TripPlanner(context, prefs, scope)
         garage.importRecordings(recordings) { ProfileInfo.find(it) }
         // Someone who already used the app before the tour existed does not need it at start.
         tourSeen = prefs.getBoolean("tourSeen", false) || recordings.recordings.isNotEmpty()
@@ -597,6 +603,7 @@ object AppModel {
         busy = false
         scanRunning = false
         sessionActive = false
+        trip.clear()
         updateAltimeter()
         SessionService.stop(context)
         try { logOut?.close() } catch (_: Exception) {}
@@ -640,6 +647,7 @@ object AppModel {
                     history.add(Sample(next))
                     if (history.size > 3000) history.removeRange(0, history.size - 3000)
                     trackCharge(next)
+                    trip.update(next, next.capacityKWh ?: nominalKWh)
                     phase = Phase.Live
                     notice = null
                     failures = 0
@@ -683,10 +691,24 @@ object AppModel {
             log("! ${e.message}")
             client.transport.close()
             sessionActive = false
+            trip.clear()
             updateAltimeter()
             SessionService.stop(context)
             phase = Phase.Failed(e.message ?: e.toString())
         }
+    }
+
+    /** Plans the route to a destination with this car's mass and its last drives. */
+    fun planTrip(place: TripPlanner.Place, appVersion: String) {
+        val drives = (snapshot?.vin?.let { garage.points(it) } ?: emptyList())
+            .filter { it.kind == PointKind.Drive }
+            .sortedBy { it.date }
+            .mapNotNull { p ->
+                val km = p.kmDriven ?: return@mapNotNull null
+                val e = p.energyKWh ?: return@mapNotNull null
+                ArrivalForecast.PastDrive(km, e, p.duration / 3600)
+            }
+        trip.go(place, drives, ProfileInfo.massKg(profileID) ?: ArrivalForecast.DEFAULT_MASS_KG, appVersion)
     }
 
     /** Keeps the long-term view up to date; called now and then so a killed app loses little. */

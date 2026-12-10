@@ -33,9 +33,9 @@ class ArrivalForecastTest {
         }
 
         fun line(name: String, mass: Double, drives: List<ArrivalForecast.PastDrive>): String {
-            val factor = ArrivalForecast.calibration(drives, mass)
-            val plan = ArrivalForecast.plan(route, mass, factor)
-            val out = StringBuilder("$name\tmass ${f(mass, 0)}\tfactor ${f(factor, 3)}\tplan ${f(plan.totalKWh, 2)} kWh / ${f(plan.totalKm, 1)} km")
+            val extra = ArrivalForecast.calibration(drives, mass)
+            val plan = ArrivalForecast.plan(route, mass, extra)
+            val out = StringBuilder("$name\tmass ${f(mass, 0)}\textra ${f(extra, 4)}\tplan ${f(plan.totalKWh, 2)} kWh / ${f(plan.totalKm, 1)} km")
             for ((km, used) in checkpoints) {
                 val soc = socStart - (used ?: 0.0) / usable * 100
                 val r = ArrivalForecast.forecast(plan, km, used, soc, usable)
@@ -48,7 +48,33 @@ class ArrivalForecastTest {
             .map { VehicleDefinition.parse(it.readText()) }.sortedBy { it.id }
         val got = defs.map { line(it.id, it.massKg ?: ArrivalForecast.DEFAULT_MASS_KG, history) } +
             line("no-history", ArrivalForecast.DEFAULT_MASS_KG, emptyList())
-        val expected = File(root, "Tools/replay/forecast-expected.txt").readText().trimEnd()
-        assertEquals(expected, got.joinToString("\n"))
+        val expected = File(root, "Tools/replay/forecast-expected.txt").readLines().filter { !it.startsWith("route\t") }
+        assertEquals(expected.joinToString("\n").trimEnd(), got.joinToString("\n"))
+    }
+
+    /** Heights of the geometry fixture: 40 m per km up to km 10, then 25 m per km down. */
+    private fun fixtureHeight(km: Double) = if (km < 10) 300 + 40 * km else 700 - 25 * (km - 10)
+
+    @Test
+    fun routeGeometryLikeIos() {
+        val o = JSONObject(File(root, "Tools/replay/forecast/route-geometry.json").readText())
+        fun points(name: String) = o.getJSONArray(name).let { a ->
+            (0 until a.length()).map { a.getJSONObject(it).let { p -> RoutePoint(p.getDouble("lat"), p.getDouble("lon")) } }
+        }
+        val line = points("line")
+        val speeds = o.getJSONArray("speeds").let { a -> (0 until a.length()).map { a.getDouble(it) } }
+        var total = 0.0
+        for (i in 1 until line.size) total += RouteProfile.distanceM(line[i - 1], line[i])
+        val r = RouteProfile.resample(line, speeds, 60.0, RouteProfile.spacingM(total))
+        val heights = RouteProfile.smooth(r.km.map(::fixtureHeight))
+        val (up, down) = RouteProfile.climb(heights)
+        val plan = ArrivalForecast.plan(RouteProfile.segments(r.km, heights, r.speeds), o.getDouble("massKg"), 0.0)
+        val out = StringBuilder("route\tpoints ${r.points.size}\tkm ${f(r.km.last(), 2)}\tup ${f(up, 1)} down ${f(down, 1)}\tplan ${f(plan.totalKWh, 2)} kWh")
+        for (p in points("positions")) {
+            val (km, off) = RouteProfile.progress(p, r.points, r.km)
+            out.append("\tat ${f(km, 2)} km off ${f(off, 0)} m")
+        }
+        val expected = File(root, "Tools/replay/forecast-expected.txt").readLines().first { it.startsWith("route\t") }
+        assertEquals(expected, out.toString())
     }
 }

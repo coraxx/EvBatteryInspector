@@ -8,7 +8,8 @@
 # report-expected.md; Android checks the same file, so both apps send identical reports.
 # From the recordings it checks the charges (charge-expected.txt) and the distance, acceleration
 # and altitude climb of each drive (drive-expected.txt), which Android must find identically.
-# The arrival forecast for a made-up route (forecast/route-fixture.json) must match forecast-expected.txt.
+# The arrival forecast for a made-up route (forecast/route-fixture.json) and the points and segments of
+# a made-up route line (forecast/route-geometry.json) must match forecast-expected.txt.
 set -e
 cd "$(dirname "$0")/../.."
 MODE=${1:-check}
@@ -26,6 +27,7 @@ LOGS=(Logs/obd-log-*.txt Tools/replay/obd-log-*.txt vehicles/obd-log-*.txt)
 # Recordings for the charge analysis: the real ones and two made-up ones (Tools/replay/charge/).
 RECS=(Logs/Aufnahmen/*.meta.json Tools/replay/charge/*.meta.json)
 FORECAST=Tools/replay/forecast/route-fixture.json
+GEOMETRY=Tools/replay/forecast/route-geometry.json
 case $MODE in
   expect) $BIN expect vehicles $LOGS -AppleLocale de_DE > Tools/replay/expected.jsonl
           echo "$(wc -l < Tools/replay/expected.jsonl | tr -d ' ') readings written to Tools/replay/expected.jsonl"
@@ -37,7 +39,7 @@ case $MODE in
           echo "$(grep -vc 'none$' Tools/replay/charge-expected.txt) charges written to Tools/replay/charge-expected.txt"
           $BIN drive $RECS > Tools/replay/drive-expected.txt
           echo "$(wc -l < Tools/replay/drive-expected.txt | tr -d ' ') drives written to Tools/replay/drive-expected.txt"
-          $BIN forecast vehicles $FORECAST > Tools/replay/forecast-expected.txt
+          { $BIN forecast vehicles $FORECAST; $BIN route $GEOMETRY; } > Tools/replay/forecast-expected.txt
           echo "$(wc -l < Tools/replay/forecast-expected.txt | tr -d ' ') forecasts written to Tools/replay/forecast-expected.txt" ;;
   check)  if $BIN expect vehicles $LOGS -AppleLocale de_DE | diff Tools/replay/expected.jsonl - > ${TMPDIR:-/tmp}/evbi-replay.diff; then
             echo "OK: the vehicle files reproduce Tools/replay/expected.jsonl."
@@ -69,7 +71,7 @@ case $MODE in
           else
             echo "Drives differ from Tools/replay/drive-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-drive.diff; exit 1
           fi
-          if $BIN forecast vehicles $FORECAST | diff Tools/replay/forecast-expected.txt - > ${TMPDIR:-/tmp}/evbi-forecast.diff; then
+          if { $BIN forecast vehicles $FORECAST; $BIN route $GEOMETRY; } | diff Tools/replay/forecast-expected.txt - > ${TMPDIR:-/tmp}/evbi-forecast.diff; then
             echo "OK: the arrival forecast matches Tools/replay/forecast-expected.txt."
           else
             echo "Forecast differs from Tools/replay/forecast-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-forecast.diff; exit 1

@@ -79,7 +79,10 @@ fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit, openRep
                         vin = s.vin, profileID = model.profileID, recordingID = model.recordingID)
                 }
             }
-            if (model.isConnected && model.chargeModeSince == null) item { ChargeModeCard() }
+            if (model.isConnected && model.chargeModeSince == null) {
+                item { TripCard() }
+                item { ChargeModeCard() }
+            }
             item { StatRow(s) }
             item { HeatmapCard(s, anomalies = model.cellAnomalies) }
         } else if (model.isConnected && model.profileInfo.adapterOnly) {

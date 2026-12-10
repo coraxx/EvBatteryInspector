@@ -1,0 +1,18 @@
+{
+  "comment": "Made-up route line for RouteProfile (ArrivalForecast.swift / .kt): not a real drive. Heights come from a formula in the test: 40 m per km up to km 10, then 25 m per km down.",
+  "massKg": 1500,
+  "line": [
+    { "lat": 46.5000, "lon": 11.3000 },
+    { "lat": 46.5200, "lon": 11.3300 },
+    { "lat": 46.5250, "lon": 11.3300 },
+    { "lat": 46.5600, "lon": 11.3900 },
+    { "lat": 46.5900, "lon": 11.4000 },
+    { "lat": 46.6100, "lon": 11.4600 }
+  ],
+  "speeds": [50, 30, 90, 100, 70],
+  "positions": [
+    { "lat": 46.5100, "lon": 11.3150 },
+    { "lat": 46.5700, "lon": 11.3800 },
+    { "lat": 46.6100, "lon": 11.4600 }
+  ]
+}
