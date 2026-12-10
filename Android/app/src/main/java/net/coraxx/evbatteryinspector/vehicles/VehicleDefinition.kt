@@ -1,6 +1,7 @@
 package net.coraxx.evbatteryinspector.vehicles
 
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
+import net.coraxx.evbatteryinspector.model.ReportText
 import net.coraxx.evbatteryinspector.model.fmt
 import net.coraxx.evbatteryinspector.model.s16
 import net.coraxx.evbatteryinspector.model.s32
@@ -159,6 +160,8 @@ class VehicleDefinition(
 class LabelCatalog(private val groups: Map<String, Map<String, String>>, private val labels: Map<String, Map<String, String>>) {
     fun group(key: String) = pick(groups[key]) ?: key
     fun label(key: String) = pick(labels[key]) ?: key
+    /** The English name, for the car report. */
+    fun englishLabel(key: String) = labels[key]?.get("en") ?: key
 
     private fun pick(names: Map<String, String>?): String? =
         names?.let { it[language] ?: it["en"] ?: it.values.firstOrNull() }
@@ -330,15 +333,21 @@ class DefinitionProfile(
                 if (o.target != null) {
                     setField(o.target, v, s)
                 } else if (o.extra != null && o.extra.size == 2) {
+                    val unit = if (o.unit.isEmpty()) "" else " ${o.unit}"
+                    var report: String? = null
                     val text = when {
                         o.map != null -> {
                             val key = o.map[raw.toLong().toString()] ?: o.mapOther ?: raw.toLong().toString()
+                            report = labels.englishLabel(key).replace("{raw}", raw.toLong().toString())
                             labels.label(key).replace("{raw}", raw.toLong().toString())
                         }
-                        o.format == "integer" -> Math.round(v).toString() + (if (o.unit.isEmpty()) "" else " ${o.unit}")
-                        else -> fmt(v, o.decimals, o.unit)
+                        o.format == "integer" -> Math.round(v).toString() + unit
+                        else -> {
+                            report = ReportText.number(v, o.decimals) + unit
+                            fmt(v, o.decimals, o.unit)
+                        }
                     }
-                    s.setByKey(o.extra[0], o.extra[1], text, labels)
+                    s.setByKey(o.extra[0], o.extra[1], text, labels, report)
                 }
             }
         }

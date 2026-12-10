@@ -6392,6 +6392,338 @@
         }
       }
     },
+    "charge.compare" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porovnat"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammenlign"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleichen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confronta"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammenlign"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergelijken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porównaj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jämför"
+          }
+        }
+      }
+    },
+    "charge.compareEnd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončit porovnání"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afslut sammenligning"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleich beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End comparison"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar comparación"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta vertailu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter la comparaison"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina confronto"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avslutt sammenligning"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergelijking stoppen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ porównanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar comparação"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta jämförelse"
+          }
+        }
+      }
+    },
+    "charge.compareNone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné jiné nabíjení tohoto auta nezaznamenáno"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen anden opladning af denne bil optaget"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine andere Ladung dieses Autos aufgezeichnet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No other charge of this car recorded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay otra carga de este coche grabada"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän auton muita latauksia ei ole tallennettu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune autre recharge de cette voiture enregistrée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun'altra ricarica di quest'auto registrata"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen annen lading av denne bilen tatt opp"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen andere laadbeurt van deze auto opgenomen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak innego nagranego ładowania tego auta"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum outro carregamento deste carro gravado"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen annan laddning av den här bilen inspelad"
+          }
+        }
+      }
+    },
+    "charge.compareThis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto nabíjení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne opladning"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Ladung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This charge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carga"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä lataus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette recharge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa ricarica"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne ladingen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze laadbeurt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To ładowanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este carregamento"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här laddningen"
+          }
+        }
+      }
+    },
     "charge.curve" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21411,6 +21743,255 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regenerering"
+          }
+        }
+      }
+    },
+    "heatmap.anomaly.count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ z %2$@ měření"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ af %2$@ målinger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@ Messungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ readings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@ mediciones"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ mittauksessa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sur %2$@ mesures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ su %2$@ misurazioni"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ av %2$@ målinger"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ van %2$@ metingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ z %2$@ pomiarów"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@ medições"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ av %2$@ mätningar"
+          }
+        }
+      }
+    },
+    "heatmap.anomaly.info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace si při každé relaci ukládá odstup každého článku od mediánu, pokud možno v klidu. Článek se zde zobrazí, když byl alespoň o 10 mV pod nebo nad mediánem v alespoň 3 a alespoň 60 %% z posledních 10 relací. Hodnota je jeho průměrný odstup v těchto relacích.\n\nJediná odchylka říká málo: zátěž, teplota a vyrovnávání články posouvají. Článek, který je pokaždé nízko, stárne rychleji nebo pojme méně a stojí za sledování. Nejde o diagnózu; dílna může článek zkontrolovat."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen gemmer ved hver session hver celles afstand til medianen, i hvile når det er muligt. En celle vises her, når den lå mindst 10 mV under eller over medianen i mindst 3 og mindst 60 %% af de sidste 10 sessioner. Værdien er dens gennemsnitlige afstand over disse sessioner.\n\nÉn afvigende måling siger ikke meget: belastning, temperatur og balancering flytter cellerne. En celle, der er lav hver gang, ældes hurtigere eller rummer mindre og er værd at holde øje med. Det er ingen diagnose; et værksted kan kontrollere cellen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App merkt sich bei jeder Sitzung den Abstand jeder Zelle zum Median, wenn möglich im Ruhezustand. Eine Zelle erscheint hier, wenn sie in mindestens 3 und mindestens 60 %% der letzten 10 Sitzungen mindestens 10 mV unter oder über dem Median lag. Der Wert ist ihr mittlerer Abstand über diese Sitzungen.\n\nEine einzelne Abweichung sagt wenig: Last, Temperatur und Balancing verschieben Zellen. Eine Zelle, die jedes Mal niedrig ist, altert schneller oder fasst weniger und ist es wert, beobachtet zu werden. Das ist keine Diagnose; eine Werkstatt kann die Zelle prüfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app keeps each cell's distance from the median for every session, at rest where possible. A cell is listed when it was at least 10 mV below or above the median in at least 3 and at least 60 %% of the last 10 sessions. The value is its average distance over those sessions.\n\nOne odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less, and is worth watching. It is not a diagnosis; a workshop can check the cell."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app guarda en cada sesión la distancia de cada celda a la mediana, en reposo si es posible. Una celda aparece aquí si estuvo al menos 10 mV por debajo o por encima de la mediana en al menos 3 y al menos el 60 %% de las últimas 10 sesiones. El valor es su distancia media en esas sesiones.\n\nUna desviación aislada dice poco: la carga, la temperatura y el balanceo mueven las celdas. Una celda baja cada vez envejece más rápido o almacena menos y merece seguimiento. No es un diagnóstico; un taller puede revisar la celda."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovellus tallentaa joka istunnossa jokaisen kennon etäisyyden mediaanista, mahdollisuuksien mukaan levossa. Kenno näkyy tässä, kun se oli vähintään 10 mV mediaanin ala- tai yläpuolella vähintään 3:ssa ja vähintään 60 %%:ssa viimeisistä 10 istunnosta. Arvo on sen keskimääräinen etäisyys näissä istunnoissa.\n\nYksittäinen poikkeama kertoo vähän: kuorma, lämpötila ja tasaus siirtävät kennoja. Joka kerta matala kenno vanhenee nopeammin tai varastoi vähemmän, ja sitä kannattaa seurata. Tämä ei ole diagnoosi; korjaamo voi tarkistaa kennon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app retient à chaque session l'écart de chaque cellule à la médiane, au repos si possible. Une cellule apparaît ici si elle était au moins 10 mV sous ou au-dessus de la médiane dans au moins 3 et au moins 60 %% des 10 dernières sessions. La valeur est son écart moyen sur ces sessions.\n\nUn écart isolé dit peu : charge, température et équilibrage déplacent les cellules. Une cellule basse à chaque fois vieillit plus vite ou contient moins et mérite d'être surveillée. Ce n'est pas un diagnostic ; un atelier peut contrôler la cellule."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app memorizza a ogni sessione la distanza di ogni cella dalla mediana, a riposo se possibile. Una cella compare qui se era almeno 10 mV sotto o sopra la mediana in almeno 3 e almeno il 60 %% delle ultime 10 sessioni. Il valore è la sua distanza media in quelle sessioni.\n\nUna singola deviazione dice poco: carico, temperatura e bilanciamento spostano le celle. Una cella bassa ogni volta invecchia più in fretta o contiene meno e va tenuta d'occhio. Non è una diagnosi; un'officina può controllare la cella."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen lagrer for hver økt hver celles avstand til medianen, i hvile når det går. En celle vises her når den lå minst 10 mV under eller over medianen i minst 3 og minst 60 %% av de siste 10 øktene. Verdien er gjennomsnittlig avstand over disse øktene.\n\nÉn avvikende måling sier lite: last, temperatur og balansering flytter cellene. En celle som er lav hver gang, eldes raskere eller rommer mindre og er verdt å følge med på. Dette er ingen diagnose; et verksted kan sjekke cellen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app bewaart bij elke sessie de afstand van elke cel tot de mediaan, zo mogelijk in rust. Een cel staat hier als ze in minstens 3 en minstens 60 %% van de laatste 10 sessies minstens 10 mV onder of boven de mediaan lag. De waarde is haar gemiddelde afstand over die sessies.\n\nEén afwijking zegt weinig: belasting, temperatuur en balanceren verschuiven cellen. Een cel die elke keer laag is, veroudert sneller of bevat minder en is het volgen waard. Dit is geen diagnose; een werkplaats kan de cel controleren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja zapisuje przy każdej sesji odległość każdego ogniwa od mediany, w miarę możliwości w spoczynku. Ogniwo pojawia się tutaj, gdy było co najmniej 10 mV poniżej lub powyżej mediany w co najmniej 3 i co najmniej 60 %% ostatnich 10 sesji. Wartość to jego średnia odległość w tych sesjach.\n\nPojedyncze odchylenie niewiele mówi: obciążenie, temperatura i balansowanie przesuwają ogniwa. Ogniwo niskie za każdym razem starzeje się szybciej lub mieści mniej i warto je obserwować. To nie jest diagnoza; warsztat może sprawdzić ogniwo."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app guarda em cada sessão a distância de cada célula à mediana, em repouso quando possível. Uma célula aparece aqui quando esteve pelo menos 10 mV abaixo ou acima da mediana em pelo menos 3 e pelo menos 60 %% das últimas 10 sessões. O valor é a sua distância média nessas sessões.\n\nUm desvio isolado diz pouco: carga, temperatura e balanceamento movem as células. Uma célula baixa todas as vezes envelhece mais depressa ou guarda menos e merece ser acompanhada. Não é um diagnóstico; uma oficina pode verificar a célula."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen sparar vid varje session varje cells avstånd till medianen, i vila när det går. En cell visas här när den låg minst 10 mV under eller över medianen i minst 3 och minst 60 %% av de senaste 10 sessionerna. Värdet är dess genomsnittliga avstånd över dessa sessioner.\n\nEn enstaka avvikelse säger lite: last, temperatur och balansering flyttar cellerna. En cell som är låg varje gång åldras snabbare eller rymmer mindre och är värd att hålla ögonen på. Det är ingen diagnos; en verkstad kan kontrollera cellen."
+          }
+        }
+      }
+    },
+    "heatmap.anomaly.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybočuje v několika měřeních"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skiller sig ud i flere målinger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auffällig in mehreren Messungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stands out in several readings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destaca en varias mediciones"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erottuu useissa mittauksissa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se distingue sur plusieurs mesures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si distingue in più misurazioni"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skiller seg ut i flere målinger"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valt op in meerdere metingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstaje w kilku pomiarach"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destaca-se em várias medições"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sticker ut i flera mätningar"
           }
         }
       }

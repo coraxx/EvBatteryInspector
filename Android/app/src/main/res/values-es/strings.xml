@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Temperatura</string>
     <string name="charge_channel">Carga</string>
     <string name="charge_channelinfo">Objetivo alcanzado o potencia de carga reducida (modo carga).</string>
+    <string name="charge_compare">Comparar</string>
+    <string name="charge_compareend">Terminar comparación</string>
+    <string name="charge_comparenone">No hay otra carga de este coche grabada</string>
+    <string name="charge_comparethis">Esta carga</string>
     <string name="charge_curve">Curva de carga</string>
     <string name="charge_cutoff">Seguía cargando al terminar la grabación</string>
     <string name="charge_duration">Duración</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Descargando</string>
     <string name="flow_idle">En reposo</string>
     <string name="flow_regen">Regenerando</string>
+    <string name="heatmap_anomaly_count">%1$s de %2$s mediciones</string>
+    <string name="heatmap_anomaly_info" formatted="false">La app guarda en cada sesión la distancia de cada celda a la mediana, en reposo si es posible. Una celda aparece aquí si estuvo al menos 10 mV por debajo o por encima de la mediana en al menos 3 y al menos el 60 % de las últimas 10 sesiones. El valor es su distancia media en esas sesiones.\n\nUna desviación aislada dice poco: la carga, la temperatura y el balanceo mueven las celdas. Una celda baja cada vez envejece más rápido o almacena menos y merece seguimiento. No es un diagnóstico; un taller puede revisar la celda.</string>
+    <string name="heatmap_anomaly_title">Destaca en varias mediciones</string>
     <string name="heatmap_cell">Celda %1$s</string>
     <string name="heatmap_cellvalues">Valores de celdas</string>
     <string name="heatmap_cells">%1$s celdas</string>

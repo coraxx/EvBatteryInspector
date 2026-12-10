@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Temperatura</string>
     <string name="charge_channel">Ricarica</string>
     <string name="charge_channelinfo">Obiettivo raggiunto o potenza di ricarica calata (modalità ricarica).</string>
+    <string name="charge_compare">Confronta</string>
+    <string name="charge_compareend">Termina confronto</string>
+    <string name="charge_comparenone">Nessun\'altra ricarica di quest\'auto registrata</string>
+    <string name="charge_comparethis">Questa ricarica</string>
     <string name="charge_curve">Curva di ricarica</string>
     <string name="charge_cutoff">Ancora in ricarica alla fine della registrazione</string>
     <string name="charge_duration">Durata</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">In scarica</string>
     <string name="flow_idle">A riposo</string>
     <string name="flow_regen">Recupero</string>
+    <string name="heatmap_anomaly_count">%1$s su %2$s misurazioni</string>
+    <string name="heatmap_anomaly_info" formatted="false">L\'app memorizza a ogni sessione la distanza di ogni cella dalla mediana, a riposo se possibile. Una cella compare qui se era almeno 10 mV sotto o sopra la mediana in almeno 3 e almeno il 60 % delle ultime 10 sessioni. Il valore è la sua distanza media in quelle sessioni.\n\nUna singola deviazione dice poco: carico, temperatura e bilanciamento spostano le celle. Una cella bassa ogni volta invecchia più in fretta o contiene meno e va tenuta d\'occhio. Non è una diagnosi; un\'officina può controllare la cella.</string>
+    <string name="heatmap_anomaly_title">Si distingue in più misurazioni</string>
     <string name="heatmap_cell">Cella %1$s</string>
     <string name="heatmap_cellvalues">Valori delle celle</string>
     <string name="heatmap_cells">%1$s celle</string>

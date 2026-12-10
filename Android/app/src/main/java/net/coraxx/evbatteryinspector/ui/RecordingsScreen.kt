@@ -329,7 +329,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
                         file.writeText(ChargeAnalysis.csv(charge))
                         share(context, file)
                     } catch (_: Exception) {}
-                })
+                }, vin = meta.vin, profileID = meta.profileID, recordingID = meta.id)
             }
         }
         if (current != null) {

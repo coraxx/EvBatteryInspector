@@ -227,8 +227,9 @@ final class CarDashboard {
     /// the title over the image and crops it (tried in the CarPlay simulator, 2026-11-18).
     @available(iOS 26.0, *)
     private func cardElement(_ card: CardSpec) -> CPListImageRowItemCardElement {
-        let size = CPListImageRowItemCardElement.maximumImageSize
-        return CPListImageRowItemCardElement(image: card.draw(artist, size), showsImageFullHeight: false,
+        let size = card.fullHeight ? CPListImageRowItemCardElement.maximumFullHeightImageSize
+                                   : CPListImageRowItemCardElement.maximumImageSize
+        return CPListImageRowItemCardElement(image: card.draw(artist, size), showsImageFullHeight: card.fullHeight,
                                              title: card.title, subtitle: card.subtitle,
                                              tintColor: nil)
     }
@@ -340,13 +341,10 @@ struct CarScreens {
     func chargeBlocks() -> [Block] {
         guard model.snapshot != nil else { return statusBlocks() }
         guard let c = model.charge else { return [] }
-        let curve: [(Double, Double)] = c.points.compactMap { p in
-            guard let soc = p.soc, let kW = p.powerKW else { return nil }
-            return (soc, max(0, -kW))
-        }
+        let (curve, temps) = chargeCurve(c)
         let cards: [CardSpec] = [
             CardSpec(id: "chargeCurve", title: L.chargeCurve, subtitle: "\(L.chargePeak) \(fmt(c.maxKW, 0, "kW"))") { a, size in
-                a.chargeCurveCard(size, points: curve)
+                a.chargeCurveCard(size, points: curve, temps: temps)
             },
             CardSpec(id: "power", title: c.waiting ? L.chargeWaiting : c.ongoing ? L.chargeNow : L.chargeFinished, subtitle: fmt(c.ongoing ? c.nowKW : nil, 1, "kW")) { a, size in
                 a.powerCard(size, kW: c.ongoing ? c.points.last?.powerKW : 0)
@@ -374,6 +372,42 @@ struct CarScreens {
         rows.append(RowSpec(id: "ctemp", symbol: "thermometer.medium", tint: CarPalette.drain, tintKey: "o",
                             text: "\(fmt(c.tempStart, 0)) → \(fmt(c.tempEnd, 0, "°C"))", detail: L.valueTemperature))
         return [.cards(nil, cards), .rows(L.cpCharge, rows)]
+    }
+
+    /// Power and the warmest sensor over the state of charge.
+    private func chargeCurve(_ c: ChargeSession) -> ([(Double, Double)], [(Double, Double)]) {
+        let curve: [(Double, Double)] = c.points.compactMap { p in
+            guard let soc = p.soc, let kW = p.powerKW else { return nil }
+            return (soc, max(0, -kW))
+        }
+        let temps: [(Double, Double)] = c.points.compactMap { p in
+            guard let soc = p.soc, let t = p.tempMax else { return nil }
+            return (soc, t)
+        }
+        return (curve, temps)
+    }
+
+    /// The charging curve as large as CarPlay allows, with the numbers that explain it.
+    private func chargeCurveDetail() -> DetailPage? {
+        guard let c = model.charge else { return nil }
+        let (curve, temps) = chargeCurve(c)
+        let card = CardSpec(id: "chargeCurveLarge", title: L.chargeCurve,
+                            subtitle: "\(fmt(c.socStart, 0)) → \(fmt(c.socEnd, 0, "%"))", fullHeight: true) { a, size in
+            a.chargeCurveCard(size, points: curve, temps: temps, bottom: 0.22)
+        }
+        var rows = [
+            RowSpec(id: "peak", symbol: "bolt.fill", tint: CarPalette.charge, tintKey: "c",
+                    text: fmt(c.maxKW, 1, "kW"), detail: L.chargePeak),
+            RowSpec(id: "average", symbol: "gauge.with.dots.needle.67percent", tint: CarPalette.teal, tintKey: "t",
+                    text: fmt(c.averageKW, 1, "kW"), detail: L.chargeAverage),
+            RowSpec(id: "ctemp", symbol: "thermometer.medium", tint: CarPalette.drain, tintKey: "o",
+                    text: "\(fmt(c.tempStart, 0)) → \(fmt(c.tempEnd, 0, "°C"))", detail: L.valueTemperature),
+        ]
+        if let peak = c.tempPeak {
+            rows.append(RowSpec(id: "tpeak", symbol: "flame.fill", tint: CarPalette.red, tintKey: "r",
+                                text: fmt(peak, 0, "°C"), detail: L.cpWarmest))
+        }
+        return DetailPage(title: L.chargeCurve, blocks: [.cards(nil, [card]), .rows(nil, rows)])
     }
 
     private func minutesText(_ minutes: Double) -> String {
@@ -500,6 +534,7 @@ struct CarScreens {
     func detail(_ cardID: String) -> DetailPage? {
         guard let s = model.snapshot else { return cardID == "status" ? nil : DetailPage(title: L.detailsTitle, blocks: []) }
         switch cardID {
+        case "chargeCurve": return chargeCurveDetail()
         case "soc": return socDetail(s)
         case "power": return powerDetail(s)
         case "temp", "temps": return temperatureDetail(s)
@@ -675,6 +710,8 @@ struct CardSpec {
     let id: String
     let title: String
     let subtitle: String?
+    /// A picture that fills the whole card, with the labels laid over its foot (iOS 26).
+    var fullHeight = false
     let draw: @MainActor (CarArtist, CGSize) -> UIImage
 }
 

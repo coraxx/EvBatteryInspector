@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Temperatuur</string>
     <string name="charge_channel">Laden</string>
     <string name="charge_channelinfo">Laaddoel bereikt of laadvermogen gedaald (laadmodus).</string>
+    <string name="charge_compare">Vergelijken</string>
+    <string name="charge_compareend">Vergelijking stoppen</string>
+    <string name="charge_comparenone">Geen andere laadbeurt van deze auto opgenomen</string>
+    <string name="charge_comparethis">Deze laadbeurt</string>
     <string name="charge_curve">Laadcurve</string>
     <string name="charge_cutoff">Laadde nog toen de opname stopte</string>
     <string name="charge_duration">Duur</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Ontladen</string>
     <string name="flow_idle">Rust</string>
     <string name="flow_regen">Regeneratie</string>
+    <string name="heatmap_anomaly_count">%1$s van %2$s metingen</string>
+    <string name="heatmap_anomaly_info" formatted="false">De app bewaart bij elke sessie de afstand van elke cel tot de mediaan, zo mogelijk in rust. Een cel staat hier als ze in minstens 3 en minstens 60 % van de laatste 10 sessies minstens 10 mV onder of boven de mediaan lag. De waarde is haar gemiddelde afstand over die sessies.\n\nEén afwijking zegt weinig: belasting, temperatuur en balanceren verschuiven cellen. Een cel die elke keer laag is, veroudert sneller of bevat minder en is het volgen waard. Dit is geen diagnose; een werkplaats kan de cel controleren.</string>
+    <string name="heatmap_anomaly_title">Valt op in meerdere metingen</string>
     <string name="heatmap_cell">Cel %1$s</string>
     <string name="heatmap_cellvalues">Celwaarden</string>
     <string name="heatmap_cells">%1$s cellen</string>

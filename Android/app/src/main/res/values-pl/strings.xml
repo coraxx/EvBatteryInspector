@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Temperatura</string>
     <string name="charge_channel">Ładowanie</string>
     <string name="charge_channelinfo">Osiągnięto cel lub spadła moc ładowania (tryb ładowania).</string>
+    <string name="charge_compare">Porównaj</string>
+    <string name="charge_compareend">Zakończ porównanie</string>
+    <string name="charge_comparenone">Brak innego nagranego ładowania tego auta</string>
+    <string name="charge_comparethis">To ładowanie</string>
     <string name="charge_curve">Krzywa ładowania</string>
     <string name="charge_cutoff">Ładowanie trwało jeszcze po końcu nagrania</string>
     <string name="charge_duration">Czas</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Rozładowanie</string>
     <string name="flow_idle">Spoczynek</string>
     <string name="flow_regen">Rekuperacja</string>
+    <string name="heatmap_anomaly_count">%1$s z %2$s pomiarów</string>
+    <string name="heatmap_anomaly_info" formatted="false">Aplikacja zapisuje przy każdej sesji odległość każdego ogniwa od mediany, w miarę możliwości w spoczynku. Ogniwo pojawia się tutaj, gdy było co najmniej 10 mV poniżej lub powyżej mediany w co najmniej 3 i co najmniej 60 % ostatnich 10 sesji. Wartość to jego średnia odległość w tych sesjach.\n\nPojedyncze odchylenie niewiele mówi: obciążenie, temperatura i balansowanie przesuwają ogniwa. Ogniwo niskie za każdym razem starzeje się szybciej lub mieści mniej i warto je obserwować. To nie jest diagnoza; warsztat może sprawdzić ogniwo.</string>
+    <string name="heatmap_anomaly_title">Odstaje w kilku pomiarach</string>
     <string name="heatmap_cell">Ogniwo %1$s</string>
     <string name="heatmap_cellvalues">Wartości ogniw</string>
     <string name="heatmap_cells">Ogniwa: %1$s</string>

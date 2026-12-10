@@ -5,7 +5,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import net.coraxx.evbatteryinspector.app.AppModel
+import net.coraxx.evbatteryinspector.model.RecordingMeta
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.TableChart
@@ -45,8 +64,15 @@ fun ChargeCard(
     onExport: (() -> Unit)? = null,
     /** The charge mode's target: its time is estimated instead of 80 %. */
     target: Double? = null,
+    /** The car and the recording this charge belongs to, to find others to compare it with. */
+    vin: String? = null,
+    profileID: String = "",
+    recordingID: String? = null,
 ) {
     var curve by remember { mutableIntStateOf(0) }   // 0 power, 1 temperature, 2 cell spread
+    var other by remember { mutableStateOf<Pair<RecordingMeta, ChargeSession>?>(null) }
+    var menuOpen by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -80,7 +106,30 @@ fun ChargeCard(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(L.chargeCurve, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(L.chargeCurve, fontWeight = FontWeight.SemiBold)
+                Box {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(Icons.Filled.CompareArrows, L.chargeCompare, tint = Theme.accent)
+                    }
+                    DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }) {
+                        val options = AppModel.comparableCharges(vin, profileID, recordingID)
+                        if (options.isEmpty()) DropdownMenuItem({ Text(L.chargeCompareNone) }, onClick = {}, enabled = false)
+                        for (meta in options.take(20)) {
+                            DropdownMenuItem({ Text("${dateTimeShort(meta.start)} · ${fmt(meta.socStart, 0)} → ${fmt(meta.socEnd, 0, "%")}") }, onClick = {
+                                menuOpen = false
+                                scope.launch {
+                                    val s = withContext(Dispatchers.Default) { AppModel.largestCharge(meta) }
+                                    if (s != null) other = meta to s
+                                }
+                            })
+                        }
+                        if (other != null) {
+                            DropdownMenuItem({ Text(L.chargeCompareEnd) }, onClick = { other = null; menuOpen = false },
+                                leadingIcon = { Icon(Icons.Filled.Close, null) })
+                        }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
                 SingleChoiceSegmentedButtonRow(Modifier.width(190.dp)) {
                     listOf("kW", "°C", "Δ mV").forEachIndexed { i, label ->
                         SegmentedButton(curve == i, { curve = i }, SegmentedButtonDefaults.itemShape(i, 3),
@@ -88,23 +137,21 @@ fun ChargeCard(
                     }
                 }
             }
-            // Charging power, warmest sensor or cell spread against the state of charge.
-            val step = max(1, session.points.size / 400)
-            val points = (session.points.indices step step).mapNotNull { i ->
-                val p = session.points[i]
-                val soc = p.soc ?: return@mapNotNull null
-                val y = when (curve) {
-                    0 -> p.powerKW?.let { max(0.0, -it) }
-                    1 -> p.tempMax
-                    else -> p.deltaMV
-                }
-                y?.let { soc to it }
-            }
+            // Charging power, warmest sensor or cell spread against the state of charge; with a
+            // charge to compare, that one as a dashed grey line behind it.
+            val points = series(session, curve)
+            val color = when (curve) { 0 -> Theme.accent; 1 -> Theme.high; else -> Theme.low }
             if (points.size < 2) {
                 Text(L.commonNoValues, color = Theme.secondary, style = MaterialTheme.typography.bodyMedium)
             } else {
-                LineChart(points, when (curve) { 0 -> Theme.accent; 1 -> Theme.high; else -> Theme.low }, height = 150.dp,
-                    xLabel = { fmt(it, 0, "%") }, includeZero = curve == 0)
+                LineChart(points, color, height = 150.dp,
+                    xLabel = { fmt(it, 0, "%") }, includeZero = curve == 0, compare = other?.let { series(it.second, curve) }.orEmpty())
+            }
+            other?.let { (meta, s) ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    LegendRow(color, false, L.chargeCompareThis, session.maxKW, session.averageKW)
+                    LegendRow(Theme.secondary, true, dateTimeShort(meta.start), s.maxKW, s.averageKW)
+                }
             }
 
             if (onExport != null) {
@@ -118,6 +165,43 @@ fun ChargeCard(
         }
     }
 }
+
+/** One value per point against the state of charge, at most about 400 of them. */
+private fun series(s: ChargeSession, curve: Int): List<Pair<Double, Double>> {
+    val step = max(1, s.points.size / 400)
+    return (s.points.indices step step).mapNotNull { i ->
+        val p = s.points[i]
+        val soc = p.soc ?: return@mapNotNull null
+        val y = when (curve) {
+            0 -> p.powerKW?.let { max(0.0, -it) }
+            1 -> p.tempMax
+            else -> p.deltaMV
+        }
+        y?.let { soc to it }
+    }
+}
+
+@Composable
+private fun LegendRow(color: Color, dashed: Boolean, name: String, peak: Double?, average: Double?) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.width(14.dp).height(3.dp)) {
+            if (dashed) {
+                drawRoundRect(color, size = Size(size.width * 0.4f, size.height), cornerRadius = CornerRadius(size.height / 2))
+                drawRoundRect(color, topLeft = Offset(size.width * 0.6f, 0f), size = Size(size.width * 0.4f, size.height),
+                    cornerRadius = CornerRadius(size.height / 2))
+            } else {
+                drawRoundRect(color, cornerRadius = CornerRadius(size.height / 2))
+            }
+        }
+        Spacer(Modifier.width(6.dp))
+        Text(name, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        Text("${L.chargePeak} ${fmt(peak, 0, "kW")} · Ø ${fmt(average, 1, "kW")}",
+            style = MaterialTheme.typography.bodySmall.merge(Tabular), color = Theme.secondary)
+    }
+}
+
+private fun dateTimeShort(ms: Long): String =
+    java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(ms))
 
 @Composable
 private fun StatPair(label1: String, value1: String, label2: String, value2: String) {

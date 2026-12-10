@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Temperatur</string>
     <string name="charge_channel">Opladning</string>
     <string name="charge_channelinfo">Lademål nået eller ladeeffekten faldt (ladetilstand).</string>
+    <string name="charge_compare">Sammenlign</string>
+    <string name="charge_compareend">Afslut sammenligning</string>
+    <string name="charge_comparenone">Ingen anden opladning af denne bil optaget</string>
+    <string name="charge_comparethis">Denne opladning</string>
     <string name="charge_curve">Ladekurve</string>
     <string name="charge_cutoff">Oplod stadig, da optagelsen sluttede</string>
     <string name="charge_duration">Varighed</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Afladning</string>
     <string name="flow_idle">Hvile</string>
     <string name="flow_regen">Regenerering</string>
+    <string name="heatmap_anomaly_count">%1$s af %2$s målinger</string>
+    <string name="heatmap_anomaly_info" formatted="false">Appen gemmer ved hver session hver celles afstand til medianen, i hvile når det er muligt. En celle vises her, når den lå mindst 10 mV under eller over medianen i mindst 3 og mindst 60 % af de sidste 10 sessioner. Værdien er dens gennemsnitlige afstand over disse sessioner.\n\nÉn afvigende måling siger ikke meget: belastning, temperatur og balancering flytter cellerne. En celle, der er lav hver gang, ældes hurtigere eller rummer mindre og er værd at holde øje med. Det er ingen diagnose; et værksted kan kontrollere cellen.</string>
+    <string name="heatmap_anomaly_title">Skiller sig ud i flere målinger</string>
     <string name="heatmap_cell">Celle %1$s</string>
     <string name="heatmap_cellvalues">Celleværdier</string>
     <string name="heatmap_cells">%1$s celler</string>

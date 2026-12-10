@@ -38,6 +38,8 @@ struct LogPoint: Codable, Identifiable, Hashable {
     /// Energy taken out of the battery, negative when it gained energy.
     var energyKWh: Double?
     var maxChargeKW: Double?
+    /// Each cell's average distance from the median cell in mV, at rest where there was rest.
+    var cellOffsetsMV: [Double]? = nil
 
     /// Only for trips long enough that the whole-kilometre odometer does not spoil the figure.
     var consumption: Double? {
@@ -46,6 +48,43 @@ struct LogPoint: Codable, Identifiable, Hashable {
     }
 
     var hasContent: Bool { soh != nil || capacityKWh != nil || odometerKm != nil }
+}
+
+/// A cell that sits apart from the others in reading after reading. One reading can be off for
+/// many reasons (load, temperature, balancing); a cell that is low every time is worth watching.
+struct CellAnomaly: Hashable {
+    let cell: Int               // index, 0 = cell 1
+    /// Average distance from the median over the readings looked at, mV.
+    let offsetMV: Double
+    /// Readings in which the cell was at least `CellAnomalies.thresholdMV` off, in the same direction.
+    let count: Int
+    let readings: Int
+}
+
+enum CellAnomalies {
+    /// A cell counts as off in a reading from this distance to the median.
+    static let thresholdMV = 10.0
+    /// Only the latest readings count, so that a cell that has recovered drops out again.
+    static let latest = 10
+    static let minReadings = 3
+
+    /// The cells that were off in at least 3 and at least 60 % of the latest readings of this car
+    /// with the same number of cells, the farthest first.
+    static func find(_ points: [LogPoint], cells: Int) -> [CellAnomaly] {
+        let readings = points.sorted { $0.date < $1.date }.compactMap(\.cellOffsetsMV).filter { $0.count == cells }.suffix(latest)
+        guard cells > 0, readings.count >= minReadings else { return [] }
+        var found: [CellAnomaly] = []
+        for cell in 0..<cells {
+            let offsets = readings.map { $0[cell] }
+            let low = offsets.filter { $0 <= -thresholdMV }.count
+            let high = offsets.filter { $0 >= thresholdMV }.count
+            let count = max(low, high)
+            guard count >= minReadings, count * 10 >= readings.count * 6 else { continue }
+            found.append(CellAnomaly(cell: cell, offsetMV: offsets.reduce(0, +) / Double(offsets.count),
+                                     count: count, readings: readings.count))
+        }
+        return found.sorted { abs($0.offsetMV) > abs($1.offsetMV) }
+    }
 }
 
 /// Collects one session as it happens (or as a recording is read back) and turns it into a point.
@@ -63,6 +102,8 @@ struct SessionSummary {
     private var tempSum = 0.0, tempCount = 0.0
     private var maxChargeKW: Double?
     private var previousPower: (Date, Double)?
+    private var offsetSum: [Double] = [], offsetCount = 0.0
+    private var calmOffsetSum: [Double] = [], calmOffsetCount = 0.0
 
     mutating func add(_ s: BatterySnapshot) {
         samples += 1
@@ -71,6 +112,22 @@ struct SessionSummary {
         if odoStart == nil { odoStart = s.odometerKm }
         if energyStart == nil { energyStart = s.energyRemainingKWh }
         if socStart == nil { socStart = s.socDisplay ?? s.soc }
+        if let median = s.cellMedian {
+            let offsets = s.cellVoltages.map { ($0 - median) * 1000 }
+            if offsets.count != offsetSum.count {
+                // A different number of cells is a different reading; start again.
+                offsetSum = Array(repeating: 0, count: offsets.count)
+                calmOffsetSum = offsetSum
+                offsetCount = 0
+                calmOffsetCount = 0
+            }
+            for (i, o) in offsets.enumerated() { offsetSum[i] += o }
+            offsetCount += 1
+            if let a = s.current, abs(a) < 15 {
+                for (i, o) in offsets.enumerated() { calmOffsetSum[i] += o }
+                calmOffsetCount += 1
+            }
+        }
         if let d = s.cellDeltaMV {
             deltaSum += d
             deltaCount += 1
@@ -131,7 +188,15 @@ struct SessionSummary {
             software: last.extra("unitSoftware")?.value,
             socStart: socStart, socEnd: socEnd,
             kmDriven: km.flatMap { $0 >= 1 ? $0 : nil },
-            energyKWh: energy, maxChargeKW: kind == .charge ? maxChargeKW : nil)
+            energyKWh: energy, maxChargeKW: kind == .charge ? maxChargeKW : nil,
+            cellOffsetsMV: cellOffsets)
+    }
+
+    /// Rounded to 0.1 mV; that is far below what one reading can tell.
+    private var cellOffsets: [Double]? {
+        let (sum, count) = calmOffsetCount > 0 ? (calmOffsetSum, calmOffsetCount) : (offsetSum, offsetCount)
+        guard count > 0, !sum.isEmpty else { return nil }
+        return sum.map { ($0 / count * 10).rounded() / 10 }
     }
 }
 
@@ -296,7 +361,11 @@ final class GarageStore {
                 software: "CB_014_IFX3E2H_8.12.00",
                 socStart: charging ? 32 : 78, socEnd: charging ? 80 : 78 - km * perKm / capacity,
                 kmDriven: charging ? nil : km, energyKWh: charging ? -17.3 : km * perKm / 100,
-                maxChargeKW: charging ? 9.4 : nil)
+                maxChargeKW: charging ? 9.4 : nil,
+                // The demo's weak cells were less weak a year ago.
+                cellOffsetsMV: now.cellOffsetsMV?.enumerated().map { c, o in
+                    ((o * (0.5 + progress * 0.5) + sin(Double(i * 7 + c)) * 1.5) * 10).rounded() / 10
+                })
         }
     }
 }

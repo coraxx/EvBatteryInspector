@@ -163,6 +163,14 @@ object L {
     val chargeChannel: String get() = tr(R.string.charge_channel, "charge.channel")
     /** Charge target reached or charging power dropped (charge mode). */
     val chargeChannelInfo: String get() = tr(R.string.charge_channelinfo, "charge.channelInfo")
+    /** Compare */
+    val chargeCompare: String get() = tr(R.string.charge_compare, "charge.compare")
+    /** End comparison */
+    val chargeCompareEnd: String get() = tr(R.string.charge_compareend, "charge.compareEnd")
+    /** No other charge of this car recorded */
+    val chargeCompareNone: String get() = tr(R.string.charge_comparenone, "charge.compareNone")
+    /** This charge */
+    val chargeCompareThis: String get() = tr(R.string.charge_comparethis, "charge.compareThis")
     /** Charging curve */
     val chargeCurve: String get() = tr(R.string.charge_curve, "charge.curve")
     /** Still charging when the recording ended */
@@ -525,6 +533,12 @@ object L {
     val flowIdle: String get() = tr(R.string.flow_idle, "flow.idle")
     /** Regenerating */
     val flowRegen: String get() = tr(R.string.flow_regen, "flow.regen")
+    /** {0} of {1} readings */
+    fun heatmapAnomalyCount(a0: Any, a1: Any): String = tr(R.string.heatmap_anomaly_count, "heatmap.anomaly.count", a0, a1)
+    /** The app keeps each cell's distance from the median for every session, at rest where possible. A cell is listed when it was at least 10 mV below or above the median in at least 3 and at least 60 % of the last 10 sessions. The value is its average distance over those sessions.  One odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less, and is worth watching. It is not a diagnosis; a workshop can check the cell. */
+    val heatmapAnomalyInfo: String get() = tr(R.string.heatmap_anomaly_info, "heatmap.anomaly.info")
+    /** Stands out in several readings */
+    val heatmapAnomalyTitle: String get() = tr(R.string.heatmap_anomaly_title, "heatmap.anomaly.title")
     /** Cell {0} */
     fun heatmapCell(a0: Any): String = tr(R.string.heatmap_cell, "heatmap.cell", a0)
     /** Cell values */

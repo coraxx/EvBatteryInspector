@@ -79,6 +79,10 @@
     <string name="charge_axistemp">Temperature</string>
     <string name="charge_channel">Charging</string>
     <string name="charge_channelinfo">Charge target reached or charging power dropped (charge mode).</string>
+    <string name="charge_compare">Compare</string>
+    <string name="charge_compareend">End comparison</string>
+    <string name="charge_comparenone">No other charge of this car recorded</string>
+    <string name="charge_comparethis">This charge</string>
     <string name="charge_curve">Charging curve</string>
     <string name="charge_cutoff">Still charging when the recording ended</string>
     <string name="charge_duration">Duration</string>
@@ -260,6 +264,9 @@
     <string name="flow_discharging">Discharging</string>
     <string name="flow_idle">Idle</string>
     <string name="flow_regen">Regenerating</string>
+    <string name="heatmap_anomaly_count">%1$s of %2$s readings</string>
+    <string name="heatmap_anomaly_info" formatted="false">The app keeps each cell\'s distance from the median for every session, at rest where possible. A cell is listed when it was at least 10 mV below or above the median in at least 3 and at least 60 % of the last 10 sessions. The value is its average distance over those sessions.\n\nOne odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less, and is worth watching. It is not a diagnosis; a workshop can check the cell.</string>
+    <string name="heatmap_anomaly_title">Stands out in several readings</string>
     <string name="heatmap_cell">Cell %1$s</string>
     <string name="heatmap_cellvalues">Cell values</string>
     <string name="heatmap_cells">%1$s cells</string>

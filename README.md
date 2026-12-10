@@ -18,8 +18,9 @@ A free, open-source app for iPhone and Android that reads the high-voltage batte
 car through an OBD-II adapter: every cell voltage, temperature sensor, state of health, capacity,
 current and charge level, live and as recordings over time. Charges are found automatically, or
 recorded from plugging in to unplugging with "Start charge", with the charging curve, a target and
-a power alert. Recordings show speed and acceleration next to the battery and, if you turn it on,
-the altitude profile from the phone's barometer (no location).
+a power alert; any charge can be laid over an earlier one. Cells that stay low or high over several
+sessions are marked. Recordings show speed and acceleration next to the battery and, if you turn it
+on, the altitude profile from the phone's barometer (no location).
 
 - **Free, no ads, no account, no tracking.** The app collects no data. See [PRIVACY.md](PRIVACY.md).
 - **Open source** under the [MIT licence](LICENSE).

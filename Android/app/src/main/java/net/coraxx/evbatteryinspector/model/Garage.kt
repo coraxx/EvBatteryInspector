@@ -56,6 +56,8 @@ data class LogPoint(
     /** Energy taken out of the battery, negative when it gained energy. */
     val energyKWh: Double? = null,
     val maxChargeKW: Double? = null,
+    /** Each cell's average distance from the median cell in mV, at rest where there was rest. */
+    val cellOffsetsMV: List<Double>? = null,
 ) {
     /** Only for trips long enough that the whole-kilometre odometer does not spoil the figure. */
     val consumption: Double?
@@ -73,6 +75,7 @@ data class LogPoint(
         .putOpt("tempC", tempC).putOpt("aux12V", aux12V).putOpt("software", software)
         .putOpt("socStart", socStart).putOpt("socEnd", socEnd).putOpt("kmDriven", kmDriven)
         .putOpt("energyKWh", energyKWh).putOpt("maxChargeKW", maxChargeKW)
+        .also { o -> cellOffsetsMV?.let { o.put("cellOffsetsMV", JSONArray(it)) } }
 
     companion object {
         fun fromJson(o: JSONObject) = LogPoint(
@@ -83,9 +86,53 @@ data class LogPoint(
             tempC = o.double("tempC"), aux12V = o.double("aux12V"), software = o.string("software"),
             socStart = o.double("socStart"), socEnd = o.double("socEnd"), kmDriven = o.double("kmDriven"),
             energyKWh = o.double("energyKWh"), maxChargeKW = o.double("maxChargeKW"),
+            cellOffsetsMV = o.optJSONArray("cellOffsetsMV")?.let { a -> (0 until a.length()).map { a.getDouble(it) } },
         )
     }
 }
+
+/**
+ * A cell that sits apart from the others in reading after reading. One reading can be off for
+ * many reasons (load, temperature, balancing); a cell that is low every time is worth watching.
+ */
+data class CellAnomaly(
+    val cell: Int,              // index, 0 = cell 1
+    /** Average distance from the median over the readings looked at, mV. */
+    val offsetMV: Double,
+    /** Readings in which the cell was at least [CellAnomalies.THRESHOLD_MV] off, in the same direction. */
+    val count: Int,
+    val readings: Int,
+)
+
+object CellAnomalies {
+    /** A cell counts as off in a reading from this distance to the median. */
+    const val THRESHOLD_MV = 10.0
+    /** Only the latest readings count, so that a cell that has recovered drops out again. */
+    const val LATEST = 10
+    const val MIN_READINGS = 3
+
+    /**
+     * The cells that were off in at least 3 and at least 60 % of the latest readings of this car
+     * with the same number of cells, the farthest first.
+     */
+    fun find(points: List<LogPoint>, cells: Int): List<CellAnomaly> {
+        val readings = points.sortedBy { it.date }.mapNotNull { it.cellOffsetsMV }.filter { it.size == cells }.takeLast(LATEST)
+        if (cells <= 0 || readings.size < MIN_READINGS) return emptyList()
+        val found = mutableListOf<CellAnomaly>()
+        for (cell in 0 until cells) {
+            val offsets = readings.map { it[cell] }
+            val low = offsets.count { it <= -THRESHOLD_MV }
+            val high = offsets.count { it >= THRESHOLD_MV }
+            val count = max(low, high)
+            if (count < MIN_READINGS || count * 10 < readings.size * 6) continue
+            found += CellAnomaly(cell, offsets.sum() / offsets.size, count, readings.size)
+        }
+        return found.sortedByDescending { abs(it.offsetMV) }
+    }
+}
+
+/** Rounds to 0.1, half away from zero like Swift's rounded(). */
+private fun tenth(v: Double) = Math.signum(v) * kotlin.math.floor(abs(v) * 10 + 0.5) / 10
 
 /** Collects one session as it happens (or as a recording is read back) and turns it into a point. */
 class SessionSummary {
@@ -106,6 +153,10 @@ class SessionSummary {
     private var tempCount = 0.0
     private var maxChargeKW: Double? = null
     private var previousPower: Pair<Long, Double>? = null
+    private var offsetSum = DoubleArray(0)
+    private var offsetCount = 0.0
+    private var calmOffsetSum = DoubleArray(0)
+    private var calmOffsetCount = 0.0
 
     fun add(s: BatterySnapshot) {
         samples++
@@ -114,6 +165,23 @@ class SessionSummary {
         if (odoStart == null) odoStart = s.odometerKm
         if (energyStart == null) energyStart = s.energyRemainingKWh
         if (socStart == null) socStart = s.socDisplay ?: s.soc
+        s.cellMedian?.let { median ->
+            val offsets = s.cellVoltages.map { (it - median) * 1000 }
+            if (offsets.size != offsetSum.size) {
+                // A different number of cells is a different reading; start again.
+                offsetSum = DoubleArray(offsets.size)
+                calmOffsetSum = DoubleArray(offsets.size)
+                offsetCount = 0.0
+                calmOffsetCount = 0.0
+            }
+            offsets.forEachIndexed { i, o -> offsetSum[i] += o }
+            offsetCount++
+            val a = s.current
+            if (a != null && abs(a) < 15) {
+                offsets.forEachIndexed { i, o -> calmOffsetSum[i] += o }
+                calmOffsetCount++
+            }
+        }
         s.cellDeltaMV?.let { d ->
             deltaSum += d
             deltaCount++
@@ -180,7 +248,15 @@ class SessionSummary {
             socStart = socStart, socEnd = socEnd,
             kmDriven = km?.takeIf { it >= 1 },
             energyKWh = energy, maxChargeKW = if (kind == PointKind.Charge) maxChargeKW else null,
+            cellOffsetsMV = cellOffsets(),
         )
+    }
+
+    /** Rounded to 0.1 mV; that is far below what one reading can tell. */
+    private fun cellOffsets(): List<Double>? {
+        val (sum, count) = if (calmOffsetCount > 0) calmOffsetSum to calmOffsetCount else offsetSum to offsetCount
+        if (count <= 0 || sum.isEmpty()) return null
+        return sum.map { tenth(it / count) }
     }
 }
 
@@ -370,6 +446,8 @@ class GarageStore(base: File) {
                     socStart = if (charging) 32.0 else 78.0, socEnd = if (charging) 80.0 else 78 - km * perKm / capacity,
                     kmDriven = if (charging) null else km, energyKWh = if (charging) -17.3 else km * perKm / 100,
                     maxChargeKW = if (charging) 9.4 else null,
+                    // The demo's weak cells were less weak a year ago.
+                    cellOffsetsMV = now.cellOffsetsMV?.mapIndexed { c, o -> tenth(o * (0.5 + progress * 0.5) + sin((i * 7 + c).toDouble()) * 1.5) },
                 )
             }
         }

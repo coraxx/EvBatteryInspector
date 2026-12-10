@@ -420,6 +420,33 @@ final class AppModel {
         }
     }
 
+    /// The recording being written now, if any.
+    var recordingID: String? { recorder?.id }
+
+    /// Recordings of the same car with a charge in them, newest first, to compare a charge with.
+    func comparableCharges(vin: String?, profileID: String, excluding: String?) -> [RecordingMeta] {
+        recordings.recordings
+            .filter { m in
+                m.id != excluding && (m.chargedKWh ?? 0) >= 0.5 && (vin.map { m.vin == $0 } ?? (m.profileID == profileID))
+            }
+            .sorted { $0.start > $1.start }
+    }
+
+    /// The charge that took in the most energy in a recording, worked out off the main thread.
+    func largestCharge(in meta: RecordingMeta) async -> ChargeSession? {
+        let store = recordings
+        return await Task.detached(priority: .userInitiated) {
+            ChargeAnalysis.sessions(store.load(meta).map(ChargeInput.init), marks: meta.chargeMarks ?? [])
+                .max { $0.energyKWh < $1.energyKWh }
+        }.value
+    }
+
+    /// Cells of the connected car that stood out in several sessions, the farthest first.
+    var cellAnomalies: [CellAnomaly] {
+        guard let s = snapshot, let vin = s.vin, !s.cellVoltages.isEmpty else { return [] }
+        return CellAnomalies.find(garage.points(vin), cells: s.cellVoltages.count)
+    }
+
     /// Keeps the long-term view up to date; called now and then so a killed app loses little.
     private func saveLogPoint() {
         guard let recorder, summary.samples >= 3, let vin = snapshot?.vin,

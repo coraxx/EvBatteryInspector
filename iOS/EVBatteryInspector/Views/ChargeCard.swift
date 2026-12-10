@@ -12,7 +12,13 @@ struct ChargeCard: View {
     var onExport: (() -> Void)?
     /// The charge mode's target: its time is estimated instead of 80 %.
     var target: Double?
+    /// The car and the recording this charge belongs to, to find others to compare it with.
+    var vin: String?
+    var profileID = ""
+    var recordingID: String?
+    @Environment(AppModel.self) private var model
     @State private var curve = Curve.power
+    @State private var other: (meta: RecordingMeta, session: ChargeSession)?
 
     enum Curve: Hashable { case power, temperature, delta }
 
@@ -59,6 +65,7 @@ struct ChargeCard: View {
 
                 HStack {
                     Text(L.chargeCurve).font(.subheadline.weight(.semibold))
+                    compareMenu
                     Spacer()
                     Picker(L.chargeCurve, selection: $curve) {
                         Text(verbatim: "kW").tag(Curve.power)
@@ -69,6 +76,7 @@ struct ChargeCard: View {
                     .frame(width: 170)
                 }
                 chart
+                if let other { legend(other.meta, other.session) }
 
                 if let onExport {
                     Button(L.chargeExport, systemImage: "tablecells", action: onExport)
@@ -104,11 +112,59 @@ struct ChargeCard: View {
         return m >= 60 ? "\(m / 60) h \(m % 60) min" : "\(m) min"
     }
 
-    /// Charging power, warmest sensor or cell spread against the state of charge.
-    private var chart: some View {
-        let points = session.points
+    // MARK: - Comparing
+
+    private var compareMenu: some View {
+        let options = model.comparableCharges(vin: vin, profileID: profileID, excluding: recordingID)
+        return Menu {
+            if options.isEmpty { Text(L.chargeCompareNone) }
+            ForEach(options.prefix(20)) { meta in
+                Button(optionTitle(meta)) {
+                    Task { if let s = await model.largestCharge(in: meta) { other = (meta, s) } }
+                }
+            }
+            if other != nil {
+                Button(L.chargeCompareEnd, systemImage: "xmark", role: .destructive) { other = nil }
+            }
+        } label: {
+            Label(L.chargeCompare, systemImage: "square.on.square").labelStyle(.iconOnly)
+        }
+        .accessibilityLabel(L.chargeCompare)
+    }
+
+    private func optionTitle(_ meta: RecordingMeta) -> String {
+        meta.start.formatted(date: .abbreviated, time: .shortened) + " · "
+            + "\(fmt(meta.socStart, 0)) → \(fmt(meta.socEnd, 0, "%"))"
+    }
+
+    private func legend(_ meta: RecordingMeta, _ s: ChargeSession) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            legendRow(color: color, dashed: false, name: L.chargeCompareThis, peak: session.maxKW, average: session.averageKW)
+            legendRow(color: .secondary, dashed: true, name: meta.start.formatted(date: .abbreviated, time: .shortened),
+                      peak: s.maxKW, average: s.averageKW)
+        }
+        .font(.caption)
+    }
+
+    private func legendRow(color: Color, dashed: Bool, name: String, peak: Double?, average: Double?) -> some View {
+        HStack(spacing: 6) {
+            Capsule().fill(color).frame(width: dashed ? 6 : 14, height: 3)
+                .overlay(alignment: .trailing) { if dashed { Capsule().fill(color).frame(width: 4, height: 3).offset(x: 8) } }
+                .frame(width: 14, alignment: .leading)
+            Text(name)
+            Spacer()
+            Text(verbatim: "\(L.chargePeak) \(fmt(peak, 0, "kW")) · Ø \(fmt(average, 1, "kW"))")
+                .foregroundStyle(.secondary).monospacedDigit()
+        }
+    }
+
+    // MARK: - Chart
+
+    /// One value per point against the state of charge, at most about 400 of them.
+    private func series(_ s: ChargeSession) -> [(Double, Double)] {
+        let points = s.points
         let step = max(1, points.count / 400)
-        let values: [(Double, Double)] = stride(from: 0, to: points.count, by: step).compactMap { i in
+        return stride(from: 0, to: points.count, by: step).compactMap { i in
             let p = points[i]
             guard let soc = p.soc else { return nil }
             let y: Double? = switch curve {
@@ -118,11 +174,21 @@ struct ChargeCard: View {
             }
             return y.map { (soc, $0) }
         }
-        let color: Color = switch curve {
+    }
+
+    private var color: Color {
+        switch curve {
         case .power: Theme.accent
         case .temperature: Theme.high
         case .delta: Theme.low
         }
+    }
+
+    /// Charging power, warmest sensor or cell spread against the state of charge; with a charge
+    /// to compare, that one as a dashed grey line behind it.
+    private var chart: some View {
+        let values = series(session)
+        let others = other.map { series($0.session) } ?? []
         let unit = switch curve {
         case .power: "kW"
         case .temperature: "°C"
@@ -133,8 +199,13 @@ struct ChargeCard: View {
                 Text(L.commonNoValues).font(.subheadline).foregroundStyle(.secondary)
             } else {
                 Chart {
+                    ForEach(Array(others.enumerated()), id: \.offset) { _, point in
+                        LineMark(x: .value("%", point.0), y: .value(unit, point.1), series: .value("charge", "other"))
+                            .foregroundStyle(Color.secondary)
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    }
                     ForEach(Array(values.enumerated()), id: \.offset) { _, point in
-                        LineMark(x: .value("%", point.0), y: .value(unit, point.1))
+                        LineMark(x: .value("%", point.0), y: .value(unit, point.1), series: .value("charge", "this"))
                             .foregroundStyle(color)
                     }
                 }

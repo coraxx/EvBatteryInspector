@@ -418,7 +418,7 @@ extension ReportValues {
         aux12V = s.aux12V
         odometerKm = s.odometerKm
         speedKmh = s.speedKmh
-        extras = s.extras.map { [$0.key ?? $0.label, $0.value] }
+        extras = s.extras.map { [$0.key ?? $0.label, $0.report ?? $0.value] }
     }
 }
 

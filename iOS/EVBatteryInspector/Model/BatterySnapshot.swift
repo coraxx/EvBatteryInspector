@@ -9,6 +9,8 @@ struct Metric: Identifiable, Hashable {
     /// Keys from vehicles/labels.json, so code can find a value whatever language it is shown in.
     var groupKey: String? = nil
     var key: String? = nil
+    /// The value for the car report: English, with a decimal point. Nil when `value` is already that.
+    var report: String? = nil
 }
 
 /// Everything known about the pack at one moment. Missing values stay nil.
@@ -54,14 +56,16 @@ struct BatterySnapshot {
     var tempMin: Double? { temperatures.min() ?? reportedTempMin }
     var tempMax: Double? { temperatures.max() ?? reportedTempMax }
 
-    mutating func set(_ group: String, _ label: String, _ value: String, groupKey: String? = nil, key: String? = nil) {
-        let m = Metric(group: group, label: label, value: value, groupKey: groupKey, key: key)
+    mutating func set(_ group: String, _ label: String, _ value: String, groupKey: String? = nil, key: String? = nil,
+                      report: String? = nil) {
+        let m = Metric(group: group, label: label, value: value, groupKey: groupKey, key: key, report: report)
         if let i = extras.firstIndex(where: { $0.id == m.id }) { extras[i] = m } else { extras.append(m) }
     }
 
     /// Sets an extra value by its keys in vehicles/labels.json, named in the user's language.
-    mutating func set(groupKey: String, key: String, _ value: String, labels: LabelCatalog = .shared) {
-        set(labels.group(groupKey), labels.label(key), value, groupKey: groupKey, key: key)
+    mutating func set(groupKey: String, key: String, _ value: String, labels: LabelCatalog = .shared,
+                      report: String? = nil) {
+        set(labels.group(groupKey), labels.label(key), value, groupKey: groupKey, key: key, report: report)
     }
 
     /// The extra value with this label key, e.g. "fullCycles".

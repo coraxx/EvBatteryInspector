@@ -240,7 +240,8 @@ struct PlaybackView: View {
             VStack(spacing: 14) {
                 infoCard
                 ForEach(Array(charges.enumerated()), id: \.offset) { i, charge in
-                    ChargeCard(session: charge, onExport: { share = exportCSV(charge, number: i + 1) })
+                    ChargeCard(session: charge, onExport: { share = exportCSV(charge, number: i + 1) },
+                               vin: meta.vin, profileID: meta.profileID, recordingID: meta.id)
                 }
                 if let s = current {
                     HeroCard(snapshot: s)

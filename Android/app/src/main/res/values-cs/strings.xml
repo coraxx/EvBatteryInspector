@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Teplota</string>
     <string name="charge_channel">Nabíjení</string>
     <string name="charge_channelinfo">Cíl dosažen nebo klesl nabíjecí výkon (režim nabíjení).</string>
+    <string name="charge_compare">Porovnat</string>
+    <string name="charge_compareend">Ukončit porovnání</string>
+    <string name="charge_comparenone">Žádné jiné nabíjení tohoto auta nezaznamenáno</string>
+    <string name="charge_comparethis">Toto nabíjení</string>
     <string name="charge_curve">Nabíjecí křivka</string>
     <string name="charge_cutoff">Nabíjení ještě běželo, když záznam skončil</string>
     <string name="charge_duration">Doba</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Vybíjení</string>
     <string name="flow_idle">Klid</string>
     <string name="flow_regen">Rekuperace</string>
+    <string name="heatmap_anomaly_count">%1$s z %2$s měření</string>
+    <string name="heatmap_anomaly_info" formatted="false">Aplikace si při každé relaci ukládá odstup každého článku od mediánu, pokud možno v klidu. Článek se zde zobrazí, když byl alespoň o 10 mV pod nebo nad mediánem v alespoň 3 a alespoň 60 % z posledních 10 relací. Hodnota je jeho průměrný odstup v těchto relacích.\n\nJediná odchylka říká málo: zátěž, teplota a vyrovnávání články posouvají. Článek, který je pokaždé nízko, stárne rychleji nebo pojme méně a stojí za sledování. Nejde o diagnózu; dílna může článek zkontrolovat.</string>
+    <string name="heatmap_anomaly_title">Vybočuje v několika měřeních</string>
     <string name="heatmap_cell">Článek %1$s</string>
     <string name="heatmap_cellvalues">Hodnoty článků</string>
     <string name="heatmap_cells">Články: %1$s</string>

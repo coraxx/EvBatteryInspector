@@ -43,6 +43,7 @@ import net.coraxx.evbatteryinspector.app.AppModel
 import net.coraxx.evbatteryinspector.app.Phase
 import net.coraxx.evbatteryinspector.i18n.L
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
+import net.coraxx.evbatteryinspector.model.ChargeSession
 import net.coraxx.evbatteryinspector.model.fmt
 import net.coraxx.evbatteryinspector.ui.HeatmapMode
 import net.coraxx.evbatteryinspector.ui.HeatmapScale
@@ -128,14 +129,10 @@ class CarScreens(private val model: AppModel, private val debug: Boolean) {
     fun chargeBlocks(): List<Block> {
         if (model.snapshot == null) return statusBlocks()
         val c = model.charge ?: return emptyList()
-        val curve = c.points.mapNotNull { p ->
-            val soc = p.soc ?: return@mapNotNull null
-            val kW = p.powerKW ?: return@mapNotNull null
-            soc to maxOf(0.0, -kW)
-        }
+        val (curve, temps) = chargeCurve(c)
         val cards = listOf(
-            CardSpec("chargeCurve", L.chargeCurve, "${L.chargePeak} ${fmt(c.maxKW, 0, "kW")}", opensDetail = false) { a, size ->
-                a.chargeCurveCard(size, curve)
+            CardSpec("chargeCurve", L.chargeCurve, "${L.chargePeak} ${fmt(c.maxKW, 0, "kW")}") { a, size ->
+                a.chargeCurveCard(size, curve, temps)
             },
             CardSpec("power", if (c.waiting) L.chargeWaiting else if (c.ongoing) L.chargeNow else L.chargeFinished, fmt(if (c.ongoing) c.nowKW else null, 1, "kW")) { a, size ->
                 a.powerCard(size, if (c.ongoing) c.points.lastOrNull()?.powerKW else 0.0)
@@ -159,6 +156,37 @@ class CarScreens(private val model: AppModel, private val debug: Boolean) {
         rows += RowSpec("ctemp", Icons.Filled.Thermostat, CarPalette.drain,
             "${fmt(c.tempStart, 0)} → ${fmt(c.tempEnd, 0, "°C")}", L.valueTemperature)
         return listOf(Block.Cards(null, cards), Block.Rows(L.cpCharge, rows))
+    }
+
+    /** Power and the warmest sensor over the state of charge. */
+    private fun chargeCurve(c: ChargeSession): Pair<List<Pair<Double, Double>>, List<Pair<Double, Double>>> {
+        val curve = c.points.mapNotNull { p ->
+            val soc = p.soc ?: return@mapNotNull null
+            val kW = p.powerKW ?: return@mapNotNull null
+            soc to maxOf(0.0, -kW)
+        }
+        val temps = c.points.mapNotNull { p ->
+            val soc = p.soc ?: return@mapNotNull null
+            val t = p.tempMax ?: return@mapNotNull null
+            soc to t
+        }
+        return curve to temps
+    }
+
+    /** The charging curve as large as the car allows, with the numbers that explain it. */
+    private fun chargeCurveDetail(): DetailPage? {
+        val c = model.charge ?: return null
+        val (curve, temps) = chargeCurve(c)
+        val card = CardSpec("chargeCurveLarge", L.chargeCurve, "${fmt(c.socStart, 0)} → ${fmt(c.socEnd, 0, "%")}",
+            opensDetail = false, large = true) { a, size -> a.chargeCurveCard(size, curve, temps) }
+        val rows = mutableListOf(
+            RowSpec("peak", Icons.Filled.Bolt, CarPalette.charge, fmt(c.maxKW, 1, "kW"), L.chargePeak),
+            RowSpec("average", Icons.Filled.Speed, CarPalette.teal, fmt(c.averageKW, 1, "kW"), L.chargeAverage),
+            RowSpec("ctemp", Icons.Filled.Thermostat, CarPalette.drain,
+                "${fmt(c.tempStart, 0)} → ${fmt(c.tempEnd, 0, "°C")}", L.valueTemperature),
+        )
+        c.tempPeak?.let { rows += RowSpec("tpeak", Icons.Filled.LocalFireDepartment, CarPalette.red, fmt(it, 0, "°C"), L.cpWarmest) }
+        return DetailPage(L.chargeCurve, listOf(Block.Cards(null, listOf(card)), Block.Rows(null, rows)))
     }
 
     private fun minutesText(minutes: Double): String {
@@ -270,6 +298,7 @@ class CarScreens(private val model: AppModel, private val debug: Boolean) {
     fun detail(cardID: String): DetailPage? {
         val s = model.snapshot ?: return if (cardID == "status") null else DetailPage(L.detailsTitle, emptyList())
         return when (cardID) {
+            "chargeCurve" -> chargeCurveDetail()
             "soc" -> socDetail(s)
             "power" -> powerDetail(s)
             "temp", "temps" -> temperatureDetail(s)
@@ -424,6 +453,8 @@ class CardSpec(
     val subtitle: String?,
     /** Status cards only show; the value cards open a detail page. */
     val opensDetail: Boolean = true,
+    /** Drawn as large as the car allows: a page with this card shows it beside its rows. */
+    val large: Boolean = false,
     val draw: (CarArt, Int) -> Bitmap,
 )
 

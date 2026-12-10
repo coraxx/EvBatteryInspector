@@ -49,6 +49,8 @@ fun LineChart(
     includeZero: Boolean = false,
     /** Draws a line at y = 0 (acceleration: above speeding up, below braking). */
     zeroLine: Boolean = false,
+    /** A second series to compare with, drawn as a dashed grey line behind the first on the same axes. */
+    compare: List<Pair<Double, Double>> = emptyList(),
 ) {
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(color = Theme.secondary, fontSize = 10.sp, fontFeatureSettings = "tnum")
@@ -66,8 +68,8 @@ fun LineChart(
     }
     Canvas(modifier.fillMaxWidth().height(height).then(pickModifier)) {
         if (points.isEmpty()) return@Canvas
-        val xs = points.map { it.first }
-        val ys = points.map { it.second }
+        val xs = points.map { it.first } + compare.map { it.first }
+        val ys = points.map { it.second } + compare.map { it.second }
         var x0 = xs.min()
         var x1 = xs.max()
         if (x1 - x0 < 1e-9) { x0 -= 1; x1 += 1 }
@@ -102,6 +104,12 @@ fun LineChart(
             }
         }
 
+        if (compare.size > 1) {
+            val path = Path()
+            compare.forEachIndexed { i, (x, y) -> if (i == 0) path.moveTo(px(x), py(y)) else path.lineTo(px(x), py(y)) }
+            drawPath(path, Theme.secondary, style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round,
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
+        }
         if (line && points.size > 1) {
             val path = Path()
             points.forEachIndexed { i, (x, y) ->

@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Temperatur</string>
     <string name="charge_channel">Ladevorgang</string>
     <string name="charge_channelinfo">Ladeziel erreicht oder Ladeleistung gesunken (Lademodus).</string>
+    <string name="charge_compare">Vergleichen</string>
+    <string name="charge_compareend">Vergleich beenden</string>
+    <string name="charge_comparenone">Keine andere Ladung dieses Autos aufgezeichnet</string>
+    <string name="charge_comparethis">Diese Ladung</string>
     <string name="charge_curve">Ladekurve</string>
     <string name="charge_cutoff">Lud noch, als die Aufnahme endete</string>
     <string name="charge_duration">Dauer</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Entladen</string>
     <string name="flow_idle">Ruhe</string>
     <string name="flow_regen">Rekuperation</string>
+    <string name="heatmap_anomaly_count">%1$s von %2$s Messungen</string>
+    <string name="heatmap_anomaly_info" formatted="false">Die App merkt sich bei jeder Sitzung den Abstand jeder Zelle zum Median, wenn möglich im Ruhezustand. Eine Zelle erscheint hier, wenn sie in mindestens 3 und mindestens 60 % der letzten 10 Sitzungen mindestens 10 mV unter oder über dem Median lag. Der Wert ist ihr mittlerer Abstand über diese Sitzungen.\n\nEine einzelne Abweichung sagt wenig: Last, Temperatur und Balancing verschieben Zellen. Eine Zelle, die jedes Mal niedrig ist, altert schneller oder fasst weniger und ist es wert, beobachtet zu werden. Das ist keine Diagnose; eine Werkstatt kann die Zelle prüfen.</string>
+    <string name="heatmap_anomaly_title">Auffällig in mehreren Messungen</string>
     <string name="heatmap_cell">Zelle %1$s</string>
     <string name="heatmap_cellvalues">Zellwerte</string>
     <string name="heatmap_cells">%1$s Zellen</string>

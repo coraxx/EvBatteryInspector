@@ -186,7 +186,7 @@ data class ReportValues(
             temps = s.temperatures.size, tempMin = s.tempMin, tempMax = s.tempMax,
             capacityKWh = s.capacityKWh, energyKWh = s.energyRemainingKWh, aux12V = s.aux12V,
             odometerKm = s.odometerKm, speedKmh = s.speedKmh,
-            extras = s.extras.map { listOf(it.key ?: it.label, it.value) },
+            extras = s.extras.map { listOf(it.key ?: it.label, it.report ?: it.value) },
         )
     }
 }

@@ -8,7 +8,11 @@ import java.util.Locale
  * One extra value a vehicle reports beyond the common set. [groupKey] and [key] are the keys in
  * vehicles/labels.json, so code can find a value whatever language it is shown in.
  */
-data class Metric(val group: String, val label: String, val value: String, val groupKey: String? = null, val key: String? = null) {
+data class Metric(
+    val group: String, val label: String, val value: String, val groupKey: String? = null, val key: String? = null,
+    /** The value for the car report: English, with a decimal point. Null when [value] is already that. */
+    val report: String? = null,
+) {
     val id: String get() = "$group/$label"
 }
 
@@ -61,15 +65,15 @@ data class BatterySnapshot(
     val tempMin: Double? get() = temperatures.minOrNull() ?: reportedTempMin
     val tempMax: Double? get() = temperatures.maxOrNull() ?: reportedTempMax
 
-    fun set(group: String, label: String, value: String, groupKey: String? = null, key: String? = null) {
-        val m = Metric(group, label, value, groupKey, key)
+    fun set(group: String, label: String, value: String, groupKey: String? = null, key: String? = null, report: String? = null) {
+        val m = Metric(group, label, value, groupKey, key, report)
         val i = extras.indexOfFirst { it.id == m.id }
         extras = if (i >= 0) extras.toMutableList().also { it[i] = m } else extras + m
     }
 
     /** Sets an extra value by its keys in vehicles/labels.json, named in the user's language. */
-    fun setByKey(groupKey: String, key: String, value: String, labels: LabelCatalog = LabelCatalog.shared) =
-        set(labels.group(groupKey), labels.label(key), value, groupKey, key)
+    fun setByKey(groupKey: String, key: String, value: String, labels: LabelCatalog = LabelCatalog.shared, report: String? = null) =
+        set(labels.group(groupKey), labels.label(key), value, groupKey, key, report)
 
     /** The extra value with this label key, e.g. "fullCycles". */
     fun extra(key: String): Metric? = extras.firstOrNull { it.key == key }

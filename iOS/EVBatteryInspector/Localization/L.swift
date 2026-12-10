@@ -157,6 +157,14 @@ enum L {
     static var chargeChannel: String { tr("charge.channel") }
     /// Charge target reached or charging power dropped (charge mode).
     static var chargeChannelInfo: String { tr("charge.channelInfo") }
+    /// Compare
+    static var chargeCompare: String { tr("charge.compare") }
+    /// End comparison
+    static var chargeCompareEnd: String { tr("charge.compareEnd") }
+    /// No other charge of this car recorded
+    static var chargeCompareNone: String { tr("charge.compareNone") }
+    /// This charge
+    static var chargeCompareThis: String { tr("charge.compareThis") }
     /// Charging curve
     static var chargeCurve: String { tr("charge.curve") }
     /// Still charging when the recording ended
@@ -519,6 +527,12 @@ enum L {
     static var flowIdle: String { tr("flow.idle") }
     /// Regenerating
     static var flowRegen: String { tr("flow.regen") }
+    /// {0} of {1} readings
+    static func heatmapAnomalyCount(_ a0: Any, _ a1: Any) -> String { tr("heatmap.anomaly.count", a0, a1) }
+    /// The app keeps each cell's distance from the median for every session, at rest where possible. A cell is listed when it was at least 10 mV below or above the median in at least 3 and at least 60 % of the last 10 sessions. The value is its average distance over those sessions.  One odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less, and is worth watching. It is not a diagnosis; a workshop can check the cell.
+    static var heatmapAnomalyInfo: String { tr("heatmap.anomaly.info") }
+    /// Stands out in several readings
+    static var heatmapAnomalyTitle: String { tr("heatmap.anomaly.title") }
     /// Cell {0}
     static func heatmapCell(_ a0: Any) -> String { tr("heatmap.cell", a0) }
     /// Cell values

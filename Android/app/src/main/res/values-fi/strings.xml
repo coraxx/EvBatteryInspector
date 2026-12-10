@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Lämpötila</string>
     <string name="charge_channel">Lataus</string>
     <string name="charge_channelinfo">Lataustavoite saavutettu tai lataustehon lasku (lataustila).</string>
+    <string name="charge_compare">Vertaa</string>
+    <string name="charge_compareend">Lopeta vertailu</string>
+    <string name="charge_comparenone">Tämän auton muita latauksia ei ole tallennettu</string>
+    <string name="charge_comparethis">Tämä lataus</string>
     <string name="charge_curve">Latauskäyrä</string>
     <string name="charge_cutoff">Lataus jatkui vielä tallennuksen päättyessä</string>
     <string name="charge_duration">Kesto</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Purkautuu</string>
     <string name="flow_idle">Lepo</string>
     <string name="flow_regen">Regenerointi</string>
+    <string name="heatmap_anomaly_count">%1$s/%2$s mittauksessa</string>
+    <string name="heatmap_anomaly_info" formatted="false">Sovellus tallentaa joka istunnossa jokaisen kennon etäisyyden mediaanista, mahdollisuuksien mukaan levossa. Kenno näkyy tässä, kun se oli vähintään 10 mV mediaanin ala- tai yläpuolella vähintään 3:ssa ja vähintään 60 %:ssa viimeisistä 10 istunnosta. Arvo on sen keskimääräinen etäisyys näissä istunnoissa.\n\nYksittäinen poikkeama kertoo vähän: kuorma, lämpötila ja tasaus siirtävät kennoja. Joka kerta matala kenno vanhenee nopeammin tai varastoi vähemmän, ja sitä kannattaa seurata. Tämä ei ole diagnoosi; korjaamo voi tarkistaa kennon.</string>
+    <string name="heatmap_anomaly_title">Erottuu useissa mittauksissa</string>
     <string name="heatmap_cell">Kenno %1$s</string>
     <string name="heatmap_cellvalues">Kennoarvot</string>
     <string name="heatmap_cells">%1$s kennoa</string>

@@ -44,8 +44,11 @@ struct CarArtist {
         render(size) { SpreadChart(cells: cells, deltaMV: deltaMV) }
     }
 
-    func chargeCurveCard(_ size: CGSize, points: [(Double, Double)]) -> UIImage {
-        render(size) { ChargeCurveArt(points: points) }
+    /// `temps` is the warmest sensor over the state of charge; `bottom` keeps that share of the
+    /// height free for the labels CarPlay lays over a full-height card.
+    func chargeCurveCard(_ size: CGSize, points: [(Double, Double)], temps: [(Double, Double)] = [],
+                         bottom: CGFloat = 0) -> UIImage {
+        render(size) { ChargeCurveArt(points: points, temps: temps, bottom: bottom) }
     }
 
     func statusCard(_ size: CGSize, symbol: String, tint: Color, busy: Bool) -> UIImage {
@@ -394,43 +397,67 @@ private struct SpreadChart: View {
 
 // MARK: - Charging curve
 
-/// Charging power over the state of charge, the classic charging curve: filled below the line,
-/// the peak written at the top.
+/// Charging power over the state of charge, the classic charging curve, with the peak written at
+/// the top. The battery temperature runs along as a thin dashed line with the latest value at the
+/// top right, so a power drop can be told apart from a warm or cold pack.
 private struct ChargeCurveArt: View {
     let points: [(Double, Double)]
+    var temps: [(Double, Double)] = []
+    var bottom: CGFloat = 0
 
     var body: some View {
         GeometryReader { geo in
-            let w = geo.size.width, h = geo.size.height
+            let w = geo.size.width, full = geo.size.height
+            let h = full * (1 - bottom)
             let pad = w * 0.08
-            let socs = points.map(\.0), kWs = points.map(\.1)
+            let socs = points.map(\.0) + temps.map(\.0), kWs = points.map(\.1)
             let x0 = socs.min() ?? 0, x1 = max(socs.max() ?? 1, x0 + 1)
             let top = max(kWs.max() ?? 1, 1)
+            let degrees = temps.map(\.1)
+            let t0 = (degrees.min() ?? 0) - 2, t1 = max((degrees.max() ?? 1) + 2, t0 + 6)
             let area = CGRect(x: pad, y: h * 0.26, width: w - pad * 2, height: h * 0.62)
+            let x = { (soc: Double) in area.minX + (soc - x0) / (x1 - x0) * area.width }
             let line = Path { path in
                 for (i, p) in points.enumerated() {
-                    let pt = CGPoint(x: area.minX + (p.0 - x0) / (x1 - x0) * area.width,
-                                     y: area.maxY - p.1 / top * area.height)
+                    let pt = CGPoint(x: x(p.0), y: area.maxY - p.1 / top * area.height)
                     if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
                 }
             }
+            let tempLine = Path { path in
+                for (i, p) in temps.enumerated() {
+                    let pt = CGPoint(x: x(p.0), y: area.maxY - (p.1 - t0) / (t1 - t0) * area.height)
+                    if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+                }
+            }
+            let size = min(h * 0.2, w * 0.14)
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 2).fill(Track()).frame(width: area.width, height: max(1.5, h * 0.012))
                     .offset(x: area.minX, y: area.maxY)
+                if temps.count > 1 {
+                    tempLine.stroke(CarPalette.drain.opacity(0.85),
+                                    style: StrokeStyle(lineWidth: max(1.5, w * 0.01), lineCap: .round, lineJoin: .round,
+                                                       dash: [w * 0.02, w * 0.02]))
+                }
                 if points.count > 1 {
                     line.stroke(CarPalette.charge, style: StrokeStyle(lineWidth: max(2, w * 0.025), lineCap: .round, lineJoin: .round))
                         .shadow(color: CarPalette.charge.opacity(0.5), radius: w * 0.02)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text(points.isEmpty ? "–" : String(Int(top.rounded())))
-                        .font(.system(size: h * 0.2, weight: .bold, design: .rounded))
-                    Text(verbatim: "kW").font(.system(size: h * 0.1, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
+                    Text(verbatim: points.isEmpty ? "–" : String(Int(top.rounded())))
+                        .font(.system(size: size, weight: .bold, design: .rounded))
+                    Text(verbatim: "kW").font(.system(size: size * 0.5, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    if let t = degrees.last {
+                        Text(verbatim: "\(Int(t.rounded())) °C")
+                            .font(.system(size: size * 0.5, weight: .semibold, design: .rounded))
+                            .foregroundStyle(CarPalette.drain)
+                    }
                 }
                 .monospacedDigit()
-                .padding(.leading, pad)
+                .padding(.horizontal, pad)
                 .padding(.top, h * 0.02)
             }
-            .frame(width: w, height: h, alignment: .topLeading)
+            .frame(width: w, height: full, alignment: .topLeading)
         }
     }
 }

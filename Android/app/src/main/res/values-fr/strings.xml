@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Température</string>
     <string name="charge_channel">Recharge</string>
     <string name="charge_channelinfo">Objectif atteint ou puissance de charge en baisse (mode recharge).</string>
+    <string name="charge_compare">Comparer</string>
+    <string name="charge_compareend">Arrêter la comparaison</string>
+    <string name="charge_comparenone">Aucune autre recharge de cette voiture enregistrée</string>
+    <string name="charge_comparethis">Cette recharge</string>
     <string name="charge_curve">Courbe de recharge</string>
     <string name="charge_cutoff">Encore en charge à la fin de l\'enregistrement</string>
     <string name="charge_duration">Durée</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Décharge</string>
     <string name="flow_idle">Repos</string>
     <string name="flow_regen">Récupération</string>
+    <string name="heatmap_anomaly_count">%1$s sur %2$s mesures</string>
+    <string name="heatmap_anomaly_info" formatted="false">L\'app retient à chaque session l\'écart de chaque cellule à la médiane, au repos si possible. Une cellule apparaît ici si elle était au moins 10 mV sous ou au-dessus de la médiane dans au moins 3 et au moins 60 % des 10 dernières sessions. La valeur est son écart moyen sur ces sessions.\n\nUn écart isolé dit peu : charge, température et équilibrage déplacent les cellules. Une cellule basse à chaque fois vieillit plus vite ou contient moins et mérite d\'être surveillée. Ce n\'est pas un diagnostic ; un atelier peut contrôler la cellule.</string>
+    <string name="heatmap_anomaly_title">Se distingue sur plusieurs mesures</string>
     <string name="heatmap_cell">Cellule %1$s</string>
     <string name="heatmap_cellvalues">Valeurs des cellules</string>
     <string name="heatmap_cells">%1$s cellules</string>

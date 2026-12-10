@@ -17,6 +17,8 @@ struct HeatmapCard: View {
     let snapshot: BatterySnapshot
     /// Fixed colour ranges for playback; the live view leaves this nil and follows each reading.
     var pins: HeatmapPins? = nil
+    /// Cells that stood out in several earlier readings of this car (`CellAnomalies`).
+    var anomalies: [CellAnomaly] = []
     @State private var mode: HeatmapMode = .voltage
     @State private var selected: Int?
     @State private var gridWidth: CGFloat = 0
@@ -72,6 +74,7 @@ struct HeatmapCard: View {
                     grid.readWidth($gridWidth)
                     legend
                     if let i = selected, i < values.count { selection(i) }
+                    if activeMode == .voltage, !shownAnomalies.isEmpty { anomalyList }
                 }
             }
         }
@@ -103,6 +106,9 @@ struct HeatmapCard: View {
                     .overlay {
                         if selected == index {
                             RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white, lineWidth: 2)
+                        } else if activeMode == .voltage, anomalous.contains(index) {
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .stroke(Theme.hot, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
                         }
                     }
                 }
@@ -146,6 +152,40 @@ struct HeatmapCard: View {
                     .frame(maxWidth: .infinity, alignment: .center)
             }
         }
+    }
+
+    // MARK: - Cells that stand out over time
+
+    /// Only for the cells shown now; a recording of another pack size has none.
+    private var shownAnomalies: [CellAnomaly] { anomalies.filter { $0.cell < values.count } }
+    private var anomalous: Set<Int> { Set(shownAnomalies.map(\.cell)) }
+
+    private var anomalyList: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.hot)
+                Text(L.heatmapAnomalyTitle).font(.subheadline.weight(.semibold))
+                InfoButton(text: L.heatmapAnomalyInfo)
+            }
+            ForEach(shownAnomalies.prefix(5), id: \.cell) { a in
+                Button {
+                    selected = selected == a.cell ? nil : a.cell
+                } label: {
+                    HStack {
+                        Text(L.heatmapCell(a.cell + 1)).font(.subheadline)
+                        Spacer()
+                        Text(verbatim: (a.offsetMV > 0 ? "+" : "−") + fmt(abs(a.offsetMV), 0, "mV"))
+                            .font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(a.offsetMV < 0 ? Theme.low : Theme.high)
+                        Text(L.heatmapAnomalyCount(a.count, a.readings)).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(12)
+        .background(Theme.hot.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func name(_ index: Int) -> String {

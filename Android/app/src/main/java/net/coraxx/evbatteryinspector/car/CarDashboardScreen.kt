@@ -9,6 +9,8 @@ import androidx.car.app.model.CarIcon
 import androidx.car.app.model.Header
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
+import androidx.car.app.model.Pane
+import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.SectionedItemList
 import androidx.car.app.model.Tab
@@ -91,7 +93,10 @@ class CarDetailScreen(carContext: CarContext, private val session: CarShared, pr
             .setTitle(title)
             .setStartHeaderAction(Action.BACK)
             .build()
-        return CarLists.listTemplate(carContext, session.artist, page?.blocks.orEmpty(), L.commonNoData, title, header) { }
+        val blocks = page?.blocks.orEmpty()
+        val large = (blocks.firstOrNull() as? Block.Cards)?.cards?.singleOrNull()?.takeIf { it.large }
+        if (large != null) return CarLists.paneTemplate(session.artist, large, blocks.drop(1), header)
+        return CarLists.listTemplate(carContext, session.artist, blocks, L.commonNoData, title, header) { }
     }
 }
 
@@ -99,6 +104,7 @@ class CarDetailScreen(carContext: CarContext, private val session: CarShared, pr
 object CarLists {
     private const val CARD_SIZE = 256
     private const val ICON_SIZE = 96
+    private const val LARGE_SIZE = 512
 
     fun listTemplate(
         carContext: CarContext,
@@ -122,6 +128,21 @@ object CarLists {
             }
         }
         return builder.build()
+    }
+
+    /** One large picture beside up to four rows of numbers. */
+    fun paneTemplate(artist: CarArt, card: CardSpec, blocks: List<Block>, header: Header): PaneTemplate {
+        val pane = Pane.Builder().setImage(image(card.draw(artist, LARGE_SIZE)))
+        val rows = blocks.filterIsInstance<Block.Rows>().flatMap { it.rows }.take(4)
+        for (spec in rows) {
+            val row = Row.Builder()
+                .setTitle(spec.detail ?: spec.text)
+                .setImage(image(artist.icon(spec.icon, spec.tint, ICON_SIZE)), Row.IMAGE_TYPE_SMALL)
+            if (spec.detail != null) row.addText(spec.text)
+            pane.addRow(row.build())
+        }
+        if (rows.isEmpty()) pane.addRow(Row.Builder().setTitle(card.title).build())
+        return PaneTemplate.Builder(pane.build()).setHeader(header).build()
     }
 
     private val Block.header: String?

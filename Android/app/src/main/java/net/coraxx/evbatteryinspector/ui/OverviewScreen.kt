@@ -75,12 +75,13 @@ fun OverviewScreen(showConnection: () -> Unit, startAdapter: () -> Unit, openRep
             AppModel.charge?.let { charge ->
                 item {
                     ChargeCard(charge, live = true, fallbackCapacity = AppModel.nominalKWh,
-                        target = if (model.chargeModeSince != null) model.chargeTarget else null)
+                        target = if (model.chargeModeSince != null) model.chargeTarget else null,
+                        vin = s.vin, profileID = model.profileID, recordingID = model.recordingID)
                 }
             }
             if (model.isConnected && model.chargeModeSince == null) item { ChargeModeCard() }
             item { StatRow(s) }
-            item { HeatmapCard(s) }
+            item { HeatmapCard(s, anomalies = model.cellAnomalies) }
         } else if (model.isConnected && model.profileInfo.adapterOnly) {
             item { OtherCarCard(openReport) }
         } else {

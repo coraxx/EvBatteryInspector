@@ -12,7 +12,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import net.coraxx.evbatteryinspector.model.CellAnomaly
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -53,7 +62,12 @@ enum class HeatmapMode {
 
 /** The grid of all cells (or temperature sensors), coloured by how far each one is from the rest. */
 @Composable
-fun HeatmapCard(snapshot: BatterySnapshot, pins: HeatmapPins? = null) {
+fun HeatmapCard(
+    snapshot: BatterySnapshot,
+    pins: HeatmapPins? = null,
+    /** Cells that stood out in several earlier readings of this car ([CellAnomalies]). */
+    anomalies: List<CellAnomaly> = emptyList(),
+) {
     var mode by remember { mutableStateOf(HeatmapMode.Voltage) }
     var selected by remember { mutableStateOf<Int?>(null) }
 
@@ -68,6 +82,10 @@ fun HeatmapCard(snapshot: BatterySnapshot, pins: HeatmapPins? = null) {
         HeatmapMode.Temperature -> snapshot.temperatures
         HeatmapMode.Health -> snapshot.cellHealth
     }
+
+    // Only for the cells shown now; a recording of another pack size has none.
+    val shownAnomalies = if (active == HeatmapMode.Voltage) anomalies.filter { it.cell < values.size } else emptyList()
+    val anomalous = shownAnomalies.map { it.cell }.toSet()
 
     // Voltage cells can show their distance from the median in mV instead of their own voltage.
     val showsDelta = AppModel.heatmapShowsDelta
@@ -133,6 +151,13 @@ fun HeatmapCard(snapshot: BatterySnapshot, pins: HeatmapPins? = null) {
                                     Modifier
                                         .weight(1f)
                                         .height(34.dp)
+                                        .let {
+                                            if (selected != index && index in anomalous) it.drawWithContent {
+                                                drawContent()
+                                                drawRoundRect(Theme.hot, cornerRadius = CornerRadius(7.dp.toPx()),
+                                                    style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
+                                            } else it
+                                        }
                                         .clip(shape)
                                         .background(scale.color(v))
                                         .let { if (selected == index) it.border(2.dp, Color.White, shape) else it }
@@ -189,6 +214,32 @@ fun HeatmapCard(snapshot: BatterySnapshot, pins: HeatmapPins? = null) {
                         Spacer(Modifier.width(8.dp))
                         Text(L.heatmapFromMedian((if (v >= median) "+" else "") + deviation), style = MaterialTheme.typography.bodySmall.merge(Tabular),
                             color = Theme.secondary)
+                    }
+                }
+                if (shownAnomalies.isNotEmpty()) {
+                    Column(
+                        Modifier.fillMaxWidth().background(Theme.hot.copy(alpha = 0.1f), RoundedCornerShape(12.dp)).padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Warning, null, tint = Theme.hot, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(L.heatmapAnomalyTitle, fontWeight = FontWeight.SemiBold)
+                            InfoButton(L.heatmapAnomalyInfo)
+                        }
+                        for (a in shownAnomalies.take(5)) {
+                            Row(
+                                Modifier.fillMaxWidth().clickable { selected = if (selected == a.cell) null else a.cell },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(L.heatmapCell(a.cell + 1))
+                                Spacer(Modifier.weight(1f))
+                                Text((if (a.offsetMV > 0) "+" else "−") + fmt(kotlin.math.abs(a.offsetMV), 0, "mV"),
+                                    fontWeight = FontWeight.SemiBold, style = Tabular, color = if (a.offsetMV < 0) Theme.low else Theme.high)
+                                Spacer(Modifier.width(8.dp))
+                                Text(L.heatmapAnomalyCount(a.count, a.readings), style = MaterialTheme.typography.bodySmall, color = Theme.secondary)
+                            }
+                        }
                     }
                 }
             }

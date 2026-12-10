@@ -199,14 +199,41 @@ class CarArt(val dark: Boolean) {
         cells.maxOrNull()?.let { text(fmt(it, 3), full - margin, h * 0.94f, label, secondary, align = Paint.Align.RIGHT) }
     }
 
-    /** Charging power over the state of charge, the classic charging curve, with the peak written at the top. */
-    fun chargeCurveCard(size: Int, points: List<Pair<Double, Double>>) = render(size) { full ->
+    /**
+     * Charging power over the state of charge, the classic charging curve, with the peak written at
+     * the top. The battery temperature ([temps], the warmest sensor) runs along as a thin dashed
+     * line with the latest value at the top right, so a power drop can be told apart from a warm or
+     * cold pack.
+     */
+    fun chargeCurveCard(size: Int, points: List<Pair<Double, Double>>, temps: List<Pair<Double, Double>> = emptyList()) = render(size) { full ->
         val pad = full * 0.08f
-        val x0 = points.minOfOrNull { it.first } ?: 0.0
-        val x1 = max(points.maxOfOrNull { it.first } ?: 1.0, x0 + 1)
+        val socs = points.map { it.first } + temps.map { it.first }
+        val x0 = socs.minOrNull() ?: 0.0
+        val x1 = max(socs.maxOrNull() ?: 1.0, x0 + 1)
         val top = max(points.maxOfOrNull { it.second } ?: 1.0, 1.0)
         val area = RectF(pad, full * 0.26f, full - pad, full * 0.88f)
         drawRoundRect(RectF(area.left, area.bottom, area.right, area.bottom + max(1.5f, full * 0.012f)), 2f, 2f, fill(track))
+        if (temps.size > 1) {
+            val t0 = temps.minOf { it.second } - 2
+            val t1 = max(temps.maxOf { it.second } + 2, t0 + 6)
+            val path = Path()
+            temps.forEachIndexed { i, (soc, t) ->
+                val x = area.left + ((soc - x0) / (x1 - x0)).toFloat() * area.width()
+                val y = area.bottom - ((t - t0) / (t1 - t0)).toFloat() * area.height()
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = max(1.5f, full * 0.01f)
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+                color = CarPalette.drain.copy(alpha = 0.85f).toArgb()
+                pathEffect = DashPathEffect(floatArrayOf(full * 0.02f, full * 0.02f), 0f)
+            })
+        }
+        temps.lastOrNull()?.let { (_, t) ->
+            text("${t.roundToInt()} °C", full - pad, full * 0.21f, full * 0.1f, CarPalette.drain.toArgb(), bold = true, align = Paint.Align.RIGHT)
+        }
         if (points.size > 1) {
             val path = Path()
             points.forEachIndexed { i, (soc, kW) ->

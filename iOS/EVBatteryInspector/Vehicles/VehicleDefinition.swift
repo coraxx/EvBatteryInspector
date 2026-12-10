@@ -109,6 +109,8 @@ struct LabelCatalog: Decodable {
 
     func group(_ key: String) -> String { Self.pick(groups[key]) ?? key }
     func label(_ key: String) -> String { Self.pick(labels[key]) ?? key }
+    /// The English name, for the car report.
+    func englishLabel(_ key: String) -> String { labels[key]?["en"] ?? key }
 
     private static func pick(_ names: [String: String]?) -> String? {
         guard let names else { return nil }
@@ -274,15 +276,18 @@ final class DefinitionProfile: UDSProfileBase, VehicleProfile {
                 setField(target, v, &s)
             } else if let e = o.extra, e.count == 2 {
                 let text: String
+                var report: String?
                 if let map = o.map {
                     let key = map[String(Int(raw))] ?? o.mapOther ?? String(Int(raw))
                     text = labels.label(key).replacingOccurrences(of: "{raw}", with: String(Int(raw)))
+                    report = labels.englishLabel(key).replacingOccurrences(of: "{raw}", with: String(Int(raw)))
                 } else if o.format == "integer" {
                     text = String(Int(v.rounded())) + (o.unit.map { " " + $0 } ?? "")
                 } else {
                     text = fmt(v, o.decimals ?? 1, o.unit ?? "")
+                    report = ReportText.number(v, o.decimals ?? 1) + (o.unit.map { $0.isEmpty ? "" : " " + $0 } ?? "")
                 }
-                s.set(groupKey: e[0], key: e[1], text, labels: labels)
+                s.set(groupKey: e[0], key: e[1], text, labels: labels, report: report)
             }
         }
     }

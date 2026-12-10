@@ -16,11 +16,11 @@ struct OverviewView: View {
                             HStack(alignment: .top, spacing: 14) {
                                 VStack(spacing: 14) { cards(s) }
                                     .frame(width: max(340, min(460, (width - 46) * 0.42)))
-                                HeatmapCard(snapshot: s)
+                                HeatmapCard(snapshot: s, anomalies: model.cellAnomalies)
                             }
                         } else {
                             cards(s)
-                            HeatmapCard(snapshot: s)
+                            HeatmapCard(snapshot: s, anomalies: model.cellAnomalies)
                         }
                     } else if model.isConnected, model.profileInfo.adapterOnly {
                         OtherCarCard().frame(maxWidth: 560)
@@ -45,7 +45,8 @@ struct OverviewView: View {
         }
         if let charge = model.charge {
             ChargeCard(session: charge, live: true, fallbackCapacity: model.nominalKWh,
-                       target: model.chargeModeSince != nil ? model.chargeTarget : nil)
+                       target: model.chargeModeSince != nil ? model.chargeTarget : nil,
+                       vin: s.vin, profileID: model.profileID, recordingID: model.recordingID)
         }
         if model.isConnected, model.chargeModeSince == nil {
             ChargeModeCard()

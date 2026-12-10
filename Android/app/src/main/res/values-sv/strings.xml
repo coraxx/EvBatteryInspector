@@ -78,6 +78,10 @@
     <string name="charge_axistemp">Temperatur</string>
     <string name="charge_channel">Laddning</string>
     <string name="charge_channelinfo">Laddmål uppnått eller laddeffekten sjönk (laddläge).</string>
+    <string name="charge_compare">Jämför</string>
+    <string name="charge_compareend">Avsluta jämförelse</string>
+    <string name="charge_comparenone">Ingen annan laddning av den här bilen inspelad</string>
+    <string name="charge_comparethis">Den här laddningen</string>
     <string name="charge_curve">Laddkurva</string>
     <string name="charge_cutoff">Laddade fortfarande när inspelningen slutade</string>
     <string name="charge_duration">Tid</string>
@@ -259,6 +263,9 @@
     <string name="flow_discharging">Urladdning</string>
     <string name="flow_idle">Vila</string>
     <string name="flow_regen">Regenerering</string>
+    <string name="heatmap_anomaly_count">%1$s av %2$s mätningar</string>
+    <string name="heatmap_anomaly_info" formatted="false">Appen sparar vid varje session varje cells avstånd till medianen, i vila när det går. En cell visas här när den låg minst 10 mV under eller över medianen i minst 3 och minst 60 % av de senaste 10 sessionerna. Värdet är dess genomsnittliga avstånd över dessa sessioner.\n\nEn enstaka avvikelse säger lite: last, temperatur och balansering flyttar cellerna. En cell som är låg varje gång åldras snabbare eller rymmer mindre och är värd att hålla ögonen på. Det är ingen diagnos; en verkstad kan kontrollera cellen.</string>
+    <string name="heatmap_anomaly_title">Sticker ut i flera mätningar</string>
     <string name="heatmap_cell">Cell %1$s</string>
     <string name="heatmap_cellvalues">Cellvärden</string>
     <string name="heatmap_cells">%1$s celler</string>

@@ -47,8 +47,6 @@ the car's own answers. Answers that contain the end of the VIN are left out.
 - Send posts the report to `report.evbi.coraxx.net`, which forwards it to a public issue in this
   repository and keeps nothing. It does not log IP addresses. Reports are public, so anyone can see
   exactly what was sent. The app sends a fixed user agent with only the app version and platform.
-- The report server is not online yet. Until it is, Send fails with an error and nothing is
-  transmitted; use Share instead.
 
 ## Contact
 

@@ -31,6 +31,7 @@ import net.coraxx.evbatteryinspector.model.ChargeMark
 import net.coraxx.evbatteryinspector.model.ChargeSession
 import net.coraxx.evbatteryinspector.model.GarageStore
 import net.coraxx.evbatteryinspector.model.Recorder
+import net.coraxx.evbatteryinspector.model.RecordingMeta
 import net.coraxx.evbatteryinspector.model.ReportData
 import net.coraxx.evbatteryinspector.model.ReportSituation
 import net.coraxx.evbatteryinspector.model.ReportValues
@@ -53,6 +54,8 @@ import net.coraxx.evbatteryinspector.obd.PairedDevice
 import net.coraxx.evbatteryinspector.obd.SampleTransport
 import net.coraxx.evbatteryinspector.obd.SimulatedCar
 import net.coraxx.evbatteryinspector.obd.SimulatedTransport
+import net.coraxx.evbatteryinspector.model.CellAnomalies
+import net.coraxx.evbatteryinspector.model.CellAnomaly
 import net.coraxx.evbatteryinspector.obd.WifiTransport
 import net.coraxx.evbatteryinspector.vehicles.AdapterOnlyProfile
 import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
@@ -536,6 +539,29 @@ object AppModel {
      * Metres above the start of the session, null while "Record altitude" is off. The demo has
      * no real drive, so it shows a made-up gentle hill instead.
      */
+    /** The recording being written now, if any. */
+    val recordingID: String? get() = recorder?.id
+
+    /** Recordings of the same car with a charge in them, newest first, to compare a charge with. */
+    fun comparableCharges(vin: String?, profileID: String, excluding: String?): List<RecordingMeta> =
+        recordings.recordings
+            .filter { m -> m.id != excluding && (m.chargedKWh ?: 0.0) >= 0.5 && (if (vin != null) m.vin == vin else m.profileID == profileID) }
+            .sortedByDescending { it.start }
+
+    /** The charge that took in the most energy in a recording. */
+    fun largestCharge(meta: RecordingMeta): ChargeSession? =
+        ChargeAnalysis.sessions(recordings.load(meta).map(::ChargeInput), meta.chargeMarks.orEmpty()).maxByOrNull { it.energyKWh }
+
+    /** Cells of the connected car that stood out in several sessions, the farthest first. */
+    val cellAnomalies: List<CellAnomaly>
+        get() {
+            val s = snapshot ?: return emptyList()
+            val vin = s.vin ?: return emptyList()
+            if (s.cellVoltages.isEmpty()) return emptyList()
+            garage.revision     // read, so that the screen follows new points
+            return CellAnomalies.find(garage.points(vin), s.cellVoltages.size)
+        }
+
     private fun currentAltitude(): Double? {
         if (!recordAltitude) return null
         if (isDemo) {
