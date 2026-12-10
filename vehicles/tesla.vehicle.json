@@ -5,6 +5,7 @@
   "name": "Tesla Model 3 / Y",
   "models": "Model 3, Model Y",
   "status": "community",
+  "massKg": 1900,
   "note": {
     "de": "Braucht ein Adapterkabel für die Mittelkonsole. Liest nur mit, sendet nichts ins Fahrzeug. Einzelne Temperaturfühler liefert Tesla nicht, nur Minimum und Maximum.",
     "en": "Needs an adapter cable for the centre console. Only listens, sends nothing to the car. Tesla does not report single temperature sensors, only minimum and maximum.",

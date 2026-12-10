@@ -6,6 +6,7 @@
   "models": "ë-C3, ë-C3 Aircross, Opel Frontera, Fiat Grande Panda (Smart Car)",
   "status": "experimental",
   "chemistry": "lfp",
+  "massKg": 1500,
   "note": {
     "de": "Am Auto bestätigt: Zellen, Temperaturen, SOH, Kapazität, Strom und die SOC-Anzeige. SOC der Batterie, Restenergie und Grenzwerte sind noch nicht unabhängig geprüft.",
     "en": "Confirmed on a real car: cells, temperatures, SOH, capacity, current and the displayed SOC. Battery SOC, remaining energy and limits are not independently checked yet.",

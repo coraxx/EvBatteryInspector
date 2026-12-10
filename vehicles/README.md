@@ -18,6 +18,7 @@ reject anything that is not a reading service.
 | `status` | `experimental` (tested on a real car, still being refined) or `community` (from public data, untested). |
 | `note` | Short text per language (`de`, `en`, …) shown with the vehicle. |
 | `chemistry` | Optional. `lfp`, `nmc` or `nca`: the cell type of every battery the file covers. Leave it out when the models differ. Sets how far a cell may sit from the others before it is marked: 10 mV for LFP, 20 mV otherwise. Shown in the car report. |
+| `massKg` | Optional. Typical mass of the cars ready to drive (EU kerb weight with driver), rounded to 50 kg; for files that cover several models, a middle value. Used by the arrival forecast for climbs and descents, where 300 kg off changes the result by about 1 % charge per 500 m. |
 | `nominalOptions` | Usable capacities in kWh to choose from when the car does not report its state of health. |
 | `scan` | Default address and protocol for the scan tool. |
 | `demo` | Which simulated car the demo mode uses. `sample`: answer from `obd-log-<id>-sample.txt` in this folder (see below). |

@@ -8,6 +8,7 @@
 # report-expected.md; Android checks the same file, so both apps send identical reports.
 # From the recordings it checks the charges (charge-expected.txt) and the distance, acceleration
 # and altitude climb of each drive (drive-expected.txt), which Android must find identically.
+# The arrival forecast for a made-up route (forecast/route-fixture.json) must match forecast-expected.txt.
 set -e
 cd "$(dirname "$0")/../.."
 MODE=${1:-check}
@@ -18,11 +19,13 @@ rm -f $BIN
 swiftc -O -swift-version 5 -o $BIN Tools/replay/main.swift $SRC/OBD/ELMClient.swift \
   $SRC/Model/BatterySnapshot.swift $SRC/Vehicles/VehicleProfile.swift $SRC/Vehicles/VehicleDefinition.swift \
   $SRC/Vehicles/TeslaProfile.swift $SRC/OBD/SimulatedTransport.swift $SRC/Localization/L.swift \
-  $SRC/Model/ReportText.swift $SRC/Model/Recording.swift $SRC/Model/ChargeAnalysis.swift 2>&1 | grep -v "warning" || true
+  $SRC/Model/ReportText.swift $SRC/Model/Recording.swift $SRC/Model/ChargeAnalysis.swift \
+  $SRC/Model/ArrivalForecast.swift 2>&1 | grep -v "warning" || true
 [ -x $BIN ] || exit 1
 LOGS=(Logs/obd-log-*.txt Tools/replay/obd-log-*.txt vehicles/obd-log-*.txt)
 # Recordings for the charge analysis: the real ones and two made-up ones (Tools/replay/charge/).
 RECS=(Logs/Aufnahmen/*.meta.json Tools/replay/charge/*.meta.json)
+FORECAST=Tools/replay/forecast/route-fixture.json
 case $MODE in
   expect) $BIN expect vehicles $LOGS -AppleLocale de_DE > Tools/replay/expected.jsonl
           echo "$(wc -l < Tools/replay/expected.jsonl | tr -d ' ') readings written to Tools/replay/expected.jsonl"
@@ -33,7 +36,9 @@ case $MODE in
           $BIN charge $RECS > Tools/replay/charge-expected.txt
           echo "$(grep -vc 'none$' Tools/replay/charge-expected.txt) charges written to Tools/replay/charge-expected.txt"
           $BIN drive $RECS > Tools/replay/drive-expected.txt
-          echo "$(wc -l < Tools/replay/drive-expected.txt | tr -d ' ') drives written to Tools/replay/drive-expected.txt" ;;
+          echo "$(wc -l < Tools/replay/drive-expected.txt | tr -d ' ') drives written to Tools/replay/drive-expected.txt"
+          $BIN forecast vehicles $FORECAST > Tools/replay/forecast-expected.txt
+          echo "$(wc -l < Tools/replay/forecast-expected.txt | tr -d ' ') forecasts written to Tools/replay/forecast-expected.txt" ;;
   check)  if $BIN expect vehicles $LOGS -AppleLocale de_DE | diff Tools/replay/expected.jsonl - > ${TMPDIR:-/tmp}/evbi-replay.diff; then
             echo "OK: the vehicle files reproduce Tools/replay/expected.jsonl."
           else
@@ -63,6 +68,11 @@ case $MODE in
             echo "OK: distance, acceleration and climb match Tools/replay/drive-expected.txt."
           else
             echo "Drives differ from Tools/replay/drive-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-drive.diff; exit 1
+          fi
+          if $BIN forecast vehicles $FORECAST | diff Tools/replay/forecast-expected.txt - > ${TMPDIR:-/tmp}/evbi-forecast.diff; then
+            echo "OK: the arrival forecast matches Tools/replay/forecast-expected.txt."
+          else
+            echo "Forecast differs from Tools/replay/forecast-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-forecast.diff; exit 1
           fi
           python3 Tools/readme-badges.py --check || exit 1 ;;
 esac

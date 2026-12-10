@@ -30,6 +30,8 @@ class VehicleDefinition(
     val nominalOptions: List<Double>,
     /** `lfp`, `nmc` or `nca` when every battery the file covers has that cell type. */
     val chemistry: String?,
+    /** Typical mass of the car ready to drive in kg, for the arrival forecast. */
+    val massKg: Double?,
     val scanTx: String,
     val scanRx: String,
     val scanProtocol: String,
@@ -86,6 +88,7 @@ class VehicleDefinition(
                 sources = o.optJSONArray("sources")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                 nominalOptions = o.optJSONArray("nominalOptions")?.doubles() ?: emptyList(),
                 chemistry = o.optString("chemistry").takeIf { it.isNotEmpty() },
+                massKg = if (o.has("massKg")) o.getDouble("massKg") else null,
                 scanTx = scan.getString("tx"),
                 scanRx = scan.getString("rx"),
                 scanProtocol = scan.getString("protocol"),

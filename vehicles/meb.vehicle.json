@@ -5,6 +5,7 @@
   "name": "VW Group MEB",
   "models": "Škoda Elroq/Enyaq, VW ID.3/4/5/7/Buzz, Cupra Born/Tavascan, Audi Q4 e-tron",
   "status": "community",
+  "massKg": 2050,
   "note": {
     "de": "SOH wird aus der gemeldeten Kapazität und der gewählten Nennkapazität geschätzt.",
     "en": "SOH is estimated from the reported capacity and the selected nominal capacity.",

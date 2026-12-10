@@ -6,6 +6,7 @@
   "models": "Hyundai Ioniq 5/6 58/63 kWh, Kia EV6 58/63 kWh",
   "status": "community",
   "chemistry": "nmc",
+  "massKg": 1900,
   "note": {"de": "", "en": ""},
   "nominalOptions": [],
   "scan": {"tx": "7E4", "rx": "7EC", "protocol": "6"},

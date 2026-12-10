@@ -48,6 +48,8 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
   It also finds the charges in the recordings (`Logs/Aufnahmen/` and the made-up ones in
   `Tools/replay/charge/`) and compares with `charge-expected.txt` (`ChargeAnalysis.swift` / `.kt`),
   and their distance, acceleration and climb with `drive-expected.txt` (`Recording.swift` / `.kt`).
+  The arrival forecast for the made-up route `Tools/replay/forecast/route-fixture.json`, with every
+  vehicle file's `massKg`, is compared with `forecast-expected.txt` (`ArrivalForecast.swift` / `.kt`).
 - The vehicle badges at the top of `README.md` count the vehicle files by status; after adding a
   file or changing a status run `python3 Tools/readme-badges.py` (the replay check fails otherwise).
 - `cd Android && ./gradlew testDebugUnitTest` checks that Android reads the same logs exactly like

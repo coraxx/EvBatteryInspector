@@ -1,0 +1,36 @@
+{
+  "comment": "Made-up route and history for the arrival forecast (ArrivalForecast.swift / .kt): 60 km through town, 330 m up, motorway, 430 m down. Not a real drive.",
+  "socStart": 80,
+  "usableKWh": 44,
+  "history": [
+    { "km": 12, "kWh": 2.1, "hours": 0.4 },
+    { "km": 45, "kWh": 8.6, "hours": 0.6 },
+    { "km": 3, "kWh": 0.8, "hours": 0.1 },
+    { "km": 8, "kWh": 1.5, "hours": 0.3 },
+    { "km": 120, "kWh": 21.5, "hours": 1.3 },
+    { "km": 30, "kWh": 4.6, "hours": 0.6 }
+  ],
+  "route": [
+    { "km": 2, "climbM": 5, "speedKmh": 40 },
+    { "km": 3, "climbM": -5, "speedKmh": 50 },
+    { "km": 4, "climbM": 120, "speedKmh": 70 },
+    { "km": 4, "climbM": 150, "speedKmh": 70 },
+    { "km": 2, "climbM": 60, "speedKmh": 80 },
+    { "km": 10, "climbM": 10, "speedKmh": 120 },
+    { "km": 10, "climbM": -20, "speedKmh": 120 },
+    { "km": 10, "climbM": 15, "speedKmh": 120 },
+    { "km": 3, "climbM": -150, "speedKmh": 80 },
+    { "km": 4, "climbM": -200, "speedKmh": 70 },
+    { "km": 3, "climbM": -80, "speedKmh": 60 },
+    { "km": 3, "climbM": 0, "speedKmh": 40 },
+    { "km": 2, "climbM": -5, "speedKmh": 30 }
+  ],
+  "checkpoints": [
+    { "km": 0, "usedKWh": 0 },
+    { "km": 15, "usedKWh": 4.9 },
+    { "km": 35, "usedKWh": 9.6 },
+    { "km": 50, "usedKWh": 9.9 },
+    { "km": 58, "usedKWh": 10.2 },
+    { "km": 20 }
+  ]
+}

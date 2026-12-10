@@ -6,6 +6,7 @@
   "models": "Peugeot e-208/e-2008, Opel Corsa-e/Mokka-e, DS 3 E-Tense, Citroën ë-C4",
   "status": "community",
   "chemistry": "nmc",
+  "massKg": 1550,
   "note": { "de": "", "en": "" },
   "nominalOptions": [],
   "scan": { "tx": "6B4", "rx": "694", "protocol": "6" },

@@ -6,6 +6,7 @@
   "models": "Hyundai Kona Electric, Kia e-Niro, Kia e-Soul (39 and 64 kWh, 2018–2022)",
   "status": "community",
   "chemistry": "nmc",
+  "massKg": 1750,
   "note": {"de": "", "en": ""},
   "nominalOptions": [],
   "scan": {"tx": "7E4", "rx": "7EC", "protocol": "6"},

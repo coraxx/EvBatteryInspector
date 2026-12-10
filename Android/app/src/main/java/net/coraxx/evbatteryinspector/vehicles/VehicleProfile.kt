@@ -48,6 +48,8 @@ class ProfileInfo(
     val nominalOptions: List<Double>,
     /** `lfp`, `nmc` or `nca`, null when the models differ. */
     val chemistry: String?,
+    /** Typical mass ready to drive in kg, null when the file gives none. */
+    val massKg: Double?,
     /** Request and answer address of the battery control unit, used as scan defaults. */
     val scanTx: String,
     val scanRx: String,
@@ -111,6 +113,7 @@ class ProfileInfo(
                 sources = def.sources,
                 nominalOptions = def.nominalOptions,
                 chemistry = def.chemistry,
+                massKg = def.massKg,
                 scanTx = def.scanTx,
                 scanRx = def.scanRx,
                 scanProtocol = def.scanProtocol,
@@ -135,6 +138,8 @@ class ProfileInfo(
         fun find(id: String): ProfileInfo = all.firstOrNull { it.id == id } ?: all[0]
         /** The cell type of a vehicle file, null when unknown or when the file is gone. */
         fun chemistry(id: String): String? = all.firstOrNull { it.id == id }?.chemistry
+        /** The typical mass of a vehicle file's cars, null when unknown. */
+        fun massKg(id: String): Double? = all.firstOrNull { it.id == id }?.massKg
     }
 }
 

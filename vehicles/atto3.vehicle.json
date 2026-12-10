@@ -6,6 +6,7 @@
   "models": "BYD Atto 3",
   "status": "community",
   "chemistry": "lfp",
+  "massKg": 1800,
   "note": {"de": "", "en": ""},
   "nominalOptions": [],
   "scan": {"tx": "7E7", "rx": "7EF", "protocol": "6"},

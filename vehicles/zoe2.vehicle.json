@@ -6,6 +6,7 @@
   "models": "Renault Zoe from 2019 (Phase 2, R110/R135, 52 kWh)",
   "status": "community",
   "chemistry": "nmc",
+  "massKg": 1550,
   "note": {"de": "", "en": ""},
   "nominalOptions": [],
   "scan": {"tx": "18DAF1DB", "rx": "18DADBF1", "protocol": "7"},

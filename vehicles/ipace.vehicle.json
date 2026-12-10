@@ -6,6 +6,7 @@
   "models": "Jaguar I-Pace",
   "status": "community",
   "chemistry": "nmc",
+  "massKg": 2200,
   "note": {"de": "", "en": ""},
   "nominalOptions": [],
   "scan": {"tx": "7E4", "rx": "7EC", "protocol": "6"},

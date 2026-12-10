@@ -6,6 +6,7 @@
   "models": "VW e-up!, Seat Mii electric, Škoda Citigo e iV",
   "status": "community",
   "chemistry": "nmc",
+  "massKg": 1250,
   "note": {"de": "", "en": ""},
   "nominalOptions": [],
   "scan": {"tx": "7E5", "rx": "7ED", "protocol": "6"},

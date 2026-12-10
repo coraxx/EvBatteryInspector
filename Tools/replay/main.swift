@@ -4,6 +4,7 @@ import Foundation
 // Each log runs one setup and 15 reading cycles; a request the log does not contain answers NO DATA.
 //
 //   replay expect <vehicles dir> <log>...         prints the readings as JSON lines
+//   replay forecast <vehicles dir> <fixture.json> prints the arrival forecast for a made-up route
 //
 // A log line looks like "18:24:41 > 22D440  < 0CB 0:62D4400C920C 1:930C...": every
 // whitespace-separated token after "<" was one line of the adapter's answer.
@@ -158,6 +159,37 @@ func printCharges(_ metaPath: String) {
     for s in sessions { print("\(meta.id)\t" + ChargeAnalysis.summary(s, since: meta.start.timeIntervalSince1970)) }
 }
 
+/// The made-up route of a forecast fixture, as read by both apps.
+struct ForecastFixture: Decodable {
+    struct Checkpoint: Decodable { var km: Double; var usedKWh: Double? }
+    var socStart: Double
+    var usableKWh: Double
+    var history: [ArrivalForecast.PastDrive]
+    var route: [ArrivalForecast.Segment]
+    var checkpoints: [Checkpoint]
+}
+
+/// One line per vehicle file (its mass) and one for a car without history: the plan and the
+/// forecast at each checkpoint of the fixture.
+func printForecasts(_ defs: [String: VehicleDefinition], fixture: ForecastFixture) {
+    func f(_ v: Double, _ digits: Int) -> String { String(format: "%.\(digits)f", v) }
+    func line(_ name: String, mass: Double, history: [ArrivalForecast.PastDrive]) -> String {
+        let factor = ArrivalForecast.calibration(history, massKg: mass)
+        let plan = ArrivalForecast.plan(fixture.route, massKg: mass, factor: factor)
+        var out = "\(name)\tmass \(f(mass, 0))\tfactor \(f(factor, 3))\tplan \(f(plan.totalKWh, 2)) kWh / \(f(plan.totalKm, 1)) km"
+        for c in fixture.checkpoints {
+            let soc = fixture.socStart - (c.usedKWh ?? 0) / fixture.usableKWh * 100
+            let r = ArrivalForecast.forecast(plan, drivenKm: c.km, usedKWh: c.usedKWh, socNow: soc, usableKWh: fixture.usableKWh)
+            out += "\t\(f(c.km, 0)) km\(c.usedKWh == nil ? "?" : "") \(f(r.soc, 1)) (\(f(r.socLow, 1))..\(f(r.socHigh, 1)))"
+        }
+        return out
+    }
+    for id in defs.keys.sorted() {
+        print(line(id, mass: defs[id]!.massKg ?? ArrivalForecast.defaultMassKg, history: fixture.history))
+    }
+    print(line("no-history", mass: ArrivalForecast.defaultMassKg, history: []))
+}
+
 @MainActor
 func main() async {
     let args = CommandLine.arguments
@@ -193,8 +225,20 @@ func main() async {
         }
         exit(0)
     }
+    // "forecast <vehicles dir> <fixture.json>": the arrival forecast for a made-up route, which
+    // Android must work out identically.
+    if args.count == 4, args[1] == "forecast" {
+        do {
+            let fixture = try JSONDecoder().decode(ForecastFixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[3])))
+            printForecasts(try loadDefinitions(args[2]), fixture: fixture)
+            exit(0)
+        } catch {
+            print("forecast: \(error)")
+            exit(1)
+        }
+    }
     guard args.count >= 4, args[1] == "expect" else {
-        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>...")
+        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>... | replay forecast <vehicles dir> <fixture.json>")
         exit(2)
     }
     let defs: [String: VehicleDefinition]

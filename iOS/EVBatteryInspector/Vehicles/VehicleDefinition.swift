@@ -80,6 +80,8 @@ struct VehicleDefinition: Decodable {
     let nominalOptions: [Double]
     /// `lfp`, `nmc` or `nca` when every battery the file covers has that cell type.
     let chemistry: String?
+    /// Typical mass of the car ready to drive in kg, for the arrival forecast.
+    let massKg: Double?
     let sources: [String]?
     let scan: Scan
     let demo: Demo

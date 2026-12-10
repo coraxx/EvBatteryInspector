@@ -5,6 +5,7 @@
   "name": "MG4",
   "models": "MG4 Electric",
   "status": "community",
+  "massKg": 1700,
   "note": {
     "de": "Ohne SOC: liest SOH, Spannung, Strom und Temperatur.",
     "en": "No SOC yet: reads SOH, voltage, current and temperature.",
