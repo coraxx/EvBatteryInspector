@@ -28,6 +28,8 @@ class VehicleDefinition(
     /** Where the identifiers come from, shown under About. */
     val sources: List<String>,
     val nominalOptions: List<Double>,
+    /** `lfp`, `nmc` or `nca` when every battery the file covers has that cell type. */
+    val chemistry: String?,
     val scanTx: String,
     val scanRx: String,
     val scanProtocol: String,
@@ -83,6 +85,7 @@ class VehicleDefinition(
                 note = o.optJSONObject("note")?.let { n -> n.keys().asSequence().associateWith { n.getString(it) } } ?: emptyMap(),
                 sources = o.optJSONArray("sources")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
                 nominalOptions = o.optJSONArray("nominalOptions")?.doubles() ?: emptyList(),
+                chemistry = o.optString("chemistry").takeIf { it.isNotEmpty() },
                 scanTx = scan.getString("tx"),
                 scanRx = scan.getString("rx"),
                 scanProtocol = scan.getString("protocol"),

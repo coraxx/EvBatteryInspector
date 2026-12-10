@@ -106,9 +106,9 @@ struct HeatmapCard: View {
                     .overlay {
                         if selected == index {
                             RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white, lineWidth: 2)
-                        } else if activeMode == .voltage, anomalous.contains(index) {
+                        } else if activeMode == .voltage, let a = shownAnomalies.first(where: { $0.cell == index }) {
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .stroke(Theme.hot, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                                .stroke(a.tone, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
                         }
                     }
                 }
@@ -158,14 +158,13 @@ struct HeatmapCard: View {
 
     /// Only for the cells shown now; a recording of another pack size has none.
     private var shownAnomalies: [CellAnomaly] { anomalies.filter { $0.cell < values.count } }
-    private var anomalous: Set<Int> { Set(shownAnomalies.map(\.cell)) }
 
     private var anomalyList: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Theme.hot)
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(shownAnomalies.tone)
                 Text(L.heatmapAnomalyTitle).font(.subheadline.weight(.semibold))
-                InfoButton(text: L.heatmapAnomalyInfo)
+                InfoButton(text: L.heatmapAnomalyInfo(fmt(shownAnomalies.first?.limitMV ?? 0, 0)))
             }
             ForEach(shownAnomalies.prefix(5), id: \.cell) { a in
                 Button {
@@ -183,9 +182,11 @@ struct HeatmapCard: View {
                 }
                 .buttonStyle(.plain)
             }
+            Text(shownAnomalies.contains(where: \.strong) ? L.heatmapAnomalyStrong : L.heatmapAnomalyWatch)
+                .font(.caption).foregroundStyle(.secondary)
         }
         .padding(12)
-        .background(Theme.hot.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(shownAnomalies.tone.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func name(_ index: Int) -> String {
@@ -350,4 +351,14 @@ struct HeatmapScale {
         }
         return last.1
     }
+}
+
+extension CellAnomaly {
+    /// Yellow while only worth watching, red when far and lasting.
+    var tone: Color { strong ? Theme.hot : Theme.watch }
+}
+
+extension Array where Element == CellAnomaly {
+    /// The tone of the strongest cell in the list.
+    var tone: Color { contains(where: \.strong) ? Theme.hot : Theme.watch }
 }

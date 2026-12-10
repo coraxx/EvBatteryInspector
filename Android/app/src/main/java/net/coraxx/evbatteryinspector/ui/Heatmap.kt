@@ -85,7 +85,6 @@ fun HeatmapCard(
 
     // Only for the cells shown now; a recording of another pack size has none.
     val shownAnomalies = if (active == HeatmapMode.Voltage) anomalies.filter { it.cell < values.size } else emptyList()
-    val anomalous = shownAnomalies.map { it.cell }.toSet()
 
     // Voltage cells can show their distance from the median in mV instead of their own voltage.
     val showsDelta = AppModel.heatmapShowsDelta
@@ -152,9 +151,10 @@ fun HeatmapCard(
                                         .weight(1f)
                                         .height(34.dp)
                                         .let {
-                                            if (selected != index && index in anomalous) it.drawWithContent {
+                                            val anomaly = shownAnomalies.firstOrNull { a -> a.cell == index }
+                                            if (selected != index && anomaly != null) it.drawWithContent {
                                                 drawContent()
-                                                drawRoundRect(Theme.hot, cornerRadius = CornerRadius(7.dp.toPx()),
+                                                drawRoundRect(anomaly.tone, cornerRadius = CornerRadius(7.dp.toPx()),
                                                     style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
                                             } else it
                                         }
@@ -218,14 +218,14 @@ fun HeatmapCard(
                 }
                 if (shownAnomalies.isNotEmpty()) {
                     Column(
-                        Modifier.fillMaxWidth().background(Theme.hot.copy(alpha = 0.1f), RoundedCornerShape(12.dp)).padding(12.dp),
+                        Modifier.fillMaxWidth().background(shownAnomalies.tone.copy(alpha = 0.1f), RoundedCornerShape(12.dp)).padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Warning, null, tint = Theme.hot, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Filled.Warning, null, tint = shownAnomalies.tone, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(L.heatmapAnomalyTitle, fontWeight = FontWeight.SemiBold)
-                            InfoButton(L.heatmapAnomalyInfo)
+                            InfoButton(L.heatmapAnomalyInfo(fmt(shownAnomalies.first().limitMV, 0)))
                         }
                         for (a in shownAnomalies.take(5)) {
                             Row(
@@ -240,6 +240,8 @@ fun HeatmapCard(
                                 Text(L.heatmapAnomalyCount(a.count, a.readings), style = MaterialTheme.typography.bodySmall, color = Theme.secondary)
                             }
                         }
+                        Text(if (shownAnomalies.any { it.strong }) L.heatmapAnomalyStrong else L.heatmapAnomalyWatch,
+                            style = MaterialTheme.typography.bodySmall, color = Theme.secondary)
                     }
                 }
             }
@@ -357,3 +359,9 @@ class HeatmapScale(values: List<Double>, val mode: HeatmapMode, pins: HeatmapPin
         }
     }
 }
+
+/** Yellow while only worth watching, red when far and lasting. */
+val CellAnomaly.tone: Color get() = if (strong) Theme.hot else Theme.yellow
+
+/** The tone of the strongest cell in the list. */
+val List<CellAnomaly>.tone: Color get() = if (any { it.strong }) Theme.hot else Theme.yellow

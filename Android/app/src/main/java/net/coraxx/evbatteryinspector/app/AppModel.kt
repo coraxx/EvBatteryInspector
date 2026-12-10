@@ -567,7 +567,8 @@ object AppModel {
             val vin = s.vin ?: return emptyList()
             if (s.cellVoltages.isEmpty()) return emptyList()
             garage.revision     // read, so that the screen follows new points
-            return CellAnomalies.find(garage.points(vin), s.cellVoltages.size)
+            return CellAnomalies.find(garage.points(vin), s.cellVoltages.size,
+                CellAnomalies.limitMV(ProfileInfo.chemistry(profileID)))
         }
 
     private fun currentAltitude(): Double? {

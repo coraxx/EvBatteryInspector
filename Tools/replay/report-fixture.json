@@ -5,6 +5,7 @@
   "vin": "VR7TEST0000123456",
   "profileID": "ec3",
   "profileName": "Citroën ë-C3",
+  "chemistry": "lfp",
   "demo": false,
   "connection": "OBDLink via Bluetooth (MFi)",
   "ati": "ELM327 v1.4b",

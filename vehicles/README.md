@@ -17,6 +17,7 @@ reject anything that is not a reading service.
 | `name`, `models` | Shown when choosing the vehicle. |
 | `status` | `experimental` (tested on a real car, still being refined) or `community` (from public data, untested). |
 | `note` | Short text per language (`de`, `en`, …) shown with the vehicle. |
+| `chemistry` | Optional. `lfp`, `nmc` or `nca`: the cell type of every battery the file covers. Leave it out when the models differ. Sets how far a cell may sit from the others before it is marked: 10 mV for LFP, 20 mV otherwise. Shown in the car report. |
 | `nominalOptions` | Usable capacities in kWh to choose from when the car does not report its state of health. |
 | `scan` | Default address and protocol for the scan tool. |
 | `demo` | Which simulated car the demo mode uses. `sample`: answer from `obd-log-<id>-sample.txt` in this folder (see below). |

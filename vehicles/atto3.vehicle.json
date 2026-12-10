@@ -5,6 +5,7 @@
   "name": "BYD Atto 3",
   "models": "BYD Atto 3",
   "status": "community",
+  "chemistry": "lfp",
   "note": {"de": "", "en": ""},
   "nominalOptions": [],
   "scan": {"tx": "7E7", "rx": "7EF", "protocol": "6"},

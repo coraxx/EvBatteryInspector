@@ -11,6 +11,8 @@ struct ReportData: Codable, Equatable {
     var vin: String?
     var profileID = ""
     var profileName = ""
+    /// The cell type the vehicle file gives, if any.
+    var chemistry: String?
     var demo = false
     var connection = ""
     var ati = ""
@@ -145,6 +147,7 @@ enum ReportText {
         }
         o.append(d.profileID == otherID ? "- Vehicle file: none, car not in the list yet"
                                         : "- Vehicle file: \(d.profileID) (\(d.profileName))")
+        if let c = d.chemistry, !c.isEmpty { o.append("- Cell type (vehicle file): " + clean(c, 10).uppercased()) }
         if d.demo { o.append("- Demo: simulated car, not a real vehicle") }
         let note = clean(d.note, 1000, multiline: true)
         if !note.isEmpty { o += ["", "### Note", "", note] }

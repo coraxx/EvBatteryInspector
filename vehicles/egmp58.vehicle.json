@@ -5,6 +5,7 @@
   "name": "Hyundai/Kia E-GMP 58/63 kWh",
   "models": "Hyundai Ioniq 5/6 58/63 kWh, Kia EV6 58/63 kWh",
   "status": "community",
+  "chemistry": "nmc",
   "note": {"de": "", "en": ""},
   "nominalOptions": [],
   "scan": {"tx": "7E4", "rx": "7EC", "protocol": "6"},

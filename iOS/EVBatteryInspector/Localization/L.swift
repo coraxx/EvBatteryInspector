@@ -531,10 +531,14 @@ enum L {
     static var flowRegen: String { tr("flow.regen") }
     /// {0} of {1} readings
     static func heatmapAnomalyCount(_ a0: Any, _ a1: Any) -> String { tr("heatmap.anomaly.count", a0, a1) }
-    /// The app keeps each cell's distance from the median for every session, at rest where possible. A cell is listed when it was at least 10 mV below or above the median in at least 3 and at least 60 % of the last 10 sessions. The value is its average distance over those sessions.  One odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less, and is worth watching. It is not a diagnosis; a workshop can check the cell.
-    static var heatmapAnomalyInfo: String { tr("heatmap.anomaly.info") }
+    /// The app keeps each cell's distance from the median for every session, at rest where possible and only between 15 and 90 % charge: near full or empty, healthy cells part too. A cell is listed when it was at least {0} mV below or above the median in at least 3 and at least 60 % of the last 10 sessions. The value is its average distance over those sessions.  The limit depends on the cell type: LFP cells sit very close together over most of the charge, so 10 mV already stands out; other cells (NMC) drift more, so 20 mV. Yellow means worth watching. Red, from twice the limit on average, means clearly and lastingly off.  One odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less. This is not a diagnosis; a workshop can check the cell.
+    static func heatmapAnomalyInfo(_ a0: Any) -> String { tr("heatmap.anomaly.info", a0) }
+    /// Clearly and lastingly off. A workshop can check the cell.
+    static var heatmapAnomalyStrong: String { tr("heatmap.anomaly.strong") }
     /// Stands out in several readings
     static var heatmapAnomalyTitle: String { tr("heatmap.anomaly.title") }
+    /// Worth watching, usually harmless for now.
+    static var heatmapAnomalyWatch: String { tr("heatmap.anomaly.watch") }
     /// Cell {0}
     static func heatmapCell(_ a0: Any) -> String { tr("heatmap.cell", a0) }
     /// Cell values
@@ -901,6 +905,8 @@ enum L {
     static var trendByTempNote: String { tr("trend.byTemp.note") }
     /// By time
     static var trendByTime: String { tr("trend.byTime") }
+    /// distance from the median per session
+    static var trendCellOffset: String { tr("trend.cellOffset") }
     /// Charge
     static var trendCharge: String { tr("trend.charge") }
     /// Delete this vehicle's history? The recordings are kept.

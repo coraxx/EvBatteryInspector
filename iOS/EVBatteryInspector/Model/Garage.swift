@@ -56,34 +56,55 @@ struct CellAnomaly: Hashable {
     let cell: Int               // index, 0 = cell 1
     /// Average distance from the median over the readings looked at, mV.
     let offsetMV: Double
-    /// Readings in which the cell was at least `CellAnomalies.thresholdMV` off, in the same direction.
+    /// Readings in which the cell was at least `limitMV` off, in the same direction.
     let count: Int
     let readings: Int
+    /// The distance that counted as off for this car (`CellAnomalies.limitMV`).
+    let limitMV: Double
+
+    /// Far and lasting: twice the limit on average. Below that the cell is only worth watching.
+    var strong: Bool { abs(offsetMV) >= limitMV * 2 }
 }
 
 enum CellAnomalies {
-    /// A cell counts as off in a reading from this distance to the median.
-    static let thresholdMV = 10.0
+    /// A cell counts as off in a reading from this distance to the median. LFP cells sit very close
+    /// together over most of the charge, so 10 mV already stands out; other cells drift more.
+    static func limitMV(chemistry: String?) -> Double { chemistry == "lfp" ? 10 : 20 }
+    /// Only readings between these charge levels count: near full or empty healthy cells part too.
+    static let socRange = 15.0...90.0
     /// Only the latest readings count, so that a cell that has recovered drops out again.
     static let latest = 10
     static let minReadings = 3
 
     /// The cells that were off in at least 3 and at least 60 % of the latest readings of this car
     /// with the same number of cells, the farthest first.
-    static func find(_ points: [LogPoint], cells: Int) -> [CellAnomaly] {
+    static func find(_ points: [LogPoint], cells: Int, limitMV: Double) -> [CellAnomaly] {
         let readings = points.sorted { $0.date < $1.date }.compactMap(\.cellOffsetsMV).filter { $0.count == cells }.suffix(latest)
         guard cells > 0, readings.count >= minReadings else { return [] }
         var found: [CellAnomaly] = []
         for cell in 0..<cells {
             let offsets = readings.map { $0[cell] }
-            let low = offsets.filter { $0 <= -thresholdMV }.count
-            let high = offsets.filter { $0 >= thresholdMV }.count
+            let low = offsets.filter { $0 <= -limitMV }.count
+            let high = offsets.filter { $0 >= limitMV }.count
             let count = max(low, high)
             guard count >= minReadings, count * 10 >= readings.count * 6 else { continue }
             found.append(CellAnomaly(cell: cell, offsetMV: offsets.reduce(0, +) / Double(offsets.count),
-                                     count: count, readings: readings.count))
+                                     count: count, readings: readings.count, limitMV: limitMV))
         }
         return found.sorted { abs($0.offsetMV) > abs($1.offsetMV) }
+    }
+
+    /// The number of cells in the latest reading that kept the cells' distances, 0 without one.
+    static func cellCount(_ points: [LogPoint]) -> Int {
+        points.filter { $0.cellOffsetsMV != nil }.max { $0.date < $1.date }?.cellOffsetsMV?.count ?? 0
+    }
+
+    /// One cell's distance from the median in every reading with this number of cells, oldest first.
+    static func history(_ points: [LogPoint], cell: Int, cells: Int) -> [(point: LogPoint, offsetMV: Double)] {
+        points.sorted { $0.date < $1.date }.compactMap { p in
+            guard let o = p.cellOffsetsMV, o.count == cells, cell < o.count else { return nil }
+            return (p, o[cell])
+        }
     }
 }
 
@@ -112,7 +133,7 @@ struct SessionSummary {
         if odoStart == nil { odoStart = s.odometerKm }
         if energyStart == nil { energyStart = s.energyRemainingKWh }
         if socStart == nil { socStart = s.socDisplay ?? s.soc }
-        if let median = s.cellMedian {
+        if let median = s.cellMedian, (s.soc ?? s.socDisplay).map(CellAnomalies.socRange.contains) ?? true {
             let offsets = s.cellVoltages.map { ($0 - median) * 1000 }
             if offsets.count != offsetSum.count {
                 // A different number of cells is a different reading; start again.

@@ -46,6 +46,8 @@ class ProfileInfo(
     val sources: List<String>,
     /** Usable capacities to choose from when the car reports no state of health itself. */
     val nominalOptions: List<Double>,
+    /** `lfp`, `nmc` or `nca`, null when the models differ. */
+    val chemistry: String?,
     /** Request and answer address of the battery control unit, used as scan defaults. */
     val scanTx: String,
     val scanRx: String,
@@ -108,6 +110,7 @@ class ProfileInfo(
                 note = def.note[LabelCatalog.language] ?: def.note["en"] ?: "",
                 sources = def.sources,
                 nominalOptions = def.nominalOptions,
+                chemistry = def.chemistry,
                 scanTx = def.scanTx,
                 scanRx = def.scanRx,
                 scanProtocol = def.scanProtocol,
@@ -130,6 +133,8 @@ class ProfileInfo(
         }
 
         fun find(id: String): ProfileInfo = all.firstOrNull { it.id == id } ?: all[0]
+        /** The cell type of a vehicle file, null when unknown or when the file is gone. */
+        fun chemistry(id: String): String? = all.firstOrNull { it.id == id }?.chemistry
     }
 }
 

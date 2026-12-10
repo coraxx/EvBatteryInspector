@@ -44,6 +44,8 @@ struct ProfileInfo: Identifiable {
     let note: String
     /// Usable capacities to choose from when the car reports no state of health itself.
     let nominalOptions: [Double]
+    /// `lfp`, `nmc` or `nca`, nil when the models differ.
+    let chemistry: String?
     /// Request and answer address of the battery control unit, used as scan defaults.
     let scanTx: String
     let scanRx: String
@@ -107,6 +109,7 @@ struct ProfileInfo: Identifiable {
         status = def.status == "experimental" ? .experimental : def.status == "none" ? .none : .community
         note = def.note[LabelCatalog.language] ?? def.note["en"] ?? ""
         nominalOptions = def.nominalOptions
+        chemistry = def.chemistry
         scanTx = def.scan.tx
         scanRx = def.scan.rx
         scanProtocol = def.scan.protocol
@@ -128,6 +131,8 @@ struct ProfileInfo: Identifiable {
     }
 
     static func find(_ id: String) -> ProfileInfo { all.first { $0.id == id } ?? all[0] }
+    /// The cell type of a vehicle file, nil when unknown or when the file is gone.
+    static func chemistry(_ id: String) -> String? { all.first { $0.id == id }?.chemistry }
 }
 
 /// Shared helper: reads identifiers, remembers the ones a car rejects and counts successes.

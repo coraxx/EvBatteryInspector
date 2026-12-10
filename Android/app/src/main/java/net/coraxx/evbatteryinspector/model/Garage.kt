@@ -99,14 +99,24 @@ data class CellAnomaly(
     val cell: Int,              // index, 0 = cell 1
     /** Average distance from the median over the readings looked at, mV. */
     val offsetMV: Double,
-    /** Readings in which the cell was at least [CellAnomalies.THRESHOLD_MV] off, in the same direction. */
+    /** Readings in which the cell was at least [limitMV] off, in the same direction. */
     val count: Int,
     val readings: Int,
-)
+    /** The distance that counted as off for this car ([CellAnomalies.limitMV]). */
+    val limitMV: Double,
+) {
+    /** Far and lasting: twice the limit on average. Below that the cell is only worth watching. */
+    val strong: Boolean get() = abs(offsetMV) >= limitMV * 2
+}
 
 object CellAnomalies {
-    /** A cell counts as off in a reading from this distance to the median. */
-    const val THRESHOLD_MV = 10.0
+    /**
+     * A cell counts as off in a reading from this distance to the median. LFP cells sit very close
+     * together over most of the charge, so 10 mV already stands out; other cells drift more.
+     */
+    fun limitMV(chemistry: String?): Double = if (chemistry == "lfp") 10.0 else 20.0
+    /** Only readings between these charge levels count: near full or empty healthy cells part too. */
+    val SOC_RANGE = 15.0..90.0
     /** Only the latest readings count, so that a cell that has recovered drops out again. */
     const val LATEST = 10
     const val MIN_READINGS = 3
@@ -115,20 +125,31 @@ object CellAnomalies {
      * The cells that were off in at least 3 and at least 60 % of the latest readings of this car
      * with the same number of cells, the farthest first.
      */
-    fun find(points: List<LogPoint>, cells: Int): List<CellAnomaly> {
+    fun find(points: List<LogPoint>, cells: Int, limitMV: Double): List<CellAnomaly> {
         val readings = points.sortedBy { it.date }.mapNotNull { it.cellOffsetsMV }.filter { it.size == cells }.takeLast(LATEST)
         if (cells <= 0 || readings.size < MIN_READINGS) return emptyList()
         val found = mutableListOf<CellAnomaly>()
         for (cell in 0 until cells) {
             val offsets = readings.map { it[cell] }
-            val low = offsets.count { it <= -THRESHOLD_MV }
-            val high = offsets.count { it >= THRESHOLD_MV }
+            val low = offsets.count { it <= -limitMV }
+            val high = offsets.count { it >= limitMV }
             val count = max(low, high)
             if (count < MIN_READINGS || count * 10 < readings.size * 6) continue
-            found += CellAnomaly(cell, offsets.sum() / offsets.size, count, readings.size)
+            found += CellAnomaly(cell, offsets.sum() / offsets.size, count, readings.size, limitMV)
         }
         return found.sortedByDescending { abs(it.offsetMV) }
     }
+
+    /** The number of cells in the latest reading that kept the cells' distances, 0 without one. */
+    fun cellCount(points: List<LogPoint>): Int =
+        points.filter { it.cellOffsetsMV != null }.maxByOrNull { it.date }?.cellOffsetsMV?.size ?: 0
+
+    /** One cell's distance from the median in every reading with this number of cells, oldest first. */
+    fun history(points: List<LogPoint>, cell: Int, cells: Int): List<Pair<LogPoint, Double>> =
+        points.sortedBy { it.date }.mapNotNull { p ->
+            val o = p.cellOffsetsMV ?: return@mapNotNull null
+            if (o.size != cells || cell >= o.size) null else p to o[cell]
+        }
 }
 
 /** Rounds to 0.1, half away from zero like Swift's rounded(). */
@@ -165,7 +186,7 @@ class SessionSummary {
         if (odoStart == null) odoStart = s.odometerKm
         if (energyStart == null) energyStart = s.energyRemainingKWh
         if (socStart == null) socStart = s.socDisplay ?: s.soc
-        s.cellMedian?.let { median ->
+        s.cellMedian?.takeIf { (s.soc ?: s.socDisplay)?.let { it in CellAnomalies.SOC_RANGE } ?: true }?.let { median ->
             val offsets = s.cellVoltages.map { (it - median) * 1000 }
             if (offsets.size != offsetSum.size) {
                 // A different number of cells is a different reading; start again.

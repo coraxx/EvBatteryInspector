@@ -444,7 +444,8 @@ final class AppModel {
     /// Cells of the connected car that stood out in several sessions, the farthest first.
     var cellAnomalies: [CellAnomaly] {
         guard let s = snapshot, let vin = s.vin, !s.cellVoltages.isEmpty else { return [] }
-        return CellAnomalies.find(garage.points(vin), cells: s.cellVoltages.count)
+        return CellAnomalies.find(garage.points(vin), cells: s.cellVoltages.count,
+                                  limitMV: CellAnomalies.limitMV(chemistry: ProfileInfo.chemistry(profileID)))
     }
 
     /// Keeps the long-term view up to date; called now and then so a killed app loses little.

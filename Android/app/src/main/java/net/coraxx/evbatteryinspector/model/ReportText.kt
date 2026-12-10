@@ -16,6 +16,8 @@ data class ReportData(
     var vin: String? = null,
     var profileID: String = "",
     var profileName: String = "",
+    /** The cell type the vehicle file gives, if any. */
+    var chemistry: String? = null,
     var demo: Boolean = false,
     var connection: String = "",
     var ati: String = "",
@@ -85,7 +87,8 @@ data class ReportData(
             return ReportData(
                 car = str("car"), battery = str("battery"), note = str("note"),
                 vin = if (o.isNull("vin")) null else o.getString("vin"),
-                profileID = str("profileID"), profileName = str("profileName"), demo = o.optBoolean("demo"),
+                profileID = str("profileID"), profileName = str("profileName"),
+                chemistry = if (o.isNull("chemistry")) null else o.getString("chemistry"), demo = o.optBoolean("demo"),
                 connection = str("connection"), ati = str("ati"), at1 = str("at1"), sti = str("sti"), stdi = str("stdi"),
                 voltage = str("voltage"), flowControl = o.optBoolean("flowControl"),
                 requests = o.optInt("requests"), answers = o.optInt("answers"), completed = o.optInt("completed"),
@@ -225,6 +228,7 @@ object ReportText {
         o += if (vin != null && vin.length == 17) "- VIN: " + maskedVIN(vin) + " (last 6 characters removed)" else "- VIN: not read"
         o += if (d.profileID == OTHER_ID) "- Vehicle file: none, car not in the list yet"
              else "- Vehicle file: ${d.profileID} (${d.profileName})"
+        d.chemistry?.takeIf { it.isNotEmpty() }?.let { o += "- Cell type (vehicle file): " + clean(it, 10).uppercase() }
         if (d.demo) o += "- Demo: simulated car, not a real vehicle"
         val note = clean(d.note, 1000, multiline = true)
         if (note.isNotEmpty()) o += listOf("", "### Note", "", note)

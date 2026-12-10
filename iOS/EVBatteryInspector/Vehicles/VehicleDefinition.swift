@@ -78,6 +78,8 @@ struct VehicleDefinition: Decodable {
     let status: String
     let note: [String: String]
     let nominalOptions: [Double]
+    /// `lfp`, `nmc` or `nca` when every battery the file covers has that cell type.
+    let chemistry: String?
     let sources: [String]?
     let scan: Scan
     let demo: Demo

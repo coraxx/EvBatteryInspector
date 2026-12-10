@@ -3,6 +3,7 @@
 - Battery: 44 kWh LFP
 - VIN: VR7TEST0000****** (last 6 characters removed)
 - Vehicle file: ec3 (Citroën ë-C3)
+- Cell type (vehicle file): LFP
 
 ### Note
 

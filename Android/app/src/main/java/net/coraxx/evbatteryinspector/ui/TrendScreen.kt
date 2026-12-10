@@ -25,7 +25,10 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -54,10 +57,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.coraxx.evbatteryinspector.app.AppModel
+import net.coraxx.evbatteryinspector.model.CellAnomalies
 import net.coraxx.evbatteryinspector.model.LogPoint
 import net.coraxx.evbatteryinspector.model.PointKind
 import net.coraxx.evbatteryinspector.model.RecordingMeta
 import net.coraxx.evbatteryinspector.model.Vehicle
+import net.coraxx.evbatteryinspector.vehicles.ProfileInfo
 import net.coraxx.evbatteryinspector.model.fmt
 import kotlin.math.abs
 
@@ -144,6 +149,7 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
             }
         }
         item { Tiles(points) }
+        item { CellAnomalyCard(points, ProfileInfo.chemistry(vehicle.profileID)) }
         if (hasKm) {
             item {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -217,6 +223,53 @@ private fun TrendTile(modifier: Modifier, label: String, value: String, note: St
         Text(label, color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
         Text(value, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, maxLines = 1, style = Tabular)
         Text(note, color = Theme.secondary, fontSize = 10.sp, maxLines = 1)
+    }
+}
+
+/**
+ * Cells that stood out in several sessions of this car, and one cell's distance from the median
+ * session by session: was it always a little off, or is it getting worse? Hidden when no cell stands out.
+ */
+@Composable
+private fun CellAnomalyCard(points: List<LogPoint>, chemistry: String?) {
+    val cells = CellAnomalies.cellCount(points)
+    val limit = CellAnomalies.limitMV(chemistry)
+    val anomalies = CellAnomalies.find(points, cells, limit)
+    val first = anomalies.firstOrNull() ?: return
+    var selected by remember { mutableStateOf<Int?>(null) }
+    val cell = selected?.takeIf { s -> anomalies.any { it.cell == s } } ?: first.cell
+    val history = CellAnomalies.history(points, cell, cells)
+    Card {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Warning, null, tint = anomalies.tone, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(L.heatmapAnomalyTitle, fontWeight = FontWeight.SemiBold)
+                InfoButton(L.heatmapAnomalyInfo(fmt(limit, 0)))
+            }
+            for (a in anomalies.take(5)) {
+                Row(Modifier.fillMaxWidth().clickable { selected = a.cell }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (a.cell == cell) Icons.Filled.RadioButtonChecked else Icons.Filled.RadioButtonUnchecked, null,
+                        tint = if (a.cell == cell) Theme.accent else Theme.secondary, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(L.heatmapCell(a.cell + 1))
+                    Spacer(Modifier.weight(1f))
+                    Text((if (a.offsetMV > 0) "+" else "−") + fmt(abs(a.offsetMV), 0, "mV"),
+                        fontWeight = FontWeight.SemiBold, style = Tabular, color = if (a.offsetMV < 0) Theme.low else Theme.high)
+                    Spacer(Modifier.width(8.dp))
+                    Text(L.heatmapAnomalyCount(a.count, a.readings), style = MaterialTheme.typography.bodySmall, color = Theme.secondary)
+                }
+            }
+            Text(if (anomalies.any { it.strong }) L.heatmapAnomalyStrong else L.heatmapAnomalyWatch,
+                style = MaterialTheme.typography.bodySmall, color = Theme.secondary)
+            Text("${L.heatmapCell(cell + 1)} · ${L.trendCellOffset}", color = Theme.secondary,
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+            LineChart(
+                history.map { (p, o) -> p.date / 86_400_000.0 to o }, Theme.accent, height = 150.dp, dots = true, dotRadius = 3.dp,
+                xLabel = { x -> shortDate((x * 86_400_000).toLong()) }, zeroLine = true, guides = listOf(-limit, limit),
+                dotColor = { if (abs(it) >= limit * 2) Theme.hot else if (abs(it) >= limit) Theme.yellow else Theme.accent },
+            )
+        }
     }
 }
 

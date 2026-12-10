@@ -51,6 +51,10 @@ fun LineChart(
     zeroLine: Boolean = false,
     /** A second series to compare with, drawn as a dashed grey line behind the first on the same axes. */
     compare: List<Pair<Double, Double>> = emptyList(),
+    /** Dashed yellow lines at these y values, always within the range (limits). */
+    guides: List<Double> = emptyList(),
+    /** Draws each dot in this colour instead of [color] (dots outside the limits). */
+    dotColor: ((Double) -> Color)? = null,
 ) {
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(color = Theme.secondary, fontSize = 10.sp, fontFeatureSettings = "tnum")
@@ -69,7 +73,7 @@ fun LineChart(
     Canvas(modifier.fillMaxWidth().height(height).then(pickModifier)) {
         if (points.isEmpty()) return@Canvas
         val xs = points.map { it.first } + compare.map { it.first }
-        val ys = points.map { it.second } + compare.map { it.second }
+        val ys = points.map { it.second } + compare.map { it.second } + guides
         var x0 = xs.min()
         var x1 = xs.max()
         if (x1 - x0 < 1e-9) { x0 -= 1; x1 += 1 }
@@ -104,6 +108,10 @@ fun LineChart(
             }
         }
 
+        for (g in guides) {
+            drawLine(Theme.yellow.copy(alpha = 0.6f), Offset(left, py(g)), Offset(left + w, py(g)), 1.dp.toPx(),
+                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
+        }
         if (compare.size > 1) {
             val path = Path()
             compare.forEachIndexed { i, (x, y) -> if (i == 0) path.moveTo(px(x), py(y)) else path.lineTo(px(x), py(y)) }
@@ -122,7 +130,7 @@ fun LineChart(
             drawPath(path, color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
         if (dots || !line) {
-            for ((x, y) in points) drawCircle(color, dotRadius.toPx(), Offset(px(x), py(y)))
+            for ((x, y) in points) drawCircle(dotColor?.invoke(y) ?: color, dotRadius.toPx(), Offset(px(x), py(y)))
         }
         if (zeroLine && y0 < 0 && y1 > 0) {
             drawLine(Theme.secondary.copy(alpha = 0.5f), Offset(left, py(0.0)), Offset(left + w, py(0.0)), 1f)

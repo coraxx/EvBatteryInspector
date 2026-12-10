@@ -12,6 +12,7 @@ enum ReportRunner {
         var d = ReportData()
         d.profileID = info.id
         d.profileName = info.name
+        d.chemistry = info.chemistry
         d.demo = demo
         d.connection = connection
         d.app = appVersion + " · iOS " + UIDevice.current.systemVersion

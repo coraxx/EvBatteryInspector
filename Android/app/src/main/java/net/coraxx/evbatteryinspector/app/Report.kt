@@ -30,7 +30,7 @@ object ReportRunner {
         demo: Boolean, appVersion: String, step: (String) -> Unit,
     ): ReportData {
         val d = ReportData(
-            profileID = info.id, profileName = info.name, demo = demo, connection = connection,
+            profileID = info.id, profileName = info.name, chemistry = info.chemistry, demo = demo, connection = connection,
             app = "$appVersion · Android ${Build.VERSION.RELEASE}",
         )
         client.stats = ElmClient.Stats()

@@ -98,6 +98,7 @@ struct TrendView: View {
             }
         }
         tiles(points)
+        CellAnomalyCard(points: points, chemistry: ProfileInfo.chemistry(vehicle.profileID))
         if hasKm {
             Picker(L.trendAxis, selection: $byTime) {
                 Text(L.trendByKm).tag(false)
@@ -162,6 +163,82 @@ private struct Tile: View {
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+/// Cells that stood out in several sessions of this car, and one cell's distance from the median
+/// session by session: was it always a little off, or is it getting worse? Hidden when no cell stands out.
+private struct CellAnomalyCard: View {
+    let points: [LogPoint]
+    let chemistry: String?
+    @State private var selected: Int?
+
+    var body: some View {
+        let cells = CellAnomalies.cellCount(points)
+        let limit = CellAnomalies.limitMV(chemistry: chemistry)
+        let anomalies = CellAnomalies.find(points, cells: cells, limitMV: limit)
+        if let first = anomalies.first {
+            let cell = anomalies.contains { $0.cell == selected } ? selected ?? first.cell : first.cell
+            let history = CellAnomalies.history(points, cell: cell, cells: cells)
+            let values = history.map(\.offsetMV)
+            let low = min(values.min() ?? 0, -limit) - 3
+            let high = max(values.max() ?? 0, limit) + 3
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(anomalies.tone)
+                        Text(L.heatmapAnomalyTitle).font(.subheadline.weight(.semibold))
+                        InfoButton(text: L.heatmapAnomalyInfo(fmt(limit, 0)))
+                    }
+                    ForEach(anomalies.prefix(5), id: \.cell) { a in
+                        Button {
+                            selected = a.cell
+                        } label: {
+                            HStack {
+                                Image(systemName: a.cell == cell ? "largecircle.fill.circle" : "circle")
+                                    .font(.caption).foregroundStyle(a.cell == cell ? Theme.accent : .secondary)
+                                Text(L.heatmapCell(a.cell + 1)).font(.subheadline)
+                                Spacer()
+                                Text(verbatim: (a.offsetMV > 0 ? "+" : "−") + fmt(abs(a.offsetMV), 0, "mV"))
+                                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                    .foregroundStyle(a.offsetMV < 0 ? Theme.low : Theme.high)
+                                Text(L.heatmapAnomalyCount(a.count, a.readings)).font(.caption).foregroundStyle(.secondary)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Text(anomalies.contains(where: \.strong) ? L.heatmapAnomalyStrong : L.heatmapAnomalyWatch)
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: "\(L.heatmapCell(cell + 1)) · \(L.trendCellOffset)")
+                        .font(.caption).foregroundStyle(.secondary).padding(.top, 4)
+                    Chart {
+                        RuleMark(y: .value("mV", limit)).foregroundStyle(Theme.watch.opacity(0.6))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                        RuleMark(y: .value("mV", -limit)).foregroundStyle(Theme.watch.opacity(0.6))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                        RuleMark(y: .value("mV", 0)).foregroundStyle(.white.opacity(0.25))
+                        ForEach(history, id: \.point.id) { h in
+                            LineMark(x: .value(L.commonDate, h.point.date), y: .value("mV", h.offsetMV))
+                                .interpolationMethod(.monotone)
+                                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                                .foregroundStyle(Theme.accent)
+                            PointMark(x: .value(L.commonDate, h.point.date), y: .value("mV", h.offsetMV))
+                                .symbolSize(28)
+                                .foregroundStyle(abs(h.offsetMV) >= limit * 2 ? Theme.hot : abs(h.offsetMV) >= limit ? Theme.watch : Theme.accent)
+                        }
+                    }
+                    .chartYScale(domain: low...high)
+                    .chartYAxis {
+                        AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) {
+                            AxisGridLine().foregroundStyle(.white.opacity(0.08))
+                            AxisValueLabel()
+                        }
+                    }
+                    .frame(height: 150)
+                }
+            }
+        }
     }
 }
 

@@ -27,6 +27,8 @@ enum Theme {
     static let neutral = Color(red: 0.24, green: 0.26, blue: 0.31)
     static let cool = Color(red: 0.16, green: 0.62, blue: 0.72)
     static let hot = Color(red: 0.96, green: 0.33, blue: 0.30)
+    /// Worth watching, not yet a problem.
+    static let watch = Color(red: 1.0, green: 0.84, blue: 0.04)
 }
 
 /// The tabs, in the order of the tab bar. The raw value is the tab's selection value.
