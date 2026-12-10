@@ -79,6 +79,7 @@ struct RootView: View {
                 ConnectionView()
             }
         }
+        .tabViewStyle(.sidebarAdaptable)
         .fullScreenCover(isPresented: $model.showTour, onDismiss: { model.tourSeen = true }) {
             TourView(showOverview: { tab = AppTab.overview.rawValue })
         }
@@ -94,6 +95,19 @@ struct Card<Content: View>: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+/// Window widths from which a screen shows its iPad layout: cards side by side instead of one
+/// column. Phones never reach it; an iPad in Slide Over or a narrow Split View stays below it.
+enum Layout {
+    static let wide: CGFloat = 700
+}
+
+extension View {
+    /// Writes the view's width into `width`, for layouts that change with the window size.
+    func readWidth(_ width: Binding<CGFloat>) -> some View {
+        onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width.wrappedValue = $0 }
     }
 }
 

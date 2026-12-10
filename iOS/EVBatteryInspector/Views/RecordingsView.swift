@@ -9,96 +9,159 @@ struct RecordingsView: View {
     @State private var selecting = false
     @State private var selection = Set<String>()
     @State private var confirmDelete = false
+    @State private var width: CGFloat = 0
+    /// iPad: what the right-hand pane shows.
+    @State private var pane = Pane.history
+
+    private enum Pane: Hashable {
+        case history
+        case recording(String)
+    }
+
+    private var wide: Bool { width >= Layout.wide }
 
     var body: some View {
-        NavigationStack {
-            List(selection: $selection) {
-                if !selecting {
-                    Section(L.recCurrent) {
-                        NavigationLink {
-                            HistoryView()
-                        } label: {
-                            Label(model.history.isEmpty ? L.commonNoData : L.recSinceStart,
-                                  systemImage: "chart.xyaxis.line")
-                        }
-                    }
-                    .listRowBackground(Theme.card)
+        Group {
+            if wide {
+                // iPad: the list on the left, the chosen recording (at first the running session) on the right.
+                // Two panes of its own rather than a NavigationSplitView, which loses its list column
+                // when the app's sidebar is shown.
+                HStack(spacing: 0) {
+                    NavigationStack { list }
+                        .frame(width: min(380, width * 0.36))
+                    Divider()
+                    NavigationStack { detail }
+                        .id(pane)
                 }
+            } else {
+                NavigationStack { list }
+            }
+        }
+        .readWidth($width)
+    }
 
-                Section {
-                    if model.recordings.recordings.isEmpty {
-                        Text(L.recEmpty)
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    ForEach(model.recordings.recordings) { meta in
-                        NavigationLink {
-                            PlaybackView(meta: meta)
-                        } label: {
-                            RecordingRow(meta: meta)
-                        }
-                        .tag(meta.id)
-                        .swipeActions(edge: .trailing) {
-                            Button(L.commonDelete, systemImage: "trash", role: .destructive) { model.recordings.delete(meta) }
-                                .tint(.red)
-                        }
-                        .swipeActions(edge: .leading) {
-                            Button(L.commonShare, systemImage: "square.and.arrow.up") {
-                                if let url = model.recordings.exportURL(meta) { share = SharedFiles(urls: [url]) }
-                            }
-                            .tint(Theme.low)
-                        }
-                    }
-                } header: {
-                    HStack {
-                        Text(L.recSaved)
-                        Spacer()
-                        InfoButton(text: L.recSavedInfo).textCase(nil)
+    @ViewBuilder
+    private var detail: some View {
+        if case .recording(let id) = pane, let meta = model.recordings.recordings.first(where: { $0.id == id }) {
+            PlaybackView(meta: meta)
+        } else {
+            HistoryView()
+        }
+    }
+
+    /// A row that opens `target`: on the phone it pushes, on the iPad it fills the right-hand pane.
+    @ViewBuilder
+    private func opener<Label: View, Destination: View>(_ target: Pane, @ViewBuilder label: () -> Label,
+                                                          @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        if !wide {
+            NavigationLink(destination: destination, label: label)
+        } else if selecting {
+            label()
+        } else {
+            Button { pane = target } label: {
+                label().frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(pane == target ? Theme.neutral : Theme.card)
+        }
+    }
+
+    private var list: some View {
+        // Bound only while selecting: on the iPad a bound selection takes the tap that should open a recording.
+        List(selection: selecting ? $selection : nil) {
+            if !selecting {
+                Section(L.recCurrent) {
+                    opener(.history) {
+                        Label(model.history.isEmpty ? L.commonNoData : L.recSinceStart,
+                              systemImage: "chart.xyaxis.line")
+                    } destination: {
+                        HistoryView()
                     }
                 }
                 .listRowBackground(Theme.card)
             }
-            .environment(\.editMode, .constant(selecting ? .active : .inactive))
-            .scrollContentBackground(.hidden)
-            .background(Theme.background)
-            .readableWidth()
-            .navigationTitle(selecting ? L.recSelected(selection.count) : L.recTitle)
-            .toolbar {
-                if !model.recordings.recordings.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(selecting ? L.commonDone : L.commonSelect) {
-                            selecting.toggle()
-                            selection = []
+
+            Section {
+                if model.recordings.recordings.isEmpty {
+                    Text(L.recEmpty)
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                ForEach(model.recordings.recordings) { meta in
+                    opener(.recording(meta.id)) {
+                        RecordingRow(meta: meta)
+                    } destination: {
+                        PlaybackView(meta: meta)
+                    }
+                    .tag(meta.id)
+                    .swipeActions(edge: .trailing) {
+                        Button(L.commonDelete, systemImage: "trash", role: .destructive) { model.recordings.delete(meta) }
+                            .tint(.red)
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button(L.commonShare, systemImage: "square.and.arrow.up") {
+                            if let url = model.recordings.exportURL(meta) { share = SharedFiles(urls: [url]) }
                         }
+                        .tint(Theme.low)
                     }
                 }
-                if selecting {
+            } header: {
+                HStack {
+                    Text(L.recSaved)
+                    Spacer()
+                    InfoButton(text: L.recSavedInfo).textCase(nil)
+                }
+            }
+            .listRowBackground(Theme.card)
+        }
+        .environment(\.editMode, .constant(selecting ? .active : .inactive))
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
+        .readableWidth()
+        .navigationTitle(selecting ? L.recSelected(selection.count) : L.recTitle)
+        .toolbar {
+            // In the iPad's list pane the right end of the bar lies under the floating tab bar,
+            // so there the buttons go to the left and "Select all" to the bottom bar.
+            if !model.recordings.recordings.isEmpty {
+                ToolbarItem(placement: wide ? .topBarLeading : .topBarTrailing) {
+                    Button(selecting ? L.commonDone : L.commonSelect) {
+                        selecting.toggle()
+                        selection = []
+                    }
+                }
+            }
+            if selecting {
+                if !wide {
                     ToolbarItem(placement: .topBarLeading) {
                         Button(L.commonSelectAll) { selection = Set(model.recordings.recordings.map(\.id)) }
                     }
-                    ToolbarItemGroup(placement: .bottomBar) {
-                        Button(L.commonShare, systemImage: "square.and.arrow.up") {
-                            let urls = selected.compactMap { model.recordings.exportURL($0) }
-                            if !urls.isEmpty { share = SharedFiles(urls: urls) }
-                        }
-                        .disabled(selection.isEmpty)
+                }
+                ToolbarItemGroup(placement: .bottomBar) {
+                    if wide {
+                        Button(L.commonSelectAll) { selection = Set(model.recordings.recordings.map(\.id)) }
                         Spacer()
-                        Button(L.commonDelete, systemImage: "trash", role: .destructive) { confirmDelete = true }
-                            .tint(.red)
-                            .disabled(selection.isEmpty)
                     }
+                    Button(L.commonShare, systemImage: "square.and.arrow.up") {
+                        let urls = selected.compactMap { model.recordings.exportURL($0) }
+                        if !urls.isEmpty { share = SharedFiles(urls: urls) }
+                    }
+                    .disabled(selection.isEmpty)
+                    Spacer()
+                    Button(L.commonDelete, systemImage: "trash", role: .destructive) { confirmDelete = true }
+                        .tint(.red)
+                        .disabled(selection.isEmpty)
                 }
             }
-            .toolbar(selecting ? .hidden : .automatic, for: .tabBar)
-            .confirmationDialog(L.recDeleteMany(selection.count), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(L.commonDelete, role: .destructive) {
-                    for meta in selected { model.recordings.delete(meta) }
-                    selection = []
-                    selecting = false
-                }
-                Button(L.commonCancel, role: .cancel) {}
-            }
-            .sheet(item: $share) { ShareSheet(urls: $0.urls) }
         }
+        .toolbar(selecting ? .hidden : .automatic, for: .tabBar)
+        .confirmationDialog(L.recDeleteMany(selection.count), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(L.commonDelete, role: .destructive) {
+                for meta in selected { model.recordings.delete(meta) }
+                selection = []
+                selecting = false
+            }
+            Button(L.commonCancel, role: .cancel) {}
+        }
+        .sheet(item: $share) { ShareSheet(urls: $0.urls) }
     }
 
     private var selected: [RecordingMeta] {
@@ -150,6 +213,7 @@ private struct RecordingRow: View {
 struct PlaybackView: View {
     let meta: RecordingMeta
     @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var snapshots: [BatterySnapshot] = []
     @State private var loaded = false
     @State private var position = 0.0
@@ -190,7 +254,7 @@ struct PlaybackView: View {
         .background(Theme.background)
         .navigationTitle(meta.start.formatted(date: .abbreviated, time: .shortened))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
+        .toolbar(sizeClass == .compact ? .hidden : .automatic, for: .tabBar)
         .toolbar {
             Button(L.commonShare, systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
         }

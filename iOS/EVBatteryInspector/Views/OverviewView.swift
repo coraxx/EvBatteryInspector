@@ -3,6 +3,7 @@ import SwiftUI
 struct OverviewView: View {
     @Environment(AppModel.self) private var model
     var showConnection: () -> Void
+    @State private var width: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -10,31 +11,46 @@ struct OverviewView: View {
                 VStack(spacing: 14) {
                     StatusBar(showConnection: showConnection)
                     if let s = model.snapshot {
-                        HeroCard(snapshot: s)
-                        if model.isConnected, model.chargeModeSince != nil {
-                            ChargeModeCard()
+                        if width >= Layout.wide {
+                            // iPad: the numbers on the left, the cells beside them.
+                            HStack(alignment: .top, spacing: 14) {
+                                VStack(spacing: 14) { cards(s) }
+                                    .frame(width: max(340, min(460, (width - 46) * 0.42)))
+                                HeatmapCard(snapshot: s)
+                            }
+                        } else {
+                            cards(s)
+                            HeatmapCard(snapshot: s)
                         }
-                        if let charge = model.charge {
-                            ChargeCard(session: charge, live: true, fallbackCapacity: model.nominalKWh,
-                                       target: model.chargeModeSince != nil ? model.chargeTarget : nil)
-                        }
-                        if model.isConnected, model.chargeModeSince == nil {
-                            ChargeModeCard()
-                        }
-                        StatRow(snapshot: s)
-                        HeatmapCard(snapshot: s)
                     } else if model.isConnected, model.profileInfo.adapterOnly {
-                        OtherCarCard()
+                        OtherCarCard().frame(maxWidth: 560)
                     } else {
-                        EmptyState(showConnection: showConnection)
+                        EmptyState(showConnection: showConnection).frame(maxWidth: 560)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .readWidth($width)
             .background(Theme.background)
             .navigationTitle(L.overviewTitle)
         }
+    }
+
+    @ViewBuilder
+    private func cards(_ s: BatterySnapshot) -> some View {
+        HeroCard(snapshot: s)
+        if model.isConnected, model.chargeModeSince != nil {
+            ChargeModeCard()
+        }
+        if let charge = model.charge {
+            ChargeCard(session: charge, live: true, fallbackCapacity: model.nominalKWh,
+                       target: model.chargeModeSince != nil ? model.chargeTarget : nil)
+        }
+        if model.isConnected, model.chargeModeSince == nil {
+            ChargeModeCard()
+        }
+        StatRow(snapshot: s)
     }
 }
 

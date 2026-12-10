@@ -10,6 +10,7 @@ struct TrendView: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var confirmDelete = false
+    @State private var width: CGFloat = 0
 
     private var vehicle: Vehicle? {
         let cars = model.garage.vehicles
@@ -34,11 +35,13 @@ struct TrendView: View {
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 12)
                         }
+                        .frame(maxWidth: 560)
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .readWidth($width)
             .background(Theme.background)
             .navigationTitle(L.trendTitle)
             .toolbar {
@@ -102,11 +105,15 @@ struct TrendView: View {
             }
             .pickerStyle(.segmented)
         }
-        TrendChart(title: L.valueCapacity, unit: "kWh", digits: 1, color: Theme.accent, points: points, overTime: overTime) { $0.capacityKWh }
-        TrendChart(title: "SOH", unit: "%", digits: 0, color: Theme.low, points: points, overTime: overTime, stepped: true) { $0.soh }
-        ConsumptionChart(points: points)
-        TrendChart(title: L.valueCellDelta, unit: "mV", digits: 0, color: Theme.high, points: points, overTime: overTime) { $0.cellDeltaMV }
-        TrendChart(title: L.valueFullCycles, unit: "", digits: 0, color: Theme.cool, points: points, overTime: overTime, stepped: true) { $0.cycles }
+        // One column on the phone, two on a wide window (iPad).
+        let column = GridItem(.flexible(), spacing: 14, alignment: .top)
+        LazyVGrid(columns: width >= Layout.wide ? [column, column] : [column], spacing: 14) {
+            TrendChart(title: L.valueCapacity, unit: "kWh", digits: 1, color: Theme.accent, points: points, overTime: overTime) { $0.capacityKWh }
+            TrendChart(title: "SOH", unit: "%", digits: 0, color: Theme.low, points: points, overTime: overTime, stepped: true) { $0.soh }
+            ConsumptionChart(points: points)
+            TrendChart(title: L.valueCellDelta, unit: "mV", digits: 0, color: Theme.high, points: points, overTime: overTime) { $0.cellDeltaMV }
+            TrendChart(title: L.valueFullCycles, unit: "", digits: 0, color: Theme.cool, points: points, overTime: overTime, stepped: true) { $0.cycles }
+        }
         NavigationLink {
             PointListView(vehicle: vehicle)
         } label: {

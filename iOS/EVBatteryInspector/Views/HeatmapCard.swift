@@ -19,6 +19,7 @@ struct HeatmapCard: View {
     var pins: HeatmapPins? = nil
     @State private var mode: HeatmapMode = .voltage
     @State private var selected: Int?
+    @State private var gridWidth: CGFloat = 0
     /// Voltage cells show their distance from the median in mV instead of their own voltage.
     @AppStorage("heatmapShowsDelta") private var showsDelta = false
 
@@ -68,7 +69,7 @@ struct HeatmapCard: View {
                     Text(L.heatmapNone)
                         .font(.subheadline).foregroundStyle(.secondary)
                 } else {
-                    grid
+                    grid.readWidth($gridWidth)
                     legend
                     if let i = selected, i < values.count { selection(i) }
                 }
@@ -84,7 +85,7 @@ struct HeatmapCard: View {
     private var grid: some View {
         let scale = HeatmapScale(values: values, mode: activeMode, pins: pins)
         let median = median
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: values.count > 40 ? 9 : 6)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: columnCount)
         return LazyVGrid(columns: columns, spacing: 4) {
             ForEach(Array(values.enumerated()), id: \.offset) { index, value in
                 Button {
@@ -109,6 +110,16 @@ struct HeatmapCard: View {
                 .accessibilityLabel(Text(verbatim: "\(name(index)), \(long(value))"))
             }
         }
+    }
+
+    /// 9 or 6 columns as on the phone; a wider card (iPad) gets more, about 58 pt each, spread
+    /// so the rows come out even.
+    private var columnCount: Int {
+        let phone = values.count > 40 ? 9 : 6
+        guard gridWidth >= 500, !values.isEmpty else { return phone }
+        let most = max(phone, Int(gridWidth / 58))
+        let rows = (values.count + most - 1) / most
+        return max(phone, (values.count + rows - 1) / rows)
     }
 
     private var legend: some View {
