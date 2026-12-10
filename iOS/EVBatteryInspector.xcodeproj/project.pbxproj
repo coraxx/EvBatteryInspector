@@ -213,7 +213,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.12.1;
+				MARKETING_VERSION = 2026.12.2;
 				PRODUCT_BUNDLE_IDENTIFIER = net.coraxx.EVBatteryInspector;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -288,7 +288,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.12.1;
+				MARKETING_VERSION = 2026.12.2;
 				PRODUCT_BUNDLE_IDENTIFIER = net.coraxx.EVBatteryInspector;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
