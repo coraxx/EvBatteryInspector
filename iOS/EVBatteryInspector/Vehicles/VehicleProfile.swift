@@ -58,6 +58,8 @@ struct ProfileInfo: Identifiable {
     /// The first value the file reads on every cycle; the "Other car" report tries it to see
     /// whether the file fits the car.
     let probe: Probe?
+    /// Every identifier the file reads, in its order; the guided "Other car" test tries them all.
+    let reads: [Probe]
     let make: @MainActor (_ nominalKWh: Double?) -> VehicleProfile
 
     /// Every vehicle file bundled with the app (vehicles/*.vehicle.json), Smart Car first.
@@ -93,10 +95,11 @@ struct ProfileInfo: Identifiable {
 
     init(_ def: VehicleDefinition) {
         id = def.id
-        probe = def.engine != "uds" ? nil : (def.poll ?? []).lazy.compactMap { step -> Probe? in
+        reads = def.engine != "uds" ? [] : (def.poll ?? []).compactMap { step -> Probe? in
             guard let hex = step.did, let did = UInt16(hex, radix: 16), let u = def.units?[step.unit] else { return nil }
             return Probe(unit: step.unit, protocol: u.protocol, tx: u.tx, rx: u.rx, did: did)
-        }.first
+        }
+        probe = reads.first
         adapterOnly = def.engine == "none"
         // The "Other car" entry is part of the app, so its name follows the app language.
         name = adapterOnly ? L.profileOtherName : def.name

@@ -6,6 +6,10 @@ struct ReportView: View {
     @State private var car = ""
     @State private var battery = ""
     @State private var note = ""
+    @State private var thorough = false
+    /// Seconds left before the "rolling" reading starts.
+    @State private var countdown: Int?
+    @State private var rolled = 0
 
     var body: some View {
         List {
@@ -56,6 +60,10 @@ struct ReportView: View {
                 }
                 .listRowBackground(Theme.card)
 
+                if !model.profileInfo.listenOnly {
+                    situations(report)
+                }
+
                 Section {
                     NavigationLink {
                         ReportPreview(data: current(report))
@@ -71,6 +79,106 @@ struct ReportView: View {
         .readableWidth()
         .navigationTitle(L.reportTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.success, trigger: rolled)
+    }
+
+    /// The guided test: the same reading in a few everyday situations.
+    @ViewBuilder
+    private func situations(_ report: ReportData) -> some View {
+        let started = report.situations.contains { $0.id == "parked" }
+        Section {
+            if model.profileInfo.adapterOnly {
+                Toggle(isOn: $thorough) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L.situationThorough)
+                        Text(L.situationThoroughHint).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                .disabled(model.reportRunning)
+            }
+            ForEach(ReportSituation.order, id: \.self) { id in
+                let done = report.situations.contains { $0.id == id }
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: done ? "checkmark.circle.fill" : Self.situationIcon(id))
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 26)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Self.situationTitle(id))
+                        if model.situationRunning == id {
+                            HStack(spacing: 6) {
+                                ProgressView().controlSize(.small)
+                                Text(model.reportStep)
+                            }
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        } else if id == "rolling", let countdown {
+                            Text(L.situationRollIn(countdown)).font(.footnote).foregroundStyle(.orange)
+                        } else {
+                            Text(Self.situationHow(id)).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if model.situationRunning == id, id == "parked", thorough, model.profileInfo.adapterOnly {
+                        Button(L.situationStop) { model.situationStop = true }
+                            .buttonStyle(.bordered)
+                            .disabled(model.situationStop)
+                    } else {
+                        Button(done ? L.situationAgain : L.situationRead) { read(id) }
+                            .buttonStyle(.bordered)
+                            .disabled(model.reportRunning || countdown != nil || !model.isConnected
+                                      || (id != "parked" && !started))
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        } header: {
+            Text(L.situationTitle)
+        } footer: {
+            HintFooter(hint: L.situationHint, info: L.situationInfo)
+        }
+        .listRowBackground(Theme.card)
+    }
+
+    private func read(_ id: String) {
+        Task {
+            if id == "rolling" {
+                // Time to put the phone away and start rolling; a vibration says when it is done.
+                for left in stride(from: 5, through: 1, by: -1) {
+                    countdown = left
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                }
+                countdown = nil
+            }
+            await model.readSituation(id, thorough: thorough)
+            if id == "rolling" { rolled += 1 }
+        }
+    }
+
+    static func situationIcon(_ id: String) -> String {
+        switch id {
+        case "heater": "heater.vertical"
+        case "charging": "bolt.car"
+        case "rolling": "car.rear.road.lane"
+        default: "parkingsign.circle"
+        }
+    }
+
+    static func situationTitle(_ id: String) -> String {
+        switch id {
+        case "heater": L.situationHeater
+        case "charging": L.situationCharging
+        case "rolling": L.situationRolling
+        default: L.situationParked
+        }
+    }
+
+    static func situationHow(_ id: String) -> String {
+        switch id {
+        case "heater": L.situationHeaterHow
+        case "charging": L.situationChargingHow
+        case "rolling": L.situationRollingHow
+        default: L.situationParkedHow
+        }
     }
 
     /// For a car without a vehicle file the report is only useful with the car's name.

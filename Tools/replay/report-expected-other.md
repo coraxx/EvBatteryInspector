@@ -41,5 +41,38 @@
 ## Vehicle file test
 - Result: skipped, no vehicle file for this car yet
 
+## Situations
+- Read: Parked, ignition on; Heater or A/C on; Rolling
+- Search: quick: the identifiers the vehicle files read, standard OBD-II values
+- Identifiers that answered: 5
+
+Bytes that changed, counted from 0 after the echoed request:
+
+| Request | Bytes | Parked | Heater | Rolling |
+|---|---|---|---|---|
+| 7E0 010D | 0 | 00 | 00 | 05 |
+| 7E0 0142 | 1 | 98 | 20 | 20 |
+| 6A2 22D498 | 1 | 54 | 50 | 50 |
+| 18DA44F1 22D40F | 0 | 00 | 01 | 01 |
+| 18DA44F1 22D40F | 2–12 | 2233445566778899… | DDCCBBAA99887766… | DDCCBBAA99887766… |
+| 6A2 22D4B0 | 0 | 01 | 11 | – |
+| 6A2 22D4B0 | 2 | 03 | 13 | – |
+| 6A2 22D4B0 | 4 | 05 | 15 | – |
+| 6A2 22D4B0 | 6 | 07 | 17 | – |
+
+1 more changed byte ranges left out to keep the report small.
+
+<details><summary>Answers in the first situation they were read (5)</summary>
+
+```
+7E0 010D: 00
+7E0 0142: 3A98
+6A2 22D498: 0154
+18DA44F1 22D40F: 00112233445566778899AABBCCDDEEFF00
+6A2 22D4B0: 0102030405060708090A
+```
+
+</details>
+
 ---
 EV Battery Inspector 1.8 (31) · iOS 26.2 · report format 1

@@ -33,5 +33,11 @@
     {"tx": "18DA44F1", "rx": "18DAF144", "name": "OBC", "part": "", "supplier": ""}
   ],
   "fileChecks": [["ec3", "battery 6A2 D498: answers (2 bytes)"], ["meb", "battery 17FC007B 1E3B: timeout"]],
+  "situations": [
+    {"id": "parked", "values": null, "answers": [["7E0 010D", "00"], ["7E0 0142", "3A98"], ["6A2 22D498", "0154"], ["6A2 22F190", "4B4E415445535430303030363534333231"], ["18DA44F1 22D40F", "00112233445566778899AABBCCDDEEFF00"], ["6A2 22D4A0", "0A0B363534333231"], ["6A2 22D4B0", "0102030405060708090A"]]},
+    {"id": "heater", "values": null, "answers": [["7E0 010D", "00"], ["7E0 0142", "3A20"], ["6A2 22D498", "0150"], ["6A2 22F190", "4B4E415445535430303030363534333231"], ["18DA44F1 22D40F", "0111DDCCBBAA99887766554433DDEEFF00"], ["6A2 22D4A0", "0A0C363534333231"], ["6A2 22D4B0", "1102130415061708190A"]]},
+    {"id": "rolling", "values": null, "answers": [["7E0 010D", "05"], ["7E0 0142", "3A20"], ["6A2 22D498", "0150"], ["18DA44F1 22D40F", "0111DDCCBBAA99887766554433DDEEFF00"]]}
+  ],
+  "situationSearch": "quick: the identifiers the vehicle files read, standard OBD-II values",
   "app": "1.8 (31) · iOS 26.2"
 }

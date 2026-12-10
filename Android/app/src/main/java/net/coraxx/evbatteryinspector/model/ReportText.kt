@@ -39,6 +39,10 @@ data class ReportData(
     var units: List<ReportUnit> = emptyList(),
     /** "Other car": [vehicle file id, result] of one read with each vehicle file's battery unit. */
     var fileChecks: List<List<String>> = emptyList(),
+    /** The guided test: the same values read in several situations, in [ReportSituation.ORDER]. */
+    var situations: List<ReportSituation> = emptyList(),
+    /** "Other car": how the identifiers for the guided test were found, in English. */
+    var situationSearch: String = "",
     var app: String = "",
 ) {
     val averageMs: Int? get() = if (completed > 0) milliseconds / completed else null
@@ -89,19 +93,7 @@ data class ReportData(
                 problems = list(o.optJSONArray("problems")),
                 obdProtocol = str("obdProtocol"), obdLines = list(o.optJSONArray("obdLines")),
                 profileError = if (o.isNull("profileError")) null else o.getString("profileError"),
-                values = o.optJSONObject("values")?.let { v ->
-                    fun num(key: String) = if (v.isNull(key)) null else v.getDouble(key)
-                    val extras = v.optJSONArray("extras")
-                    ReportValues(
-                        soc = num("soc"), socDisplay = num("socDisplay"), soh = num("soh"),
-                        sohEstimate = v.optBoolean("sohEstimate"), packVoltage = num("packVoltage"), current = num("current"),
-                        cells = v.optInt("cells"), cellMin = num("cellMin"), cellMax = num("cellMax"),
-                        temps = v.optInt("temps"), tempMin = num("tempMin"), tempMax = num("tempMax"),
-                        capacityKWh = num("capacityKWh"), energyKWh = num("energyKWh"), aux12V = num("aux12V"),
-                        odometerKm = num("odometerKm"), speedKmh = num("speedKmh"),
-                        extras = (0 until (extras?.length() ?: 0)).map { list(extras!!.getJSONArray(it)) },
-                    )
-                },
+                values = o.optJSONObject("values")?.let { values(it) },
                 raw = list(o.optJSONArray("raw")),
                 units = o.optJSONArray("units")?.let { a ->
                     (0 until a.length()).map { i ->
@@ -110,9 +102,48 @@ data class ReportData(
                     }
                 } ?: emptyList(),
                 fileChecks = o.optJSONArray("fileChecks")?.let { a -> (0 until a.length()).map { list(a.getJSONArray(it)) } } ?: emptyList(),
+                situations = o.optJSONArray("situations")?.let { a ->
+                    (0 until a.length()).map { i ->
+                        val s = a.getJSONObject(i)
+                        ReportSituation(
+                            id = s.optString("id"),
+                            values = s.optJSONObject("values")?.let { values(it) },
+                            answers = s.optJSONArray("answers")?.let { b -> (0 until b.length()).map { list(b.getJSONArray(it)) } } ?: emptyList(),
+                        )
+                    }
+                } ?: emptyList(),
+                situationSearch = str("situationSearch"),
                 app = str("app"),
             )
         }
+
+        private fun values(v: JSONObject): ReportValues {
+            fun num(key: String) = if (v.isNull(key)) null else v.getDouble(key)
+            fun list(a: JSONArray) = (0 until a.length()).map { a.getString(it) }
+            val extras = v.optJSONArray("extras")
+            return ReportValues(
+                soc = num("soc"), socDisplay = num("socDisplay"), soh = num("soh"),
+                sohEstimate = v.optBoolean("sohEstimate"), packVoltage = num("packVoltage"), current = num("current"),
+                cells = v.optInt("cells"), cellMin = num("cellMin"), cellMax = num("cellMax"),
+                temps = v.optInt("temps"), tempMin = num("tempMin"), tempMax = num("tempMax"),
+                capacityKWh = num("capacityKWh"), energyKWh = num("energyKWh"), aux12V = num("aux12V"),
+                odometerKm = num("odometerKm"), speedKmh = num("speedKmh"),
+                extras = (0 until (extras?.length() ?: 0)).map { list(extras!!.getJSONArray(it)) },
+            )
+        }
+    }
+}
+
+/** One situation of the guided test (parked, heater on, charging, rolling) and what was read in it. */
+data class ReportSituation(
+    val id: String = "",
+    /** Read with the vehicle file. */
+    val values: ReportValues? = null,
+    /** "Other car": [request, answer in hex] of every identifier that answered at the start. */
+    val answers: List<List<String>> = emptyList(),
+) {
+    companion object {
+        val ORDER = listOf("parked", "heater", "charging", "rolling")
     }
 }
 
@@ -248,14 +279,19 @@ object ReportText {
             o += listOf("", "</details>")
         }
 
+        o += situations(d)
+
         o += listOf("", "---", "EV Battery Inspector ${d.app} · report format $FORMAT")
         return scrub(o.joinToString("\n") + "\n", d.vin)
     }
 
-    private fun values(v: ReportValues): List<String> {
-        val o = mutableListOf<String>()
+    private fun values(v: ReportValues): List<String> = valueRows(v).map { "- ${it.first}: ${it.second}" }
+
+    /** The values as [name, value], in the order the report lists them. */
+    private fun valueRows(v: ReportValues): List<Pair<String, String>> {
+        val o = mutableListOf<Pair<String, String>>()
         fun add(name: String, value: Double?, digits: Int, unit: String, suffix: String = "") {
-            if (value != null) o += "- $name: ${number(value, digits)} $unit$suffix"
+            if (value != null) o += name to "${number(value, digits)} $unit$suffix"
         }
         add("SOC (BMS)", v.soc, 1, "%")
         add("SOC (display)", v.socDisplay, 1, "%")
@@ -263,20 +299,130 @@ object ReportText {
         add("Pack voltage", v.packVoltage, 1, "V")
         add("Current", v.current, 1, "A")
         if (v.cells > 0 && v.cellMin != null && v.cellMax != null) {
-            o += "- Cells: ${v.cells}, ${number(v.cellMin, 3)}–${number(v.cellMax, 3)} V"
+            o += "Cells" to "${v.cells}, ${number(v.cellMin, 3)}–${number(v.cellMax, 3)} V"
         }
         if (v.tempMin != null && v.tempMax != null) {
-            o += if (v.temps > 0) "- Temperature sensors: ${v.temps}, ${number(v.tempMin, 1)}–${number(v.tempMax, 1)} °C"
-            else "- Temperature: ${number(v.tempMin, 1)}–${number(v.tempMax, 1)} °C"
+            o += if (v.temps > 0) "Temperature sensors" to "${v.temps}, ${number(v.tempMin, 1)}–${number(v.tempMax, 1)} °C"
+            else "Temperature" to "${number(v.tempMin, 1)}–${number(v.tempMax, 1)} °C"
         }
         add("Capacity", v.capacityKWh, 1, "kWh")
         add("Energy left", v.energyKWh, 1, "kWh")
         add("12 V battery", v.aux12V, 2, "V")
         add("Odometer", v.odometerKm, 0, "km")
         add("Speed", v.speedKmh, 1, "km/h")
-        for (pair in v.extras) if (pair.size == 2) o += "- ${clean(pair[0], 60)}: ${clean(pair[1], 80)}"
+        for (pair in v.extras) if (pair.size == 2) o += clean(pair[0], 60) to clean(pair[1], 80)
         return o
     }
+
+    val situationTitles = mapOf("parked" to "Parked, ignition on", "heater" to "Heater or A/C on",
+                                "charging" to "Charging", "rolling" to "Rolling")
+    val situationColumns = mapOf("parked" to "Parked", "heater" to "Heater", "charging" to "Charging", "rolling" to "Rolling")
+    /** At most this many rows of changed bytes, at most 4 ranges per identifier, at most 8 bytes shown per range. */
+    const val MAX_CHANGE_ROWS = 150
+    /** At most this many identifiers in the list of answers, each with at most 32 bytes. */
+    const val MAX_ANSWER_LINES = 200
+
+    /** The guided test: which values changed between the situations. */
+    private fun situations(d: ReportData): List<String> {
+        val list = d.situations
+        if (list.isEmpty()) return emptyList()
+        val o = mutableListOf("", "## Situations")
+        o += "- Read: " + list.joinToString("; ") { situationTitles[it.id] ?: clean(it.id, 20) }
+        if (d.situationSearch.isNotEmpty()) o += "- Search: " + clean(d.situationSearch, 300)
+
+        // Every identifier that answered, in the order they were first read, without the ones
+        // that identify the car.
+        val tail = vinTailHex(d.vin)
+        val all = mutableListOf<String>()
+        for (s in list) for (a in s.answers) if (a.size == 2 && a[0] !in all) all += a[0]
+        val keys = all.filter { key ->
+            val request = key.split(" ").last()
+            if (hiddenRequests.any { request.uppercase().startsWith(it) }) return@filter false
+            if (tail == null) return@filter true
+            list.none { s -> s.answers.any { it.size == 2 && it[0] == key && it[1].uppercase().contains(tail) } }
+        }
+        fun answer(s: ReportSituation, key: String): IntArray? =
+            s.answers.firstOrNull { it.size == 2 && it[0] == key }?.let { bytes(it[1]) }
+        if (keys.isNotEmpty()) o += "- Identifiers that answered: ${keys.size}"
+
+        val header = "| " + list.joinToString(" | ") { situationColumns[it.id] ?: clean(it.id, 20) } + " |"
+        val rule = "|---".repeat(list.size)
+        if (list.size < 2) {
+            o += "- Only one situation read, nothing to compare"
+        } else {
+            if (list.any { it.values != null }) {
+                val rows = list.map { s -> s.values?.let(::valueRows) ?: emptyList() }
+                val names = mutableListOf<String>()
+                for (r in rows) for ((name, _) in r) if (name !in names) names += name
+                val table = mutableListOf<String>()
+                for (name in names) {
+                    val cells = rows.map { r -> r.firstOrNull { it.first == name }?.second ?: "–" }
+                    if (cells.toSet().size > 1) table += "| " + (listOf(name) + cells).joinToString(" | ") { cell(it) } + " |"
+                }
+                if (table.isEmpty()) o += "- No value changed between the situations"
+                else o += listOf("", "Values that changed:", "", "| Value $header", "|---$rule|") + table
+            }
+            if (keys.isNotEmpty()) {
+                val table = mutableListOf<String>()
+                var left = 0
+                for (key in keys) {
+                    val answers = list.map { answer(it, key) }
+                    val present = answers.filterNotNull()
+                    if (present.size < 2) continue
+                    val length = present.maxOf { it.size }
+                    val changed = (0 until length).filter { i -> present.map { if (i < it.size) it[i] else -1 }.toSet().size > 1 }
+                    val ranges = mutableListOf<IntRange>()
+                    for (i in changed) {
+                        val last = ranges.lastOrNull()
+                        if (last != null && last.last == i - 1) ranges[ranges.size - 1] = last.first..i else ranges += i..i
+                    }
+                    for ((n, r) in ranges.withIndex()) {
+                        if (n >= 4 || table.size >= MAX_CHANGE_ROWS) { left += 1; continue }
+                        val end = minOf(r.last, r.first + 7)
+                        val label = if (r.first == r.last) "${r.first}" else "${r.first}–${r.last}"
+                        val cells = answers.map { a ->
+                            if (a == null || a.size <= r.first) "–"
+                            else hex(a.slice(r.first..minOf(end, a.size - 1))) + if (r.last > end) "…" else ""
+                        }
+                        table += "| " + (listOf(key, label) + cells).joinToString(" | ") { cell(it) } + " |"
+                    }
+                }
+                if (table.isEmpty()) {
+                    o += "- No answer changed between the situations"
+                } else {
+                    o += listOf("", "Bytes that changed, counted from 0 after the echoed request:", "",
+                                "| Request | Bytes $header", "|---|---$rule|") + table
+                    if (left > 0) o += listOf("", "$left more changed byte ranges left out to keep the report small.")
+                }
+            }
+        }
+
+        if (keys.isNotEmpty()) {
+            val lines = mutableListOf<String>()
+            for (key in keys.take(MAX_ANSWER_LINES)) {
+                val a = list.firstNotNullOfOrNull { answer(it, key) } ?: continue
+                lines += key + ": " + hex(a.take(32)) + if (a.size > 32) "…" else ""
+            }
+            o += listOf("", "<details><summary>Answers in the first situation they were read (${keys.size})</summary>", "", "```")
+            o += lines
+            o += "```"
+            if (keys.size > MAX_ANSWER_LINES) o += listOf("", "${keys.size - MAX_ANSWER_LINES} more identifiers left out to keep the report small.")
+            o += listOf("", "</details>")
+        }
+        return o
+    }
+
+    /** The last 6 characters of the VIN as the hex of their ASCII codes, as they appear in answers. */
+    fun vinTailHex(vin: String?): String? =
+        if (vin != null && vin.length == 17) vin.takeLast(6).map { String.format("%02X", it.code) }.joinToString("") else null
+
+    fun bytes(hex: String): IntArray {
+        val chars = hex.filter { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
+        return IntArray(chars.length / 2) { chars.substring(it * 2, it * 2 + 2).toInt(16) }
+    }
+
+    fun hex(bytes: Iterable<Int>): String = bytes.joinToString("") { String.format("%02X", it) }
+    fun hex(bytes: IntArray): String = hex(bytes.asIterable())
 
     /**
      * The first raw lines that fit into [RAW_LIMIT] bytes. GitHub takes at most 65536 characters
@@ -297,7 +443,7 @@ object ReportText {
 
     /** Raw lines ("> request  < answer") without the ones that could identify the car. */
     fun publicLines(lines: List<String>, vin: String?): List<String> {
-        val tailHex = if (vin != null && vin.length == 17) vin.takeLast(6).map { String.format("%02X", it.code) }.joinToString("") else null
+        val tailHex = vinTailHex(vin)
         return lines.filter { line ->
             if (line.startsWith("> ")) {
                 val command = line.drop(2).takeWhile { it != '<' }.replace(" ", "").uppercase()

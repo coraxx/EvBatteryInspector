@@ -40,5 +40,12 @@
   ],
   "units": [],
   "fileChecks": [],
+  "situations": [
+    {"id": "parked", "values": {"soc": 61.55, "socDisplay": 58.8, "soh": 95, "sohEstimate": true, "packVoltage": 333.24, "current": -26.8, "cells": 100, "cellMin": 3.3125, "cellMax": 3.34, "temps": 16, "tempMin": 26, "tempMax": 31.04, "capacityKWh": 36.064, "energyKWh": null, "aux12V": 14.125, "odometerKm": 1673, "speedKmh": null, "extras": [["fullCycles", "5"], ["unitSoftware", "CB_014 `x`"]]}, "answers": []},
+    {"id": "heater", "values": {"soc": 61.55, "socDisplay": 58.8, "soh": 95, "sohEstimate": true, "packVoltage": 332.9, "current": -40.25, "cells": 100, "cellMin": 3.3125, "cellMax": 3.34, "temps": 16, "tempMin": 26, "tempMax": 31.04, "capacityKWh": 36.064, "energyKWh": null, "aux12V": 14.125, "odometerKm": 1673, "speedKmh": null, "extras": [["fullCycles", "5"], ["unitSoftware", "CB_014 `x`"], ["heaterPower", "4.2 kW"]]}, "answers": []},
+    {"id": "charging", "values": {"soc": 61.95, "socDisplay": 58.8, "soh": 95, "sohEstimate": true, "packVoltage": 341.2, "current": 31.5, "cells": 100, "cellMin": 3.3125, "cellMax": 3.34, "temps": 16, "tempMin": 26, "tempMax": 31.04, "capacityKWh": 36.064, "energyKWh": null, "aux12V": 14.125, "odometerKm": 1673, "speedKmh": null, "extras": [["fullCycles", "5"], ["unitSoftware", "CB_014 `x`"]]}, "answers": []},
+    {"id": "rolling", "values": {"soc": 61.55, "socDisplay": 58.8, "soh": 95, "sohEstimate": true, "packVoltage": 333.24, "current": -8.4, "cells": 100, "cellMin": 3.3125, "cellMax": 3.34, "temps": 16, "tempMin": 26, "tempMax": 31.04, "capacityKWh": 36.064, "energyKWh": null, "aux12V": 14.125, "odometerKm": 1673, "speedKmh": 4.44, "extras": [["fullCycles", "5"], ["unitSoftware", "CB_014 `x`"]]}, "answers": []}
+  ],
+  "situationSearch": "",
   "app": "1.8 (32) · iOS 27.1"
 }

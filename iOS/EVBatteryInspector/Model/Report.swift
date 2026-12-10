@@ -258,6 +258,146 @@ enum UnitSearch {
     }
 }
 
+/// The guided part of a report: reads the same things in several situations (parked, heater on,
+/// charging, rolling), so that the report shows what changes. Uses only reading services (01, 22).
+@MainActor
+enum SituationReader {
+    /// One identifier of one control unit.
+    struct Target: Equatable {
+        let protocolNumber: String
+        let tx: String
+        let rx: String
+        let request: String
+        var key: String { tx + " " + request }
+    }
+
+    /// Standard OBD-II values: speed, control module voltage, outside temperature, hybrid/EV
+    /// battery left, odometer.
+    static let standardPIDs = ["010D", "0142", "0146", "015B", "01A6"]
+    /// Where the thorough search looks; the identification range F1xx is left out on purpose.
+    static let thoroughRanges: [ClosedRange<UInt16>] = [0x0100...0x02FF, 0x1E00...0x1EFF, 0x2000...0x21FF,
+                                                         0x4800...0x49FF, 0xD000...0xDFFF]
+    static let thoroughText = "0100–02FF, 1E00–1EFF, 2000–21FF, 4800–49FF, D000–DFFF"
+    /// Words in a control unit's name (F197) that point to the battery or the drive.
+    static let driveWords = ["BMS", "BATT", "BECM", "HVB", "BMU", "LBC", "EVC", "VCU", "OBC", "CHARG", "INVERT",
+                             "MOTOR", "MCU", "DCDC", "DC/DC", "HV"]
+    static let maxThoroughUnits = 6
+    static let maxTargets = 300
+
+    /// The quick search: every identifier a vehicle file reads, and the standard values from the
+    /// control unit that answered 0100 first.
+    static func quickTargets(_ infos: [ProfileInfo], obdProtocol: String, obdLines: [String]) -> [Target] {
+        var out: [Target] = []
+        let p = obdProtocol.uppercased().replacingOccurrences(of: "A", with: "")
+        if let header = obdLines.first?.split(separator: " ").first.map(String.init), let unit = standardUnit(header),
+           ["6", "7", "8", "9"].contains(p) {
+            out += standardPIDs.map { Target(protocolNumber: p, tx: unit.tx, rx: unit.rx, request: $0) }
+        }
+        for info in infos {
+            for r in info.reads {
+                let t = Target(protocolNumber: r.protocol, tx: r.tx, rx: r.rx, request: String(format: "22%04X", r.did))
+                if !out.contains(t) { out.append(t) }
+            }
+        }
+        return out
+    }
+
+    /// Request and answer address of the unit whose answer starts with this header.
+    static func standardUnit(_ header: String) -> (tx: String, rx: String)? {
+        let h = header.uppercased()
+        if h.count == 3, let id = Int(h, radix: 16), id >= 0x7E8, id <= 0x7EF {
+            return (String(format: "%03X", id - 8), h)
+        }
+        if h.count == 8, h.hasPrefix("18DAF1") {
+            return ("18DA" + h.suffix(2) + "F1", h)
+        }
+        return nil
+    }
+
+    /// The units the thorough search looks at: the ones named like battery or drive units, or
+    /// the first ones found when none has a telling name.
+    static func thoroughUnits(_ units: [ReportUnit]) -> [ReportUnit] {
+        let named = units.filter { u in driveWords.contains { u.name.uppercased().contains($0) } }
+        return Array((named.isEmpty ? units : named).prefix(maxThoroughUnits))
+    }
+
+    /// The targets that answer positively.
+    static func discover(_ client: ELMClient, _ targets: [Target]) async -> [Target] {
+        let answered = Set(await read(client, targets, fast: true).map { $0[0] })
+        return targets.filter { answered.contains($0.key) }
+    }
+
+    /// The thorough search: every identifier in `thoroughRanges` of the given units. `stop` ends
+    /// it early with what was found so far.
+    static func search(_ client: ELMClient, _ units: [ReportUnit], stop: () -> Bool,
+                       progress: (Int, Int, String) -> Void) async -> [Target] {
+        var out: [Target] = []
+        for (i, u) in units.enumerated() {
+            let p = u.tx.count == 3 ? "6" : "7"
+            do {
+                _ = try await client.reset()
+                try await client.at("ATSP" + p)
+                try await client.at("ATAT0")
+                try await client.at("ATST32")
+                try await client.target(tx: u.tx, rx: u.rx)
+            } catch { continue }
+            // A unit that stays silent for 64 requests in a row is skipped.
+            var silent = 0
+            search: for range in thoroughRanges {
+                for did in range {
+                    if stop() || out.count >= maxTargets { return out }
+                    if did % 32 == 0 { progress(i + 1, units.count, u.tx + " " + String(format: "%04X", did)) }
+                    do {
+                        _ = try await client.readDID(did)
+                        out.append(Target(protocolNumber: p, tx: u.tx, rx: u.rx, request: String(format: "22%04X", did)))
+                        silent = 0
+                    } catch OBDError.negative {
+                        silent = 0
+                    } catch {
+                        silent += 1
+                        if silent >= 64 { break search }
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /// Reads every target once and returns [request, answer in hex] for each positive answer.
+    /// `fast` waits only 200 ms for units that do not answer.
+    static func read(_ client: ELMClient, _ targets: [Target], fast: Bool = false) async -> [[String]] {
+        var out: [[String]] = []
+        guard (try? await client.reset()) != nil else { return out }
+        if fast {
+            try? await client.at("ATAT0")
+            try? await client.at("ATST32")
+        }
+        var protocolNumber = ""
+        var unit = ""
+        for t in targets {
+            do {
+                if t.protocolNumber != protocolNumber {
+                    try await client.at("ATSP" + t.protocolNumber)
+                    protocolNumber = t.protocolNumber
+                    unit = ""
+                }
+                if t.tx + t.rx != unit {
+                    try await client.target(tx: t.tx, rx: t.rx)
+                    unit = t.tx + t.rx
+                }
+                let bytes = try await client.request(t.request)
+                let sent = ReportText.bytes(t.request)
+                guard let first = sent.first, bytes.count >= sent.count, bytes[0] == first + 0x40,
+                      Array(bytes[1..<sent.count]) == Array(sent.dropFirst()) else { continue }
+                out.append([t.key, ReportText.hex(bytes.dropFirst(sent.count))])
+            } catch {
+                continue
+            }
+        }
+        return out
+    }
+}
+
 extension ReportValues {
     init(_ s: BatterySnapshot) {
         self.init()

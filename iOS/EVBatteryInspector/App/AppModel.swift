@@ -66,6 +66,11 @@ final class AppModel {
     var reportStep = ""
     /// The last report collected in this session; its text is written when shown or sent.
     var report: ReportData?
+    /// The guided test: the situation being read, and whether the thorough search should stop.
+    private(set) var situationRunning: String?
+    var situationStop = false
+    /// "Other car": the identifiers that answered at the start of the guided test.
+    private var situationTargets: [SituationReader.Target] = []
     /// Keeps the screen on while connected. Scans keep it on regardless.
     var keepAwake: Bool = UserDefaults.standard.object(forKey: "keepAwake") as? Bool ?? true {
         didSet {
@@ -629,6 +634,7 @@ final class AppModel {
         guard let client, let profile, !scanRunning, !fullScanRunning, !reportRunning else { return }
         reportRunning = true
         report = nil
+        situationTargets = []
         let wasPaused = pollingPaused
         pollingPaused = true
         await waitUntilIdle()
@@ -649,6 +655,63 @@ final class AppModel {
         data.note = note
         report = data
         log("# Report: done, adapter \(data.verdict.rawValue)")
+    }
+
+    /// The guided test: reads the car in one situation and adds it to the report. For "Other car"
+    /// the first situation ("parked") finds the identifiers that answer, quickly or thoroughly.
+    func readSituation(_ id: String, thorough: Bool) async {
+        guard let client, let profile, var data = report, !scanRunning, !fullScanRunning, !reportRunning else { return }
+        reportRunning = true
+        situationRunning = id
+        situationStop = false
+        let wasPaused = pollingPaused
+        pollingPaused = true
+        await waitUntilIdle()
+        busy = true
+        defer {
+            busy = false
+            pollingPaused = wasPaused
+            reportRunning = false
+            situationRunning = nil
+            reportStep = ""
+        }
+        log("# Report: situation \(id)")
+        reportStep = L.situationReading
+        var situation = ReportSituation(id: id)
+        if sessionProfile.adapterOnly {
+            if id == "parked" || situationTargets.isEmpty {
+                reportStep = L.situationSearching
+                var targets = await SituationReader.discover(client, SituationReader.quickTargets(
+                    ProfileInfo.all, obdProtocol: data.obdProtocol, obdLines: data.obdLines))
+                var search = "quick: the identifiers the vehicle files read, standard OBD-II values"
+                if thorough {
+                    let units = SituationReader.thoroughUnits(data.units)
+                    let found = await SituationReader.search(client, units, stop: { [weak self] in self?.situationStop ?? true }) {
+                        [weak self] unit, count, at in
+                        self?.reportStep = L.situationSearchUnit(unit, count) + " · " + at
+                    }
+                    targets += found.filter { !targets.contains($0) }
+                    search = "thorough: " + search.dropFirst("quick: ".count) + ", and " + SituationReader.thoroughText
+                        + " on " + (units.isEmpty ? "no unit" : units.map(\.tx).joined(separator: ", "))
+                    if situationStop { search += " (stopped early)" }
+                }
+                situationTargets = targets
+                data.situationSearch = search
+                reportStep = L.situationReading
+            }
+            situation.answers = await SituationReader.read(client, situationTargets)
+        } else {
+            do {
+                try await profile.setup(client)
+                situation.values = ReportValues(try await profile.poll(client, previous: BatterySnapshot(), cycle: 0))
+            } catch {
+                log("# Report: situation \(id) failed: \(ReportRunner.describe(error))")
+            }
+        }
+        data.situations.removeAll { $0.id == id }
+        data.situations.append(situation)
+        data.situations.sort { (ReportSituation.order.firstIndex(of: $0.id) ?? 9) < (ReportSituation.order.firstIndex(of: $1.id) ?? 9) }
+        report = data
     }
 
     // MARK: - Log and export

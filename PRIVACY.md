@@ -31,6 +31,11 @@ advertising, no crash reporting service and no tracking of any kind.
 the car the standard OBD questions and reads it once with the chosen vehicle file. It only reads.
 The code for every part of it is in this repository.
 
+The optional guided test reads the car again in a few situations you choose (parked, heater on,
+charging, rolling) and adds to the report only the values or answer bytes that changed between
+them, plus the answers read in the first situation. Like the rest of the report, these are only
+the car's own answers. Answers that contain the end of the VIN are left out.
+
 - Sending a report is always your choice, one report at a time. Nothing is sent in the background.
 - Before sending, the app shows you the complete report exactly as it will be sent, with every
   removed value highlighted. You can also share it as a file instead of sending it.

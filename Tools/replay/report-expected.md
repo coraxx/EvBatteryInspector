@@ -54,5 +54,18 @@ My VIN is VR7TEST0000******, '''oops'''
 
 </details>
 
+## Situations
+- Read: Parked, ignition on; Heater or A/C on; Charging; Rolling
+
+Values that changed:
+
+| Value | Parked | Heater | Charging | Rolling |
+|---|---|---|---|---|
+| SOC (BMS) | 61.6 % | 61.6 % | 62.0 % | 61.6 % |
+| Pack voltage | 333.2 V | 332.9 V | 341.2 V | 333.2 V |
+| Current | -26.8 A | -40.3 A | 31.5 A | -8.4 A |
+| heaterPower | – | 4.2 kW | – | – |
+| Speed | – | – | – | 4.4 km/h |
+
 ---
 EV Battery Inspector 1.8 (32) · iOS 27.1 · report format 1

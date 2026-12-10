@@ -267,6 +267,144 @@ object UnitSearch {
 }
 
 /**
+ * The guided part of a report: reads the same things in several situations (parked, heater on,
+ * charging, rolling), so that the report shows what changes. Uses only reading services (01, 22).
+ */
+object SituationReader {
+    /** One identifier of one control unit. */
+    data class Target(val protocol: String, val tx: String, val rx: String, val request: String) {
+        val key: String get() = "$tx $request"
+    }
+
+    /** Standard OBD-II values: speed, control module voltage, outside temperature, hybrid/EV battery left, odometer. */
+    val STANDARD_PIDS = listOf("010D", "0142", "0146", "015B", "01A6")
+    /** Where the thorough search looks; the identification range F1xx is left out on purpose. */
+    val THOROUGH_RANGES = listOf(0x0100..0x02FF, 0x1E00..0x1EFF, 0x2000..0x21FF, 0x4800..0x49FF, 0xD000..0xDFFF)
+    const val THOROUGH_TEXT = "0100–02FF, 1E00–1EFF, 2000–21FF, 4800–49FF, D000–DFFF"
+    /** Words in a control unit's name (F197) that point to the battery or the drive. */
+    val DRIVE_WORDS = listOf("BMS", "BATT", "BECM", "HVB", "BMU", "LBC", "EVC", "VCU", "OBC", "CHARG", "INVERT",
+                             "MOTOR", "MCU", "DCDC", "DC/DC", "HV")
+    const val MAX_THOROUGH_UNITS = 6
+    const val MAX_TARGETS = 300
+
+    /**
+     * The quick search: every identifier a vehicle file reads, and the standard values from the
+     * control unit that answered 0100 first.
+     */
+    fun quickTargets(infos: List<ProfileInfo>, obdProtocol: String, obdLines: List<String>): List<Target> {
+        val out = mutableListOf<Target>()
+        val p = obdProtocol.uppercase().replace("A", "")
+        val unit = obdLines.firstOrNull()?.split(" ")?.firstOrNull()?.let(::standardUnit)
+        if (unit != null && p in listOf("6", "7", "8", "9")) out += STANDARD_PIDS.map { Target(p, unit.first, unit.second, it) }
+        for (info in infos) for (r in info.reads) {
+            val t = Target(r.protocol, r.tx, r.rx, String.format("22%04X", r.did))
+            if (t !in out) out += t
+        }
+        return out
+    }
+
+    /** Request and answer address of the unit whose answer starts with this header. */
+    fun standardUnit(header: String): Pair<String, String>? {
+        val h = header.uppercase()
+        val id = h.toIntOrNull(16)
+        if (h.length == 3 && id != null && id in 0x7E8..0x7EF) return String.format("%03X", id - 8) to h
+        if (h.length == 8 && h.startsWith("18DAF1")) return "18DA" + h.takeLast(2) + "F1" to h
+        return null
+    }
+
+    /** The units the thorough search looks at: the ones named like battery or drive units, or the first ones found when none has a telling name. */
+    fun thoroughUnits(units: List<ReportUnit>): List<ReportUnit> {
+        val named = units.filter { u -> DRIVE_WORDS.any { u.name.uppercase().contains(it) } }
+        return (named.ifEmpty { units }).take(MAX_THOROUGH_UNITS)
+    }
+
+    /** The targets that answer positively. */
+    suspend fun discover(client: ElmClient, targets: List<Target>): List<Target> {
+        val answered = read(client, targets, fast = true).map { it[0] }.toSet()
+        return targets.filter { it.key in answered }
+    }
+
+    /** The thorough search: every identifier in [THOROUGH_RANGES] of the given units. [stop] ends it early with what was found so far. */
+    suspend fun search(client: ElmClient, units: List<ReportUnit>, stop: () -> Boolean,
+                       progress: (Int, Int, String) -> Unit): List<Target> {
+        val out = mutableListOf<Target>()
+        for ((i, u) in units.withIndex()) {
+            val p = if (u.tx.length == 3) "6" else "7"
+            try {
+                client.reset()
+                client.at("ATSP$p")
+                client.at("ATAT0")
+                client.at("ATST32")
+                client.target(u.tx, u.rx)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                continue
+            }
+            // A unit that stays silent for 64 requests in a row is skipped.
+            var silent = 0
+            search@ for (range in THOROUGH_RANGES) {
+                for (did in range) {
+                    if (stop() || out.size >= MAX_TARGETS) return out
+                    if (did % 32 == 0) progress(i + 1, units.size, u.tx + " " + String.format("%04X", did))
+                    try {
+                        client.readDID(did)
+                        out += Target(p, u.tx, u.rx, String.format("22%04X", did))
+                        silent = 0
+                    } catch (e: ObdError.Negative) {
+                        silent = 0
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        silent += 1
+                        if (silent >= 64) break@search
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /**
+     * Reads every target once and returns [request, answer in hex] for each positive answer.
+     * [fast] waits only 200 ms for units that do not answer.
+     */
+    suspend fun read(client: ElmClient, targets: List<Target>, fast: Boolean = false): List<List<String>> {
+        val out = mutableListOf<List<String>>()
+        try {
+            client.reset()
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            return out
+        }
+        if (fast) {
+            for (command in listOf("ATAT0", "ATST32")) try { client.at(command) } catch (e: ObdError) {}
+        }
+        var protocol = ""
+        var unit = ""
+        for (t in targets) {
+            try {
+                if (t.protocol != protocol) {
+                    client.at("ATSP" + t.protocol)
+                    protocol = t.protocol
+                    unit = ""
+                }
+                if (t.tx + t.rx != unit) {
+                    client.target(t.tx, t.rx)
+                    unit = t.tx + t.rx
+                }
+                val bytes = client.request(t.request)
+                val sent = ReportText.bytes(t.request)
+                if (sent.isEmpty() || bytes.size < sent.size || bytes[0] != sent[0] + 0x40 ||
+                    (1 until sent.size).any { bytes[it] != sent[it] }) continue
+                out += listOf(t.key, ReportText.hex(bytes.copyOfRange(sent.size, bytes.size)))
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+            }
+        }
+        return out
+    }
+}
+
+/**
  * Sends a report to the report server, which turns it into a public GitHub issue.
  * This is the only thing the app ever sends to the internet, and only when the user taps Send.
  */

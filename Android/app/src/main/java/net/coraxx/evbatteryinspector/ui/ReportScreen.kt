@@ -19,6 +19,10 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.EvStation
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.LocalParking
 import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
@@ -32,6 +36,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -46,7 +52,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -55,12 +63,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.coraxx.evbatteryinspector.app.AppModel
 import net.coraxx.evbatteryinspector.app.ReportSender
 import net.coraxx.evbatteryinspector.i18n.L
 import net.coraxx.evbatteryinspector.model.ReportData
 import net.coraxx.evbatteryinspector.model.ReportReason
+import net.coraxx.evbatteryinspector.model.ReportSituation
 import net.coraxx.evbatteryinspector.model.ReportText
 import net.coraxx.evbatteryinspector.model.ReportVerdict
 import java.io.File
@@ -142,6 +152,9 @@ fun ReportScreen(onBack: () -> Unit) {
                     }
                 }
             }
+            if (!model.profileInfo.listenOnly) {
+                item { Situations(report) }
+            }
             item {
                 Section {
                     NavRow(Icons.Outlined.Description, L.reportShow) { preview = true }
@@ -149,6 +162,100 @@ fun ReportScreen(onBack: () -> Unit) {
             }
         }
     }
+}
+
+/** The guided test: the same reading in a few everyday situations. */
+@Composable
+private fun Situations(report: ReportData) {
+    val model = AppModel
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    var thorough by rememberSaveable { mutableStateOf(false) }
+    // Seconds left before the "rolling" reading starts.
+    var countdown by remember { mutableStateOf<Int?>(null) }
+    val started = report.situations.any { it.id == "parked" }
+
+    fun read(id: String) {
+        scope.launch {
+            if (id == "rolling") {
+                // Time to put the phone away and start rolling; a vibration says when it is done.
+                for (left in 5 downTo 1) {
+                    countdown = left
+                    delay(1000)
+                }
+                countdown = null
+            }
+            model.readSituation(id, thorough)
+            if (id == "rolling") haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
+
+    Section(L.situationTitle, footer = L.situationHint, info = L.situationInfo) {
+        if (model.profileInfo.adapterOnly) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(L.situationThorough)
+                    Text(L.situationThoroughHint, color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(thorough, { thorough = it }, enabled = !model.reportRunning,
+                    colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
+            }
+        }
+        for (id in ReportSituation.ORDER) {
+            val done = report.situations.any { it.id == id }
+            val running = model.situationRunning == id
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (done) Icons.Default.CheckCircle else situationIcon(id), null, tint = Theme.accent)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(situationTitle(id))
+                    val left = countdown
+                    when {
+                        running -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(Modifier.size(12.dp), color = Theme.accent, strokeWidth = 2.dp)
+                            Spacer(Modifier.width(6.dp))
+                            Text(model.reportStep, color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
+                        }
+                        id == "rolling" && left != null ->
+                            Text(L.situationRollIn(left), color = Theme.high, style = MaterialTheme.typography.bodySmall)
+                        else -> Text(situationHow(id), color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                if (running && id == "parked" && thorough && model.profileInfo.adapterOnly) {
+                    OutlinedButton(onClick = { model.situationStop = true }, enabled = !model.situationStop) {
+                        Text(L.situationStop)
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = { read(id) },
+                        enabled = !model.reportRunning && countdown == null && model.isConnected && (id == "parked" || started),
+                    ) { Text(if (done) L.situationAgain else L.situationRead) }
+                }
+            }
+        }
+    }
+}
+
+private fun situationIcon(id: String) = when (id) {
+    "heater" -> Icons.Default.LocalFireDepartment
+    "charging" -> Icons.Default.EvStation
+    "rolling" -> Icons.Default.DirectionsCar
+    else -> Icons.Default.LocalParking
+}
+
+private fun situationTitle(id: String) = when (id) {
+    "heater" -> L.situationHeater
+    "charging" -> L.situationCharging
+    "rolling" -> L.situationRolling
+    else -> L.situationParked
+}
+
+private fun situationHow(id: String) = when (id) {
+    "heater" -> L.situationHeaterHow
+    "charging" -> L.situationChargingHow
+    "rolling" -> L.situationRollingHow
+    else -> L.situationParkedHow
 }
 
 @Composable

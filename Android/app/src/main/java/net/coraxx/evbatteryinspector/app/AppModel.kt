@@ -32,6 +32,8 @@ import net.coraxx.evbatteryinspector.model.ChargeSession
 import net.coraxx.evbatteryinspector.model.GarageStore
 import net.coraxx.evbatteryinspector.model.Recorder
 import net.coraxx.evbatteryinspector.model.ReportData
+import net.coraxx.evbatteryinspector.model.ReportSituation
+import net.coraxx.evbatteryinspector.model.ReportValues
 import net.coraxx.evbatteryinspector.model.RecordingStore
 import net.coraxx.evbatteryinspector.model.Sample
 import net.coraxx.evbatteryinspector.model.SessionSummary
@@ -127,6 +129,12 @@ object AppModel {
     var reportStep by mutableStateOf("")
     /** The last report collected in this session; its text is written when shown or sent. */
     var report by mutableStateOf<ReportData?>(null)
+    /** The guided test: the situation being read, and whether the thorough search should stop. */
+    var situationRunning by mutableStateOf<String?>(null)
+        private set
+    var situationStop by mutableStateOf(false)
+    /** "Other car": the identifiers that answered at the start of the guided test. */
+    private var situationTargets: List<SituationReader.Target> = emptyList()
     var sessionActive by mutableStateOf(false)
         private set
     var logFile by mutableStateOf<File?>(null)
@@ -872,6 +880,7 @@ object AppModel {
         if (scanRunning || fullScanRunning || reportRunning) return
         reportRunning = true
         report = null
+        situationTargets = emptyList()
         val wasPaused = pollingPaused
         pollingPaused = true
         waitUntilIdle()
@@ -888,6 +897,69 @@ object AppModel {
             busy = false
             pollingPaused = wasPaused
             reportRunning = false
+            reportStep = ""
+        }
+    }
+
+    /**
+     * The guided test: reads the car in one situation and adds it to the report. For "Other car"
+     * the first situation ("parked") finds the identifiers that answer, quickly or thoroughly.
+     */
+    suspend fun readSituation(id: String, thorough: Boolean) {
+        val client = client ?: return
+        val profile = profile ?: return
+        val info = sessionProfile ?: return
+        val data = report ?: return
+        if (scanRunning || fullScanRunning || reportRunning) return
+        reportRunning = true
+        situationRunning = id
+        situationStop = false
+        val wasPaused = pollingPaused
+        pollingPaused = true
+        waitUntilIdle()
+        busy = true
+        try {
+            log("# Report: situation $id")
+            reportStep = L.situationReading
+            var situation = ReportSituation(id = id)
+            if (info.adapterOnly) {
+                if (id == "parked" || situationTargets.isEmpty()) {
+                    reportStep = L.situationSearching
+                    var targets = SituationReader.discover(client, SituationReader.quickTargets(
+                        ProfileInfo.all, data.obdProtocol, data.obdLines))
+                    var search = "quick: the identifiers the vehicle files read, standard OBD-II values"
+                    if (thorough) {
+                        val units = SituationReader.thoroughUnits(data.units)
+                        val found = SituationReader.search(client, units, { situationStop }) { unit, count, at ->
+                            reportStep = L.situationSearchUnit(unit, count) + " · " + at
+                        }
+                        targets = targets + found.filter { it !in targets }
+                        search = "thorough: " + search.removePrefix("quick: ") + ", and " + SituationReader.THOROUGH_TEXT +
+                            " on " + (if (units.isEmpty()) "no unit" else units.joinToString(", ") { it.tx })
+                        if (situationStop) search += " (stopped early)"
+                    }
+                    situationTargets = targets
+                    data.situationSearch = search
+                    reportStep = L.situationReading
+                }
+                situation = situation.copy(answers = SituationReader.read(client, situationTargets))
+            } else {
+                try {
+                    profile.setup(client)
+                    situation = situation.copy(values = ReportValues.of(profile.poll(client, BatterySnapshot(), 0)))
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    log("# Report: situation $id failed: ${ReportRunner.describe(e)}")
+                }
+            }
+            val order = ReportSituation.ORDER
+            report = data.copy(situations = (data.situations.filter { it.id != id } + situation)
+                .sortedBy { order.indexOf(it.id).let { i -> if (i < 0) 9 else i } })
+        } finally {
+            busy = false
+            pollingPaused = wasPaused
+            reportRunning = false
+            situationRunning = null
             reportStep = ""
         }
     }

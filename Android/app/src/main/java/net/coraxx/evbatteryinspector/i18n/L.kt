@@ -775,6 +775,46 @@ object L {
     val serviceChannelInfo: String get() = tr(R.string.service_channel_info, "service.channel.info")
     /** Connected, the session is being recorded. */
     val serviceText: String get() = tr(R.string.service_text, "service.text")
+    /** Again */
+    val situationAgain: String get() = tr(R.string.situation_again, "situation.again")
+    /** Charging */
+    val situationCharging: String get() = tr(R.string.situation_charging, "situation.charging")
+    /** Plug in the cable and wait until charging has started. */
+    val situationChargingHow: String get() = tr(R.string.situation_charginghow, "situation.chargingHow")
+    /** Heater or A/C on */
+    val situationHeater: String get() = tr(R.string.situation_heater, "situation.heater")
+    /** Set it to full and wait 30 seconds. */
+    val situationHeaterHow: String get() = tr(R.string.situation_heaterhow, "situation.heaterHow")
+    /** Read the car in each situation. The report lists what changed. */
+    val situationHint: String get() = tr(R.string.situation_hint, "situation.hint")
+    /** To support a new car, it helps to know which value belongs to what. The app reads the car again in a few everyday situations: parked, with the heater on, while charging and while rolling a few metres. The report then lists only what changed between them, for example the current when the heater starts or the speed while rolling.  With a vehicle file the app reads its values. For “Other car” it first looks for identifiers that answer: quickly, with those our vehicle files already use, or thoroughly, by trying whole ranges on the battery and drive units, which takes 20 to 40 minutes.  The app only reads. Skip any situation you cannot do safely. Nothing is sent until you look at the report and tap Send. */
+    val situationInfo: String get() = tr(R.string.situation_info, "situation.info")
+    /** Parked, ignition on */
+    val situationParked: String get() = tr(R.string.situation_parked, "situation.parked")
+    /** Start here. Ready to drive, everything else off. */
+    val situationParkedHow: String get() = tr(R.string.situation_parkedhow, "situation.parkedHow")
+    /** Read */
+    val situationRead: String get() = tr(R.string.situation_read, "situation.read")
+    /** Reading… */
+    val situationReading: String get() = tr(R.string.situation_reading, "situation.reading")
+    /** Roll off now, reading in {0} s */
+    fun situationRollIn(a0: Any): String = tr(R.string.situation_rollin, "situation.rollIn", a0)
+    /** Rolling */
+    val situationRolling: String get() = tr(R.string.situation_rolling, "situation.rolling")
+    /** Only on an empty car park. Tap Read, put the phone away and roll slowly until it vibrates. */
+    val situationRollingHow: String get() = tr(R.string.situation_rollinghow, "situation.rollingHow")
+    /** Unit {0} of {1} */
+    fun situationSearchUnit(a0: Any, a1: Any): String = tr(R.string.situation_searchunit, "situation.searchUnit", a0, a1)
+    /** Looking for values… */
+    val situationSearching: String get() = tr(R.string.situation_searching, "situation.searching")
+    /** Stop search */
+    val situationStop: String get() = tr(R.string.situation_stop, "situation.stop")
+    /** Thorough search */
+    val situationThorough: String get() = tr(R.string.situation_thorough, "situation.thorough")
+    /** Takes 20–40 minutes. Keep the ignition on. */
+    val situationThoroughHint: String get() = tr(R.string.situation_thoroughhint, "situation.thoroughHint")
+    /** Guided test */
+    val situationTitle: String get() = tr(R.string.situation_title, "situation.title")
     /** Connecting … */
     val statusConnecting: String get() = tr(R.string.status_connecting, "status.connecting")
     /** Demo data */

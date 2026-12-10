@@ -769,6 +769,46 @@ enum L {
     static var serviceChannelInfo: String { tr("service.channel.info") }
     /// Connected, the session is being recorded.
     static var serviceText: String { tr("service.text") }
+    /// Again
+    static var situationAgain: String { tr("situation.again") }
+    /// Charging
+    static var situationCharging: String { tr("situation.charging") }
+    /// Plug in the cable and wait until charging has started.
+    static var situationChargingHow: String { tr("situation.chargingHow") }
+    /// Heater or A/C on
+    static var situationHeater: String { tr("situation.heater") }
+    /// Set it to full and wait 30 seconds.
+    static var situationHeaterHow: String { tr("situation.heaterHow") }
+    /// Read the car in each situation. The report lists what changed.
+    static var situationHint: String { tr("situation.hint") }
+    /// To support a new car, it helps to know which value belongs to what. The app reads the car again in a few everyday situations: parked, with the heater on, while charging and while rolling a few metres. The report then lists only what changed between them, for example the current when the heater starts or the speed while rolling.  With a vehicle file the app reads its values. For “Other car” it first looks for identifiers that answer: quickly, with those our vehicle files already use, or thoroughly, by trying whole ranges on the battery and drive units, which takes 20 to 40 minutes.  The app only reads. Skip any situation you cannot do safely. Nothing is sent until you look at the report and tap Send.
+    static var situationInfo: String { tr("situation.info") }
+    /// Parked, ignition on
+    static var situationParked: String { tr("situation.parked") }
+    /// Start here. Ready to drive, everything else off.
+    static var situationParkedHow: String { tr("situation.parkedHow") }
+    /// Read
+    static var situationRead: String { tr("situation.read") }
+    /// Reading…
+    static var situationReading: String { tr("situation.reading") }
+    /// Roll off now, reading in {0} s
+    static func situationRollIn(_ a0: Any) -> String { tr("situation.rollIn", a0) }
+    /// Rolling
+    static var situationRolling: String { tr("situation.rolling") }
+    /// Only on an empty car park. Tap Read, put the phone away and roll slowly until it vibrates.
+    static var situationRollingHow: String { tr("situation.rollingHow") }
+    /// Unit {0} of {1}
+    static func situationSearchUnit(_ a0: Any, _ a1: Any) -> String { tr("situation.searchUnit", a0, a1) }
+    /// Looking for values…
+    static var situationSearching: String { tr("situation.searching") }
+    /// Stop search
+    static var situationStop: String { tr("situation.stop") }
+    /// Thorough search
+    static var situationThorough: String { tr("situation.thorough") }
+    /// Takes 20–40 minutes. Keep the ignition on.
+    static var situationThoroughHint: String { tr("situation.thoroughHint") }
+    /// Guided test
+    static var situationTitle: String { tr("situation.title") }
     /// Connecting …
     static var statusConnecting: String { tr("status.connecting") }
     /// Demo data

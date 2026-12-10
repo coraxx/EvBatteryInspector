@@ -57,6 +57,8 @@ class ProfileInfo(
     val adapterOnly: Boolean,
     /** The first value the file reads on every cycle; the "Other car" report tries it to see whether the file fits. */
     val probe: Probe?,
+    /** Every identifier the file reads, in its order; the guided "Other car" test tries them all. */
+    val reads: List<Probe>,
     val make: (nominalKWh: Double?) -> VehicleProfile,
 ) {
     class Probe(val unit: String, val protocol: String, val tx: String, val rx: String, val did: Int)
@@ -87,41 +89,45 @@ class ProfileInfo(
                 .map(::from)
         }
 
-        fun from(def: VehicleDefinition) = ProfileInfo(
-            id = def.id,
-            // The "Other car" entry is part of the app, so its name follows the app language.
-            name = if (def.engine == "none") L.profileOtherName else def.name,
-            models = if (def.engine == "none") L.profileOtherModels else def.models,
-            status = when (def.status) {
-                "experimental" -> ProfileStatus.Experimental
-                "none" -> ProfileStatus.None
-                else -> ProfileStatus.Community
-            },
-            note = def.note[LabelCatalog.language] ?: def.note["en"] ?: "",
-            sources = def.sources,
-            nominalOptions = def.nominalOptions,
-            scanTx = def.scanTx,
-            scanRx = def.scanRx,
-            scanProtocol = def.scanProtocol,
-            demo = when (def.demoKind) {
-                "meb" -> SimulatedCar.Meb
-                "tesla" -> SimulatedCar.Tesla
-                "sample" -> SimulatedCar.Sample("obd-log-${def.id}-sample.txt")
-                else -> SimulatedCar.Stellantis(cells = def.demoCells ?: 100, temps = def.demoTemps ?: 16, lfp = def.demoLfp ?: false)
-            },
-            listenOnly = def.engine == "tesla-monitor",
-            adapterOnly = def.engine == "none",
-            probe = if (def.engine != "uds") null else def.poll.firstNotNullOfOrNull { step ->
+        fun from(def: VehicleDefinition): ProfileInfo {
+            val reads = if (def.engine != "uds") emptyList() else def.poll.mapNotNull { step ->
                 val did = step.did
                 val u = def.units[step.unit]
                 if (did != null && u != null) Probe(step.unit, u.protocol, u.tx, u.rx, did) else null
-            },
-            make = when (def.engine) {
-                "tesla-monitor" -> { _ -> TeslaProfile() }
-                "none" -> { _ -> AdapterOnlyProfile() }
-                else -> { nominal -> DefinitionProfile(def, nominal) }
-            },
-        )
+            }
+            return ProfileInfo(
+                id = def.id,
+                // The "Other car" entry is part of the app, so its name follows the app language.
+                name = if (def.engine == "none") L.profileOtherName else def.name,
+                models = if (def.engine == "none") L.profileOtherModels else def.models,
+                status = when (def.status) {
+                    "experimental" -> ProfileStatus.Experimental
+                    "none" -> ProfileStatus.None
+                    else -> ProfileStatus.Community
+                },
+                note = def.note[LabelCatalog.language] ?: def.note["en"] ?: "",
+                sources = def.sources,
+                nominalOptions = def.nominalOptions,
+                scanTx = def.scanTx,
+                scanRx = def.scanRx,
+                scanProtocol = def.scanProtocol,
+                demo = when (def.demoKind) {
+                    "meb" -> SimulatedCar.Meb
+                    "tesla" -> SimulatedCar.Tesla
+                    "sample" -> SimulatedCar.Sample("obd-log-${def.id}-sample.txt")
+                    else -> SimulatedCar.Stellantis(cells = def.demoCells ?: 100, temps = def.demoTemps ?: 16, lfp = def.demoLfp ?: false)
+                },
+                listenOnly = def.engine == "tesla-monitor",
+                adapterOnly = def.engine == "none",
+                reads = reads,
+                probe = reads.firstOrNull(),
+                make = when (def.engine) {
+                    "tesla-monitor" -> { _ -> TeslaProfile() }
+                    "none" -> { _ -> AdapterOnlyProfile() }
+                    else -> { nominal -> DefinitionProfile(def, nominal) }
+                },
+            )
+        }
 
         fun find(id: String): ProfileInfo = all.firstOrNull { it.id == id } ?: all[0]
     }

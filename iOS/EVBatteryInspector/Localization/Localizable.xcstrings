@@ -31790,6 +31790,1666 @@
         }
       }
     },
+    "situation.again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znovu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra vez"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uudelleen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di nuovo"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igjen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponownie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novamente"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igen"
+          }
+        }
+      }
+    },
+    "situation.charging" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabíjení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opladning"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charging"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lataus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En charge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In carica"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lading"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ładowanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A carregar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laddning"
+          }
+        }
+      }
+    },
+    "situation.chargingHow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapojte kabel a počkejte, až nabíjení začne."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sæt kablet i og vent, til opladningen er startet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kabel einstecken und warten, bis das Laden begonnen hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plug in the cable and wait until charging has started."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta el cable y espera a que empiece la carga."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kytke johto ja odota, että lataus on alkanut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branchez le câble et attendez que la charge ait commencé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega il cavo e attendi che la carica sia iniziata."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koble til kabelen og vent til ladingen har startet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steek de kabel in en wacht tot het laden is begonnen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podłącz kabel i poczekaj, aż ładowanie się rozpocznie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligue o cabo e espere até o carregamento começar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anslut kabeln och vänta tills laddningen har startat."
+          }
+        }
+      }
+    },
+    "situation.heater" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topení nebo klima zapnuto"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varme eller aircon tændt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heizung oder Klima an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heater or A/C on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calefacción o A/C encendido"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lämmitys tai ilmastointi päällä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chauffage ou clim allumé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riscaldamento o clima acceso"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varme eller AC på"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwarming of airco aan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogrzewanie lub klima włączone"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquecimento ou A/C ligado"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värme eller AC på"
+          }
+        }
+      }
+    },
+    "situation.heaterHow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavte na maximum a počkejte 30 sekund."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sæt den på fuld styrke og vent 30 sekunder."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf volle Leistung stellen und 30 Sekunden warten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set it to full and wait 30 seconds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponlo al máximo y espera 30 segundos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säädä täysille ja odota 30 sekuntia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglez-le au maximum et attendez 30 secondes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostalo al massimo e attendi 30 secondi."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sett den på full styrke og vent 30 sekunder."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet hem op vol en wacht 30 seconden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw na maksimum i odczekaj 30 sekund."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coloque no máximo e espere 30 segundos."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ställ den på full effekt och vänta 30 sekunder."
+          }
+        }
+      }
+    },
+    "situation.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načtěte auto v každé situaci. Zpráva ukáže, co se změnilo."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs bilen i hver situation. Rapporten viser, hvad der ændrede sig."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies das Auto in jeder Situation. Der Bericht zeigt, was sich geändert hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the car in each situation. The report lists what changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee el coche en cada situación. El informe muestra lo que ha cambiado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lue auto jokaisessa tilanteessa. Raportti näyttää, mikä muuttui."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisez la voiture dans chaque situation. Le rapport indique ce qui a changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggi l’auto in ogni situazione. Il rapporto mostra cosa è cambiato."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bilen i hver situasjon. Rapporten viser hva som endret seg."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lees de auto in elke situatie. Het rapport toont wat er veranderd is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczytaj auto w każdej sytuacji. Raport pokaże, co się zmieniło."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia o carro em cada situação. O relatório mostra o que mudou."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs bilen i varje situation. Rapporten visar vad som ändrades."
+          }
+        }
+      }
+    },
+    "situation.info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro podporu nového auta pomáhá vědět, která hodnota k čemu patří. Aplikace auto znovu načte v několika běžných situacích: stojící, se zapnutým topením, při nabíjení a při popojetí o několik metrů. Zpráva pak ukáže jen to, co se mezi nimi změnilo, například proud po zapnutí topení nebo rychlost při jízdě.\n\nS profilem vozidla aplikace čte jeho hodnoty. U „Jiné auto“ nejprve hledá identifikátory, které odpovídají: rychle, ty, které už používají naše profily vozidel, nebo důkladně zkoušením celých rozsahů u řídicích jednotek baterie a pohonu, což trvá 20 až 40 minut.\n\nAplikace pouze čte. Přeskočte každou situaci, kterou nemůžete provést bezpečně. Nic se neodešle, dokud si zprávu neprohlédnete a neklepnete na Odeslat."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For at understøtte en ny bil hjælper det at vide, hvilken værdi der hører til hvad. Appen læser bilen igen i nogle hverdagssituationer: parkeret, med varmen tændt, under opladning og mens den ruller nogle meter. Rapporten viser derefter kun det, der ændrede sig, for eksempel strømmen når varmen starter eller farten mens bilen ruller.\n\nMed en køretøjsfil læser appen dens værdier. For “Anden bil” leder den først efter identifikatorer, der svarer: hurtigt, med dem vores køretøjsfiler allerede bruger, eller grundigt, ved at prøve hele områder på batteri- og drivlinjeenhederne. Det tager 20 til 40 minutter.\n\nAppen læser kun. Spring enhver situation over, som du ikke kan gøre sikkert. Intet sendes, før du har set rapporten og trykket på Send."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um ein neues Auto zu unterstützen, hilft es zu wissen, welcher Wert wozu gehört. Die App liest das Auto in ein paar Alltagssituationen erneut: im Stand, mit Heizung, beim Laden und beim Rollen über ein paar Meter. Der Bericht zeigt dann nur, was sich dazwischen geändert hat, zum Beispiel den Strom, wenn die Heizung anspringt, oder die Geschwindigkeit beim Rollen.\n\nMit einer Fahrzeugdatei liest die App deren Werte. Bei „Anderes Auto“ sucht sie zuerst Kennungen, die antworten: schnell mit denen, die unsere Fahrzeugdateien schon nutzen, oder gründlich, indem sie ganze Bereiche bei den Batterie- und Antriebssteuergeräten ausprobiert. Das dauert 20 bis 40 Minuten.\n\nDie App liest nur. Überspring jede Situation, die du nicht sicher machen kannst. Gesendet wird erst, wenn du den Bericht angesehen und auf Senden getippt hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To support a new car, it helps to know which value belongs to what. The app reads the car again in a few everyday situations: parked, with the heater on, while charging and while rolling a few metres. The report then lists only what changed between them, for example the current when the heater starts or the speed while rolling.\n\nWith a vehicle file the app reads its values. For “Other car” it first looks for identifiers that answer: quickly, with those our vehicle files already use, or thoroughly, by trying whole ranges on the battery and drive units, which takes 20 to 40 minutes.\n\nThe app only reads. Skip any situation you cannot do safely. Nothing is sent until you look at the report and tap Send."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para dar soporte a un coche nuevo, ayuda saber a qué corresponde cada valor. La app vuelve a leer el coche en algunas situaciones cotidianas: parado, con la calefacción, cargando y rodando unos metros. El informe muestra solo lo que ha cambiado entre ellas, por ejemplo la corriente cuando arranca la calefacción o la velocidad al rodar.\n\nCon un archivo de vehículo, la app lee sus valores. Con «Otro coche» busca primero los identificadores que responden: rápido, con los que ya usan nuestros archivos de vehículo, o a fondo, probando rangos enteros en las unidades de batería y tracción, lo que tarda de 20 a 40 minutos.\n\nLa app solo lee. Omite cualquier situación que no puedas hacer con seguridad. No se envía nada hasta que veas el informe y toques Enviar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uuden auton tukemiseksi on hyvä tietää, mikä arvo kuuluu mihinkin. Sovellus lukee auton uudelleen muutamassa arkitilanteessa: pysäköitynä, lämmitys päällä, latauksessa ja muutaman metrin rullatessa. Raportti näyttää sitten vain sen, mikä muuttui, esimerkiksi virran lämmityksen käynnistyessä tai nopeuden rullatessa.\n\nAjoneuvotiedoston kanssa sovellus lukee sen arvot. Kohdassa ”Muu auto” se etsii ensin tunnisteet, jotka vastaavat: nopeasti niillä, joita ajoneuvotiedostomme jo käyttävät, tai perusteellisesti kokeilemalla kokonaisia alueita akku- ja voimansiirtoyksiköissä. Se kestää 20–40 minuuttia.\n\nSovellus vain lukee. Ohita jokainen tilanne, jota et voi tehdä turvallisesti. Mitään ei lähetetä ennen kuin olet katsonut raportin ja napauttanut Lähetä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour prendre en charge une nouvelle voiture, il faut savoir à quoi correspond chaque valeur. L’app relit la voiture dans quelques situations courantes : à l’arrêt, avec le chauffage, en charge et en roulant quelques mètres. Le rapport n’indique ensuite que ce qui a changé, par exemple le courant quand le chauffage démarre ou la vitesse en roulant.\n\nAvec un fichier de véhicule, l’app lit ses valeurs. Pour « Autre voiture », elle cherche d’abord les identifiants qui répondent : rapidement, avec ceux que nos fichiers de véhicule utilisent déjà, ou en profondeur, en essayant des plages entières sur les calculateurs de batterie et de traction, ce qui prend 20 à 40 minutes.\n\nL’app ne fait que lire. Passez toute situation que vous ne pouvez pas faire en sécurité. Rien n’est envoyé avant que vous ayez vu le rapport et touché Envoyer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per supportare un’auto nuova serve sapere a cosa corrisponde ogni valore. L’app rilegge l’auto in alcune situazioni quotidiane: ferma, con il riscaldamento, in carica e muovendosi di qualche metro. Il rapporto mostra solo ciò che è cambiato, per esempio la corrente quando parte il riscaldamento o la velocità in movimento.\n\nCon un file del veicolo l’app legge i suoi valori. Per «Altra auto» cerca prima gli identificatori che rispondono: in modo rapido, con quelli già usati dai nostri file del veicolo, oppure approfondito, provando interi intervalli sulle centraline di batteria e trazione, il che richiede da 20 a 40 minuti.\n\nL’app legge soltanto. Salta ogni situazione che non puoi fare in sicurezza. Non viene inviato nulla finché non hai visto il rapporto e toccato Invia."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For å støtte en ny bil hjelper det å vite hvilken verdi som hører til hva. Appen leser bilen på nytt i noen hverdagssituasjoner: parkert, med varmen på, under lading og mens den ruller noen meter. Rapporten viser deretter bare det som endret seg, for eksempel strømmen når varmen starter eller farten mens bilen ruller.\n\nMed en kjøretøyfil leser appen verdiene i den. For «Annen bil» leter den først etter identifikatorer som svarer: raskt, med dem kjøretøyfilene våre allerede bruker, eller grundig, ved å prøve hele områder på batteri- og drivlinjeenhetene. Det tar 20 til 40 minutter.\n\nAppen leser bare. Hopp over alle situasjoner du ikke kan gjøre trygt. Ingenting sendes før du har sett rapporten og trykket Send."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om een nieuwe auto te ondersteunen, helpt het te weten welke waarde waarbij hoort. De app leest de auto opnieuw in een paar alledaagse situaties: stilstaand, met de verwarming aan, tijdens het laden en bij een paar meter rollen. Het rapport toont daarna alleen wat er tussen die situaties veranderde, bijvoorbeeld de stroom als de verwarming aanslaat of de snelheid tijdens het rollen.\n\nMet een voertuigbestand leest de app de waarden daarvan. Bij ‘Andere auto’ zoekt ze eerst identifiers die antwoorden: snel, met de identifiers die onze voertuigbestanden al gebruiken, of grondig, door hele bereiken bij de accu- en aandrijvingsregelaars te proberen. Dat duurt 20 tot 40 minuten.\n\nDe app leest alleen. Sla elke situatie over die je niet veilig kunt doen. Er wordt pas iets verstuurd als je het rapport hebt bekeken en op Versturen tikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby obsłużyć nowe auto, warto wiedzieć, która wartość do czego należy. Aplikacja odczytuje auto ponownie w kilku codziennych sytuacjach: na postoju, z włączonym ogrzewaniem, podczas ładowania i podczas toczenia się kilka metrów. Raport pokazuje potem tylko to, co się zmieniło, na przykład prąd po włączeniu ogrzewania albo prędkość podczas toczenia.\n\nZ plikiem pojazdu aplikacja odczytuje jego wartości. Dla „Inne auto” najpierw szuka identyfikatorów, które odpowiadają: szybko, tych, których już używają nasze pliki pojazdów, albo dokładnie, sprawdzając całe zakresy w sterownikach baterii i napędu, co trwa od 20 do 40 minut.\n\nAplikacja tylko odczytuje. Pomiń każdą sytuację, której nie możesz bezpiecznie wykonać. Nic nie zostanie wysłane, dopóki nie obejrzysz raportu i nie dotkniesz Wyślij."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para suportar um carro novo, ajuda saber a que corresponde cada valor. A app volta a ler o carro em algumas situações do dia a dia: parado, com o aquecimento ligado, a carregar e a andar alguns metros. O relatório mostra depois apenas o que mudou, por exemplo a corrente quando o aquecimento arranca ou a velocidade ao andar.\n\nCom um ficheiro de veículo, a app lê os seus valores. Para «Outro carro», procura primeiro os identificadores que respondem: rapidamente, com os que os nossos ficheiros de veículo já usam, ou a fundo, testando intervalos inteiros nas unidades da bateria e da tração, o que demora 20 a 40 minutos.\n\nA app apenas lê. Salte qualquer situação que não possa fazer em segurança. Nada é enviado antes de ver o relatório e tocar em Enviar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För att stödja en ny bil hjälper det att veta vilket värde som hör till vad. Appen läser bilen igen i några vardagliga situationer: parkerad, med värmen på, under laddning och när den rullar några meter. Rapporten visar sedan bara det som ändrades, till exempel strömmen när värmen startar eller hastigheten när bilen rullar.\n\nMed en fordonsfil läser appen dess värden. För ”Annan bil” letar den först efter identifierare som svarar: snabbt, med dem som våra fordonsfiler redan använder, eller grundligt, genom att prova hela intervall på batteri- och drivlineenheterna. Det tar 20 till 40 minuter.\n\nAppen läser bara. Hoppa över varje situation som du inte kan göra säkert. Inget skickas förrän du har sett rapporten och tryckt på Skicka."
+          }
+        }
+      }
+    },
+    "situation.parked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stojí, zapalování zapnuto"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parkeret, tænding til"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Stand, Zündung an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parked, ignition on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado, contacto puesto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pysäköity, virta päällä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’arrêt, contact mis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferma, quadro acceso"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parkert, tenning på"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stilstaand, contact aan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postój, zapłon włączony"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado, ignição ligada"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parkerad, tändning på"
+          }
+        }
+      }
+    },
+    "situation.parkedHow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začněte zde. Připraveno k jízdě, vše ostatní vypnuto."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start her. Klar til at køre, alt andet slukket."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier beginnen. Fahrbereit, alles andere aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start here. Ready to drive, everything else off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza aquí. Listo para circular, todo lo demás apagado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aloita tästä. Ajovalmis, kaikki muu pois päältä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencez ici. Prête à rouler, tout le reste éteint."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia da qui. Pronta a partire, tutto il resto spento."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start her. Klar til å kjøre, alt annet av."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begin hier. Rijklaar, al het andere uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij tutaj. Gotowe do jazdy, reszta wyłączona."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comece aqui. Pronto a andar, tudo o resto desligado."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja här. Körklar, allt annat av."
+          }
+        }
+      }
+    },
+    "situation.read" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načíst"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læs"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lue"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczytaj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ler"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs"
+          }
+        }
+      }
+    },
+    "situation.reading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítání…"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læser …"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gelesen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luetaan…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura…"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leser …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezen…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczyt…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ler…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser …"
+          }
+        }
+      }
+    },
+    "situation.rollIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozjeďte se, čtení za %1$@ s"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rul nu, læser om %1$@ s"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt losrollen, Lesen in %1$@ s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roll off now, reading in %1$@ s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza a rodar, lectura en %1$@ s"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lähde rullaamaan, luku %1$@ s kuluttua"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrez, lecture dans %1$@ s"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parti ora, lettura tra %1$@ s"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rull nå, leser om %1$@ s"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rol nu weg, lezen over %1$@ s"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruszaj, odczyt za %1$@ s"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arranque agora, leitura em %1$@ s"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rulla nu, läser om %1$@ s"
+          }
+        }
+      }
+    },
+    "situation.rolling" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popojíždění"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rollen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rolling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rodando"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rullaus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En roulant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In movimento"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruller"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rollen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toczenie się"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A andar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rullar"
+          }
+        }
+      }
+    },
+    "situation.rollingHow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen na prázdném parkovišti. Klepněte na Načíst, odložte telefon a jeďte pomalu, dokud nezavibruje."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun på en tom parkeringsplads. Tryk på Læs, læg telefonen væk og rul langsomt, til den vibrerer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur auf einem leeren Parkplatz. Auf Lesen tippen, Telefon weglegen und langsam rollen, bis es vibriert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on an empty car park. Tap Read, put the phone away and roll slowly until it vibrates."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en un aparcamiento vacío. Toca Leer, deja el teléfono y rueda despacio hasta que vibre."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vain tyhjällä pysäköintialueella. Napauta Lue, laita puhelin pois ja rullaa hitaasti, kunnes se värisee."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniquement sur un parking vide. Touchez Lire, posez le téléphone et roulez lentement jusqu’à ce qu’il vibre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo in un parcheggio vuoto. Tocca Leggi, metti via il telefono e procedi piano finché vibra."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare på en tom parkeringsplass. Trykk Les, legg bort telefonen og rull sakte til den vibrerer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen op een lege parkeerplaats. Tik op Lezen, leg de telefoon weg en rol langzaam tot hij trilt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko na pustym parkingu. Dotknij Odczytaj, odłóż telefon i jedź powoli, aż zawibruje."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só num parque vazio. Toque em Ler, pouse o telefone e ande devagar até vibrar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara på en tom parkering. Tryck på Läs, lägg undan telefonen och rulla långsamt tills den vibrerar."
+          }
+        }
+      }
+    },
+    "situation.searching" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledání hodnot…"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leder efter værdier …"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werte werden gesucht …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for values…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando valores…"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etsitään arvoja…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche des valeurs…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca dei valori…"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leter etter verdier …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarden zoeken…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukanie wartości…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A procurar valores…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söker värden …"
+          }
+        }
+      }
+    },
+    "situation.searchUnit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednotka %1$@ z %2$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enhed %1$@ af %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steuergerät %1$@ von %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unit %1$@ of %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unidad %1$@ de %2$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yksikkö %1$@/%2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculateur %1$@ sur %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centralina %1$@ di %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enhet %1$@ av %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regelaar %1$@ van %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterownik %1$@ z %2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unidade %1$@ de %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enhet %1$@ av %2$@"
+          }
+        }
+      }
+    },
+    "situation.stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončit hledání"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop søgningen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop search"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener búsqueda"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lopeta haku"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter la recherche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompi ricerca"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp søket"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoeken stoppen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymaj wyszukiwanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar pesquisa"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt sökningen"
+          }
+        }
+      }
+    },
+    "situation.thorough" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Důkladné hledání"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundig søgning"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gründliche Suche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thorough search"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsqueda a fondo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perusteellinen haku"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche approfondie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca approfondita"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundig søk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grondig zoeken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokładne wyszukiwanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisa a fundo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundlig sökning"
+          }
+        }
+      }
+    },
+    "situation.thoroughHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trvá 20–40 minut. Nechte zapalování zapnuté."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tager 20–40 minutter. Lad tændingen være til."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauert 20–40 Minuten. Zündung anlassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes 20–40 minutes. Keep the ignition on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarda 20–40 minutos. Deja el contacto puesto."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestää 20–40 minuuttia. Pidä virta päällä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prend 20 à 40 minutes. Laissez le contact mis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede 20–40 minuti. Lascia il quadro acceso."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tar 20–40 minutter. La tenningen stå på."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duurt 20–40 minuten. Laat het contact aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trwa 20–40 minut. Nie wyłączaj zapłonu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demora 20–40 minutos. Mantenha a ignição ligada."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tar 20–40 minuter. Låt tändningen vara på."
+          }
+        }
+      }
+    },
+    "situation.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Průvodce testem"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidet test"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geführter Test"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guided test"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba guiada"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohjattu testi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test guidé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test guidato"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veiledet test"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begeleide test"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test z przewodnikiem"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste guiado"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidat test"
+          }
+        }
+      }
+    },
     "status.connecting" : {
       "extractionState" : "manual",
       "localizations" : {
