@@ -93,6 +93,8 @@ enum L {
     static var backupNewer: String { tr("backup.newer") }
     /// Restore backup
     static var backupRestore: String { tr("backup.restore") }
+    /// Restore this backup? Missing data is added and its settings are taken over.
+    static var backupRestoreAsk: String { tr("backup.restoreAsk") }
     /// Existing data stays, missing data is added.
     static var backupRestoreHint: String { tr("backup.restoreHint") }
     /// Restored: {0} cars, {1} new recordings
@@ -595,6 +597,8 @@ enum L {
     static var obdTimeout: String { tr("obd.timeout") }
     /// Adapter at {0} not reachable. Is the phone on the adapter's Wi-Fi and is local network access allowed?
     static func obdWifiUnreachable(_ a0: Any) -> String { tr("obd.wifiUnreachable", a0) }
+    /// This file is neither a backup nor a recording of this app.
+    static var openUnknown: String { tr("open.unknown") }
     /// Choose vehicle
     static var overviewChooseVehicle: String { tr("overview.chooseVehicle") }
     /// Connect to adapter
@@ -659,6 +663,12 @@ enum L {
     static var recEmpty: String { tr("rec.empty") }
     /// Energy from the battery: {0}
     static func recEnergy(_ a0: Any) -> String { tr("rec.energy", a0) }
+    /// Import
+    static var recImport: String { tr("rec.import") }
+    /// Skipped files are already there or are not recordings of this app.
+    static var recImportSkipped: String { tr("rec.importSkipped") }
+    /// {0} of {1} files imported.
+    static func recImported(_ a0: Any, _ a1: Any) -> String { tr("rec.imported", a0, a1) }
     /// This recording has no readable data.
     static var recNoData: String { tr("rec.noData") }
     /// Now

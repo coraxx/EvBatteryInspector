@@ -41,7 +41,7 @@ struct BackupView: View {
         .navigationTitle(L.backupTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $share) { ShareSheet(url: $0) }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [.zip, .data]) { result in
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.evbiBackup, .zip, .data]) { result in
             if case .success(let url) = result { Task { await restore(url) } }
         }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {

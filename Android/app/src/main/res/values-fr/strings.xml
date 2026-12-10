@@ -46,6 +46,7 @@
     <string name="backup_invalid">Ce fichier n\'est pas une sauvegarde de cette app.</string>
     <string name="backup_newer">Cette sauvegarde provient d\'une version plus récente. Mettez l\'app à jour.</string>
     <string name="backup_restore">Restaurer une sauvegarde</string>
+    <string name="backup_restoreask">Restaurer cette sauvegarde ? Les données manquantes sont ajoutées et ses réglages repris.</string>
     <string name="backup_restorehint">Les données existantes restent, les manquantes sont ajoutées.</string>
     <string name="backup_restored">Restauré : %1$s véhicules, %2$s nouveaux enregistrements</string>
     <string name="backup_title">Sauvegarder et restaurer</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Impossible d\'ouvrir une session avec %1$s (%2$s).</string>
     <string name="obd_timeout">Pas de réponse de l\'adaptateur (délai dépassé).</string>
     <string name="obd_wifiunreachable">Adaptateur injoignable à %1$s. Le téléphone est-il sur le Wi-Fi de l\'adaptateur et l\'accès au réseau local est-il autorisé ?</string>
+    <string name="open_unknown">Ce fichier n\'est ni une sauvegarde ni un enregistrement de cette app.</string>
     <string name="overview_choosevehicle">Choisir le véhicule</string>
     <string name="overview_connect">Se connecter à l\'adaptateur</string>
     <string name="overview_demo">Lancer la démo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Durée : %1$s · %2$s relevés</string>
     <string name="rec_empty">Chaque session est enregistrée automatiquement et apparaît ici.</string>
     <string name="rec_energy">Énergie prise à la batterie : %1$s</string>
+    <string name="rec_import">Importer</string>
+    <string name="rec_importskipped">Les fichiers ignorés existent déjà ou ne sont pas des enregistrements de cette app.</string>
+    <string name="rec_imported">%1$s fichier(s) sur %2$s importé(s).</string>
     <string name="rec_nodata">Cet enregistrement ne contient aucune donnée lisible.</string>
     <string name="rec_now">Maintenant</string>
     <string name="rec_odometer">Kilométrage : %1$s</string>

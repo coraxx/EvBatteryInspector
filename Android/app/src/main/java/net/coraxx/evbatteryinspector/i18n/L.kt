@@ -99,6 +99,8 @@ object L {
     val backupNewer: String get() = tr(R.string.backup_newer, "backup.newer")
     /** Restore backup */
     val backupRestore: String get() = tr(R.string.backup_restore, "backup.restore")
+    /** Restore this backup? Missing data is added and its settings are taken over. */
+    val backupRestoreAsk: String get() = tr(R.string.backup_restoreask, "backup.restoreAsk")
     /** Existing data stays, missing data is added. */
     val backupRestoreHint: String get() = tr(R.string.backup_restorehint, "backup.restoreHint")
     /** Restored: {0} cars, {1} new recordings */
@@ -601,6 +603,8 @@ object L {
     val obdTimeout: String get() = tr(R.string.obd_timeout, "obd.timeout")
     /** Adapter at {0} not reachable. Is the phone on the adapter's Wi-Fi and is local network access allowed? */
     fun obdWifiUnreachable(a0: Any): String = tr(R.string.obd_wifiunreachable, "obd.wifiUnreachable", a0)
+    /** This file is neither a backup nor a recording of this app. */
+    val openUnknown: String get() = tr(R.string.open_unknown, "open.unknown")
     /** Choose vehicle */
     val overviewChooseVehicle: String get() = tr(R.string.overview_choosevehicle, "overview.chooseVehicle")
     /** Connect to adapter */
@@ -665,6 +669,12 @@ object L {
     val recEmpty: String get() = tr(R.string.rec_empty, "rec.empty")
     /** Energy from the battery: {0} */
     fun recEnergy(a0: Any): String = tr(R.string.rec_energy, "rec.energy", a0)
+    /** Import */
+    val recImport: String get() = tr(R.string.rec_import, "rec.import")
+    /** Skipped files are already there or are not recordings of this app. */
+    val recImportSkipped: String get() = tr(R.string.rec_importskipped, "rec.importSkipped")
+    /** {0} of {1} files imported. */
+    fun recImported(a0: Any, a1: Any): String = tr(R.string.rec_imported, "rec.imported", a0, a1)
     /** This recording has no readable data. */
     val recNoData: String get() = tr(R.string.rec_nodata, "rec.noData")
     /** Now */

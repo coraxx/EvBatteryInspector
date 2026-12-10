@@ -46,6 +46,7 @@
     <string name="backup_invalid">Denne filen er ikke en sikkerhetskopi fra denne appen.</string>
     <string name="backup_newer">Denne sikkerhetskopien er fra en nyere versjon. Oppdater appen.</string>
     <string name="backup_restore">Gjenopprett</string>
+    <string name="backup_restoreask">Gjenopprette denne sikkerhetskopien? Manglende data legges til og innstillingene tas over.</string>
     <string name="backup_restorehint">Eksisterende data blir, manglende legges til.</string>
     <string name="backup_restored">Gjenopprettet: %1$s biler, %2$s nye opptak</string>
     <string name="backup_title">Sikkerhetskopi</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Kunne ikke åpne en økt med %1$s (%2$s).</string>
     <string name="obd_timeout">Ingen svar fra adapteren (tidsavbrudd).</string>
     <string name="obd_wifiunreachable">Adapteren på %1$s kan ikke nås. Er telefonen koblet til adapterens Wi-Fi, og er tilgang til lokalt nettverk tillatt?</string>
+    <string name="open_unknown">Denne filen er verken en sikkerhetskopi eller et opptak fra denne appen.</string>
     <string name="overview_choosevehicle">Velg bil</string>
     <string name="overview_connect">Koble til adapter</string>
     <string name="overview_demo">Start demo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Varighet: %1$s · %2$s målepunkter</string>
     <string name="rec_empty">Hver økt tas opp automatisk og vises her.</string>
     <string name="rec_energy">Energi fra batteriet: %1$s</string>
+    <string name="rec_import">Importer</string>
+    <string name="rec_importskipped">Filer som ble hoppet over finnes allerede eller er ikke opptak fra denne appen.</string>
+    <string name="rec_imported">%1$s av %2$s filer importert.</string>
     <string name="rec_nodata">Dette opptaket inneholder ingen lesbare data.</string>
     <string name="rec_now">Nå</string>
     <string name="rec_odometer">Kilometerstand: %1$s</string>

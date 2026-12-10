@@ -59,6 +59,9 @@ enum AppTab: Int, CaseIterable {
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @State private var tab = AppTab.overview.rawValue
+    /// A backup opened from another app (Files, Mail, AirDrop), waiting for the user's yes.
+    @State private var openedBackup: URL?
+    @State private var openMessage: String?
 
     var body: some View {
         @Bindable var model = model
@@ -85,6 +88,55 @@ struct RootView: View {
         .fullScreenCover(isPresented: $model.showTour, onDismiss: { model.tourSeen = true }) {
             TourView(showOverview: { tab = AppTab.overview.rawValue })
         }
+        .onOpenURL(perform: open)
+        .confirmationDialog(L.backupRestoreAsk, isPresented: Binding(get: { openedBackup != nil }, set: { if !$0 { openedBackup = nil } }),
+                            titleVisibility: .visible, presenting: openedBackup) { url in
+            Button(L.backupRestore) { Task { await restore(url) } }
+            Button(L.commonCancel, role: .cancel) { removeInboxCopy(url) }
+        }
+        .alert(openMessage ?? "", isPresented: Binding(get: { openMessage != nil }, set: { if !$0 { openMessage = nil } })) {
+            Button(L.commonOk) {}
+        }
+    }
+
+    /// A backup or a shared recording opened from another app.
+    private func open(_ url: URL) {
+        guard url.isFileURL else { return }
+        switch url.pathExtension.lowercased() {
+        case Backup.fileExtension, "zip":
+            if model.carSessionRunning {
+                openMessage = L.backupDisconnectFirst
+                removeInboxCopy(url)
+            } else {
+                openedBackup = url
+            }
+        case "jsonl":
+            let imported = Backup.importRecordings([url], model: model)
+            removeInboxCopy(url)
+            tab = AppTab.recordings.rawValue
+            openMessage = imported > 0 ? L.recImported(imported, 1) : L.recImportSkipped
+        default:
+            openMessage = L.openUnknown
+        }
+    }
+
+    private func restore(_ url: URL) async {
+        defer { removeInboxCopy(url) }
+        do {
+            let done = try await Backup.restore(from: url, model: model)
+            openMessage = L.backupRestored(done.vehicles, done.recordings)
+        } catch Backup.Failure.newer {
+            openMessage = L.backupNewer
+        } catch {
+            openMessage = L.backupInvalid
+        }
+    }
+
+    /// Files handed over as a copy land in Documents/Inbox, which the Files app shows; they go once read.
+    private func removeInboxCopy(_ url: URL) {
+        let inbox = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Inbox", isDirectory: true).standardizedFileURL.path
+        if url.standardizedFileURL.path.hasPrefix(inbox + "/") { try? FileManager.default.removeItem(at: url) }
     }
 
     /// The iPad's tab bar at the top has a fixed width; with five German titles it would scroll,

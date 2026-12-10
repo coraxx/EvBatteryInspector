@@ -1,6 +1,11 @@
 package net.coraxx.evbatteryinspector.ui
 
 import net.coraxx.evbatteryinspector.i18n.L
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -82,11 +87,35 @@ fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> 
     val selection = remember { mutableStateListOf<String>() }
     val selected = recordings.filter { it.id in selection }
     BackHandler(enabled = selecting) { selecting = false; selection.clear() }
+    val scope = rememberCoroutineScope()
+    var importMessage by remember { mutableStateOf<String?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        scope.launch {
+            val files = withContext(Dispatchers.IO) {
+                uris.mapNotNull { uri ->
+                    try { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } } catch (_: Exception) { null }
+                }
+            }
+            val imported = AppModel.importRecordings(files)
+            importMessage = L.recImported(imported, uris.size) + if (imported < uris.size) "\n\n" + L.recImportSkipped else ""
+        }
+    }
+    importMessage?.let { text ->
+        AlertDialog(
+            onDismissRequest = { importMessage = null },
+            confirmButton = { TextButton(onClick = { importMessage = null }) { Text(L.commonOk, color = Theme.accent) } },
+            text = { Text(text, style = MaterialTheme.typography.bodyMedium) },
+            containerColor = Theme.card,
+        )
+    }
     Screen(
         if (selecting) L.recSelected(selection.size) else L.recTitle,
         actions = {
             if (selecting) {
                 TextButton(onClick = { selection.clear(); selection.addAll(recordings.map { it.id }) }) { Text(L.commonSelectAll) }
+            } else {
+                IconButton(onClick = { pick.launch(arrayOf("*/*")) }) { Icon(Icons.Default.Download, L.recImport, tint = Theme.accent) }
             }
             if (recordings.isNotEmpty()) {
                 TextButton(onClick = { selecting = !selecting; selection.clear() }) {

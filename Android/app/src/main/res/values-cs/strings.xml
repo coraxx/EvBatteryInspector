@@ -46,6 +46,7 @@
     <string name="backup_invalid">Tento soubor není záloha této aplikace.</string>
     <string name="backup_newer">Záloha pochází z novější verze. Aktualizujte aplikaci.</string>
     <string name="backup_restore">Obnovit zálohu</string>
+    <string name="backup_restoreask">Obnovit tuto zálohu? Chybějící data se doplní a převezme se nastavení.</string>
     <string name="backup_restorehint">Stávající data zůstanou, chybějící se doplní.</string>
     <string name="backup_restored">Obnoveno vozidel: %1$s, nových záznamů: %2$s</string>
     <string name="backup_title">Záloha a obnovení</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Nepodařilo se otevřít relaci s %1$s (%2$s).</string>
     <string name="obd_timeout">Adaptér neodpovídá (časový limit).</string>
     <string name="obd_wifiunreachable">Adaptér na %1$s není dostupný. Je telefon připojen k Wi-Fi adaptéru a je povolen přístup k místní síti?</string>
+    <string name="open_unknown">Tento soubor není záloha ani záznam této aplikace.</string>
     <string name="overview_choosevehicle">Vybrat vozidlo</string>
     <string name="overview_connect">Připojit k adaptéru</string>
     <string name="overview_demo">Spustit demo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Délka: %1$s · měřicí body: %2$s</string>
     <string name="rec_empty">Každá relace se nahrává automaticky a objeví se zde.</string>
     <string name="rec_energy">Energie z baterie: %1$s</string>
+    <string name="rec_import">Importovat</string>
+    <string name="rec_importskipped">Přeskočené soubory už existují nebo nejsou záznamy této aplikace.</string>
+    <string name="rec_imported">Importováno souborů: %1$s z %2$s.</string>
     <string name="rec_nodata">Tento záznam neobsahuje čitelná data.</string>
     <string name="rec_now">Teď</string>
     <string name="rec_odometer">Stav tachometru: %1$s</string>

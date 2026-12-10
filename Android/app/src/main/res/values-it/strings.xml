@@ -46,6 +46,7 @@
     <string name="backup_invalid">Questo file non è un backup di questa app.</string>
     <string name="backup_newer">Questo backup proviene da una versione più recente. Aggiorna l\'app.</string>
     <string name="backup_restore">Ripristina backup</string>
+    <string name="backup_restoreask">Ripristinare questo backup? I dati mancanti vengono aggiunti e le impostazioni adottate.</string>
     <string name="backup_restorehint">I dati esistenti restano, quelli mancanti vengono aggiunti.</string>
     <string name="backup_restored">Ripristinato: %1$s veicoli, %2$s nuove registrazioni</string>
     <string name="backup_title">Backup e ripristino</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Impossibile aprire una sessione con %1$s (%2$s).</string>
     <string name="obd_timeout">Nessuna risposta dall\'adattatore (timeout).</string>
     <string name="obd_wifiunreachable">Adattatore non raggiungibile su %1$s. Il telefono è collegato al Wi-Fi dell\'adattatore ed è consentito l\'accesso alla rete locale?</string>
+    <string name="open_unknown">Questo file non è né un backup né una registrazione di questa app.</string>
     <string name="overview_choosevehicle">Scegli il veicolo</string>
     <string name="overview_connect">Collega all\'adattatore</string>
     <string name="overview_demo">Avvia demo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Durata: %1$s · %2$s letture</string>
     <string name="rec_empty">Ogni sessione viene registrata automaticamente e compare qui.</string>
     <string name="rec_energy">Energia prelevata dalla batteria: %1$s</string>
+    <string name="rec_import">Importa</string>
+    <string name="rec_importskipped">I file saltati esistono già o non sono registrazioni di questa app.</string>
+    <string name="rec_imported">%1$s di %2$s file importati.</string>
     <string name="rec_nodata">Questa registrazione non contiene dati leggibili.</string>
     <string name="rec_now">Ora</string>
     <string name="rec_odometer">Chilometraggio: %1$s</string>

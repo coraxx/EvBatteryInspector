@@ -46,6 +46,7 @@
     <string name="backup_invalid">Este archivo no es una copia de esta app.</string>
     <string name="backup_newer">Esta copia es de una versión más nueva. Actualiza la app.</string>
     <string name="backup_restore">Restaurar copia</string>
+    <string name="backup_restoreask">¿Restaurar esta copia? Se añade lo que falta y se adoptan sus ajustes.</string>
     <string name="backup_restorehint">Los datos existentes se conservan, se añade lo que falta.</string>
     <string name="backup_restored">Restaurado: %1$s vehículos, %2$s grabaciones nuevas</string>
     <string name="backup_title">Copia y restauración</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">No se pudo abrir una sesión con %1$s (%2$s).</string>
     <string name="obd_timeout">El adaptador no responde (tiempo agotado).</string>
     <string name="obd_wifiunreachable">No se puede acceder al adaptador en %1$s. ¿Está el teléfono en la Wi-Fi del adaptador y está permitido el acceso a la red local?</string>
+    <string name="open_unknown">Este archivo no es ni una copia ni una grabación de esta app.</string>
     <string name="overview_choosevehicle">Elegir vehículo</string>
     <string name="overview_connect">Conectar con el adaptador</string>
     <string name="overview_demo">Iniciar demo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Duración: %1$s · %2$s lecturas</string>
     <string name="rec_empty">Cada sesión se graba automáticamente y aparece aquí.</string>
     <string name="rec_energy">Energía tomada de la batería: %1$s</string>
+    <string name="rec_import">Importar</string>
+    <string name="rec_importskipped">Los archivos omitidos ya existen o no son grabaciones de esta app.</string>
+    <string name="rec_imported">%1$s de %2$s archivos importados.</string>
     <string name="rec_nodata">Esta grabación no contiene datos legibles.</string>
     <string name="rec_now">Ahora</string>
     <string name="rec_odometer">Kilometraje: %1$s</string>

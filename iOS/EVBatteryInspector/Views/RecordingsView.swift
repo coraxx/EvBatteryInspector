@@ -1,5 +1,6 @@
 import Charts
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The "Aufnahmen" tab: the running session on top, saved recordings below. "Select" marks
 /// several recordings to delete or share at once.
@@ -9,6 +10,8 @@ struct RecordingsView: View {
     @State private var selecting = false
     @State private var selection = Set<String>()
     @State private var confirmDelete = false
+    @State private var importing = false
+    @State private var importMessage: String?
     @State private var width: CGFloat = 0
     /// iPad: what the right-hand pane shows.
     @State private var pane = Pane.history
@@ -129,6 +132,11 @@ struct RecordingsView: View {
                     }
                 }
             }
+            if !selecting {
+                ToolbarItem(placement: wide ? .topBarLeading : .topBarTrailing) {
+                    Button(L.recImport, systemImage: "square.and.arrow.down") { importing = true }
+                }
+            }
             if selecting {
                 if !wide {
                     ToolbarItem(placement: .topBarLeading) {
@@ -162,6 +170,14 @@ struct RecordingsView: View {
             Button(L.commonCancel, role: .cancel) {}
         }
         .sheet(item: $share) { ShareSheet(urls: $0.urls) }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: true) { result in
+            guard case .success(let urls) = result, !urls.isEmpty else { return }
+            let imported = Backup.importRecordings(urls, model: model)
+            importMessage = L.recImported(imported, urls.count) + (imported < urls.count ? "\n\n" + L.recImportSkipped : "")
+        }
+        .alert(importMessage ?? "", isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) {
+            Button(L.commonOk) {}
+        }
     }
 
     private var selected: [RecordingMeta] {

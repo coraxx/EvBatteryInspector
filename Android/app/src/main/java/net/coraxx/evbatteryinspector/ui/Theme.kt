@@ -1,6 +1,7 @@
 package net.coraxx.evbatteryinspector.ui
 
 import net.coraxx.evbatteryinspector.i18n.L
+import net.coraxx.evbatteryinspector.model.Backup
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -216,6 +217,7 @@ fun share(context: Context, file: File?) {
     val type = when (file.extension) {
         "csv" -> "text/csv"
         "zip" -> "application/zip"
+        Backup.FILE_EXTENSION -> "application/octet-stream"
         else -> "text/plain"
     }
     val intent = Intent(Intent.ACTION_SEND).apply {

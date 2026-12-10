@@ -46,6 +46,7 @@
     <string name="backup_invalid">Diese Datei ist keine Sicherung dieser App.</string>
     <string name="backup_newer">Diese Sicherung stammt aus einer neueren App-Version. Bitte die App aktualisieren.</string>
     <string name="backup_restore">Sicherung einlesen</string>
+    <string name="backup_restoreask">Diese Sicherung einlesen? Fehlendes kommt dazu, die Einstellungen werden übernommen.</string>
     <string name="backup_restorehint">Vorhandene Daten bleiben, Fehlendes kommt dazu.</string>
     <string name="backup_restored">Eingelesen: %1$s Fahrzeuge, %2$s neue Aufnahmen</string>
     <string name="backup_title">Sichern &amp; wiederherstellen</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Sitzung mit %1$s konnte nicht geöffnet werden (%2$s).</string>
     <string name="obd_timeout">Keine Antwort vom Adapter (Zeitüberschreitung).</string>
     <string name="obd_wifiunreachable">Adapter unter %1$s nicht erreichbar. Ist das Handy mit dem WLAN des Adapters verbunden und der Zugriff auf das lokale Netzwerk erlaubt?</string>
+    <string name="open_unknown">Diese Datei ist weder eine Sicherung noch eine Aufnahme dieser App.</string>
     <string name="overview_choosevehicle">Fahrzeug wählen</string>
     <string name="overview_connect">Mit Adapter verbinden</string>
     <string name="overview_demo">Demo starten</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Dauer: %1$s · %2$s Messpunkte</string>
     <string name="rec_empty">Jede Sitzung wird automatisch aufgenommen und erscheint hier.</string>
     <string name="rec_energy">Energie aus dem Akku: %1$s</string>
+    <string name="rec_import">Importieren</string>
+    <string name="rec_importskipped">Übersprungene Dateien sind schon vorhanden oder keine Aufnahmen dieser App.</string>
+    <string name="rec_imported">%1$s von %2$s Dateien importiert.</string>
     <string name="rec_nodata">Diese Aufnahme enthält keine lesbaren Daten.</string>
     <string name="rec_now">Jetzt</string>
     <string name="rec_odometer">Kilometerstand: %1$s</string>

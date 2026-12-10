@@ -23,6 +23,8 @@ import java.util.zip.ZipOutputStream
 object Backup {
     const val FORMAT = 1
     const val MANIFEST = "backup.json"
+    /** Its own ending, like the iOS app; older backups ending in .zip are still read. */
+    const val FILE_EXTENSION = "evbibackup"
 
     class Failure(val newer: Boolean = false) : Exception()
 
@@ -42,7 +44,7 @@ object Backup {
         name.isNotEmpty() && !name.startsWith(".") && name.length <= 120 &&
             name.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "._-" }
 
-    fun fileName(): String = "EV-Battery-Inspector-${LocalDate.now()}.zip"
+    fun fileName(): String = "EV-Battery-Inspector-${LocalDate.now()}.$FILE_EXTENSION"
 
     // Writing
 
@@ -136,5 +138,36 @@ object Backup {
             wifiPort = if (s.has("wifiPort") && !s.isNull("wifiPort")) s.optInt("wifiPort") else null,
         )
         return Restored(vehicles, recordings) to settings
+    }
+
+    // Single recordings
+
+    /**
+     * Reads a recording shared from the list ([RecordingStore.exportFile], `exportURL` on iOS):
+     * the description on the first line, then one line per moment. False when the file is no
+     * recording of this app or the recording is already here.
+     */
+    fun importRecording(bytes: ByteArray, store: RecordingStore): Boolean {
+        val (meta, metaBytes, body) = sharedRecording(bytes) ?: return false
+        return store.restore(meta.id, metaBytes, deflateRaw(body))
+    }
+
+    /** Whether the file is a recording shared from the list, here already or not. */
+    fun isRecording(bytes: ByteArray): Boolean = sharedRecording(bytes) != null
+
+    /** A backup is a ZIP archive: it starts with a local file header. */
+    fun isArchive(bytes: ByteArray): Boolean =
+        bytes.size >= 4 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte() && bytes[2] == 3.toByte() && bytes[3] == 4.toByte()
+
+    private fun sharedRecording(bytes: ByteArray): Triple<RecordingMeta, ByteArray, ByteArray>? {
+        val end = bytes.indexOf('\n'.code.toByte())
+        if (end < 0) return null
+        val metaBytes = bytes.copyOfRange(0, end)
+        val body = bytes.copyOfRange(end + 1, bytes.size)
+        val meta = try { RecordingMeta.fromJson(JSONObject(String(metaBytes))) } catch (_: Exception) { null } ?: return null
+        if (!isSafeName(meta.id)) return null
+        val first = String(body).lineSequence().firstOrNull { it.isNotEmpty() } ?: return null
+        RecordedSample.decode(first, BatterySnapshot(), meta.start, meta) ?: return null
+        return Triple(meta, metaBytes, body)
     }
 }

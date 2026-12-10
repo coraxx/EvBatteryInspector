@@ -46,6 +46,7 @@
     <string name="backup_invalid">Ten plik nie jest kopią tej aplikacji.</string>
     <string name="backup_newer">Ta kopia pochodzi z nowszej wersji. Zaktualizuj aplikację.</string>
     <string name="backup_restore">Przywróć kopię</string>
+    <string name="backup_restoreask">Przywrócić tę kopię? Brakujące dane zostaną dodane, a ustawienia przejęte.</string>
     <string name="backup_restorehint">Istniejące dane zostają, brakujące są dodawane.</string>
     <string name="backup_restored">Przywrócono pojazdy: %1$s, nowe nagrania: %2$s</string>
     <string name="backup_title">Kopia zapasowa</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Nie udało się otworzyć sesji z %1$s (%2$s).</string>
     <string name="obd_timeout">Brak odpowiedzi adaptera (limit czasu).</string>
     <string name="obd_wifiunreachable">Adapter pod adresem %1$s jest nieosiągalny. Czy telefon jest połączony z Wi-Fi adaptera i czy dostęp do sieci lokalnej jest dozwolony?</string>
+    <string name="open_unknown">Ten plik nie jest ani kopią, ani nagraniem tej aplikacji.</string>
     <string name="overview_choosevehicle">Wybierz pojazd</string>
     <string name="overview_connect">Połącz z adapterem</string>
     <string name="overview_demo">Uruchom demo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Czas trwania: %1$s · punkty pomiarowe: %2$s</string>
     <string name="rec_empty">Każda sesja jest nagrywana automatycznie i pojawia się tutaj.</string>
     <string name="rec_energy">Energia z akumulatora: %1$s</string>
+    <string name="rec_import">Importuj</string>
+    <string name="rec_importskipped">Pominięte pliki już istnieją lub nie są nagraniami tej aplikacji.</string>
+    <string name="rec_imported">Zaimportowano plików: %1$s z %2$s.</string>
     <string name="rec_nodata">To nagranie nie zawiera czytelnych danych.</string>
     <string name="rec_now">Teraz</string>
     <string name="rec_odometer">Przebieg: %1$s</string>

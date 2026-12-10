@@ -1,4 +1,5 @@
 import Foundation
+import UniformTypeIdentifiers
 
 /// Everything the app keeps, in one file to take to another phone, iPhone or Android.
 ///
@@ -11,6 +12,9 @@ import Foundation
 enum Backup {
     static let format = 1
     static let manifestName = "backup.json"
+    /// Its own ending, so the app is offered for backups only and not for every ZIP file
+    /// (declared in Info.plist; older backups ending in .zip are still read).
+    static let fileExtension = "evbibackup"
 
     struct Settings: Codable {
         var profileID: String?
@@ -42,7 +46,7 @@ enum Backup {
     }
 
     static func fileName(_ date: Date = Date()) -> String {
-        "EV-Battery-Inspector-" + date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()) + ".zip"
+        "EV-Battery-Inspector-" + date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()) + "." + fileExtension
     }
 
     // MARK: - Writing
@@ -125,6 +129,47 @@ enum Backup {
         if let port = s.wifiPort, (1...65535).contains(port) { model.wifiPort = port }
         return result
     }
+}
+
+// MARK: - Single recordings
+
+extension Backup {
+    /// Reads recordings shared from the list (`RecordingStore.exportURL`, `exportFile` on Android):
+    /// the description on the first line, then one line per moment. Returns how many were new.
+    @MainActor
+    static func importRecordings(_ urls: [URL], model: AppModel) -> Int {
+        var imported = 0
+        for url in urls {
+            let access = url.startAccessingSecurityScopedResource()
+            defer { if access { url.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: url), importRecording(data, store: model.recordings) else { continue }
+            imported += 1
+        }
+        // The car's history gets a point for each new recording.
+        if imported > 0 { model.garage.importRecordings(from: model.recordings) }
+        return imported
+    }
+
+    /// False when the file is no recording of this app or the recording is already here.
+    @MainActor
+    static func importRecording(_ data: Data, store: RecordingStore) -> Bool {
+        let newline = UInt8(ascii: "\n")
+        guard let end = data.firstIndex(of: newline) else { return false }
+        let metaData = Data(data[data.startIndex..<end])
+        let body = Data(data[data.index(after: end)...])
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let meta = try? decoder.decode(RecordingMeta.self, from: metaData), isSafeName(meta.id),
+              let first = body.split(separator: newline).first,
+              (try? JSONDecoder().decode(RecordedSample.self, from: Data(first))) != nil,
+              let packed = try? (body as NSData).compressed(using: .zlib) as Data else { return false }
+        return store.restore(id: meta.id, meta: metaData, packed: packed)
+    }
+}
+
+extension UTType {
+    /// Declared in Info.plist (UTExportedTypeDeclarations).
+    static let evbiBackup = UTType(exportedAs: "net.coraxx.EVBatteryInspector.backup")
 }
 
 // MARK: - ZIP

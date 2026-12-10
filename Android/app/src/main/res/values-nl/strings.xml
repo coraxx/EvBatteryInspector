@@ -46,6 +46,7 @@
     <string name="backup_invalid">Dit bestand is geen back-up van deze app.</string>
     <string name="backup_newer">Deze back-up komt van een nieuwere versie. Werk de app bij.</string>
     <string name="backup_restore">Back-up terugzetten</string>
+    <string name="backup_restoreask">Deze back-up terugzetten? Ontbrekende gegevens worden toegevoegd en de instellingen overgenomen.</string>
     <string name="backup_restorehint">Bestaande gegevens blijven, ontbrekende worden toegevoegd.</string>
     <string name="backup_restored">Teruggezet: %1$s auto\'s, %2$s nieuwe opnames</string>
     <string name="backup_title">Back-up en herstel</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Kon geen sessie openen met %1$s (%2$s).</string>
     <string name="obd_timeout">Geen antwoord van de adapter (time-out).</string>
     <string name="obd_wifiunreachable">Adapter op %1$s niet bereikbaar. Is de telefoon verbonden met de wifi van de adapter en is toegang tot het lokale netwerk toegestaan?</string>
+    <string name="open_unknown">Dit bestand is geen back-up en geen opname van deze app.</string>
     <string name="overview_choosevehicle">Voertuig kiezen</string>
     <string name="overview_connect">Verbinden met adapter</string>
     <string name="overview_demo">Demo starten</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Duur: %1$s · %2$s meetpunten</string>
     <string name="rec_empty">Elke sessie wordt automatisch opgenomen en verschijnt hier.</string>
     <string name="rec_energy">Energie uit de accu: %1$s</string>
+    <string name="rec_import">Importeren</string>
+    <string name="rec_importskipped">Overgeslagen bestanden zijn er al of zijn geen opnames van deze app.</string>
+    <string name="rec_imported">%1$s van %2$s bestanden geïmporteerd.</string>
     <string name="rec_nodata">Deze opname bevat geen leesbare gegevens.</string>
     <string name="rec_now">Nu</string>
     <string name="rec_odometer">Kilometerstand: %1$s</string>

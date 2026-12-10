@@ -46,6 +46,7 @@
     <string name="backup_invalid">Filen er ikke en sikkerhedskopi fra denne app.</string>
     <string name="backup_newer">Sikkerhedskopien er fra en nyere version. Opdater appen.</string>
     <string name="backup_restore">Gendan</string>
+    <string name="backup_restoreask">Gendan denne sikkerhedskopi? Manglende data tilføjes, og indstillingerne overtages.</string>
     <string name="backup_restorehint">Eksisterende data bliver, manglende tilføjes.</string>
     <string name="backup_restored">Gendannet: %1$s biler, %2$s nye optagelser</string>
     <string name="backup_title">Sikkerhedskopi</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Kunne ikke åbne en session med %1$s (%2$s).</string>
     <string name="obd_timeout">Intet svar fra adapteren (timeout).</string>
     <string name="obd_wifiunreachable">Adapteren på %1$s kan ikke nås. Er telefonen forbundet til adapterens Wi-Fi, og er adgang til lokalt netværk tilladt?</string>
+    <string name="open_unknown">Filen er hverken en sikkerhedskopi eller en optagelse fra denne app.</string>
     <string name="overview_choosevehicle">Vælg bil</string>
     <string name="overview_connect">Forbind til adapter</string>
     <string name="overview_demo">Start demo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Varighed: %1$s · %2$s målepunkter</string>
     <string name="rec_empty">Hver session optages automatisk og vises her.</string>
     <string name="rec_energy">Energi fra batteriet: %1$s</string>
+    <string name="rec_import">Importér</string>
+    <string name="rec_importskipped">Oversprungne filer findes allerede eller er ikke optagelser fra denne app.</string>
+    <string name="rec_imported">%1$s af %2$s filer importeret.</string>
     <string name="rec_nodata">Denne optagelse indeholder ingen læsbare data.</string>
     <string name="rec_now">Nu</string>
     <string name="rec_odometer">Kilometertal: %1$s</string>

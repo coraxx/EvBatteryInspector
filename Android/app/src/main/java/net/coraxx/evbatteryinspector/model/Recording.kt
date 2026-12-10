@@ -204,15 +204,8 @@ class RecordingStore(base: File) {
     /** Shrinks a finished recording; the plain file is kept only while it is being written. */
     fun pack(id: String) {
         val plain = try { liveFile(id).readBytes() } catch (_: Exception) { return }
-        val deflater = Deflater(Deflater.DEFAULT_COMPRESSION, true)
-        deflater.setInput(plain)
-        deflater.finish()
-        val out = ByteArrayOutputStream()
-        val chunk = ByteArray(16 * 1024)
-        while (!deflater.finished()) out.write(chunk, 0, deflater.deflate(chunk))
-        deflater.end()
         try {
-            writeAtomic(packedFile(id), out.toByteArray())
+            writeAtomic(packedFile(id), deflateRaw(plain))
             liveFile(id).delete()
         } catch (_: Exception) {
         }
@@ -263,6 +256,18 @@ class RecordingStore(base: File) {
             null
         }
     }
+}
+
+/** Raw DEFLATE, the same as Apple's "zlib" compression. */
+fun deflateRaw(plain: ByteArray): ByteArray {
+    val deflater = Deflater(Deflater.DEFAULT_COMPRESSION, true)
+    deflater.setInput(plain)
+    deflater.finish()
+    val out = ByteArrayOutputStream()
+    val chunk = ByteArray(16 * 1024)
+    while (!deflater.finished()) out.write(chunk, 0, deflater.deflate(chunk))
+    deflater.end()
+    return out.toByteArray()
 }
 
 fun writeAtomic(file: File, bytes: ByteArray) {

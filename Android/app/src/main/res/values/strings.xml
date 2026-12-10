@@ -47,6 +47,7 @@
     <string name="backup_invalid">This file is not a backup of this app.</string>
     <string name="backup_newer">This backup is from a newer app version. Please update the app.</string>
     <string name="backup_restore">Restore backup</string>
+    <string name="backup_restoreask">Restore this backup? Missing data is added and its settings are taken over.</string>
     <string name="backup_restorehint">Existing data stays, missing data is added.</string>
     <string name="backup_restored">Restored: %1$s cars, %2$s new recordings</string>
     <string name="backup_title">Backup &amp; restore</string>
@@ -298,6 +299,7 @@
     <string name="obd_sessionfailed">Could not open a session with %1$s (%2$s).</string>
     <string name="obd_timeout">No answer from the adapter (timeout).</string>
     <string name="obd_wifiunreachable">Adapter at %1$s not reachable. Is the phone on the adapter\'s Wi-Fi and is local network access allowed?</string>
+    <string name="open_unknown">This file is neither a backup nor a recording of this app.</string>
     <string name="overview_choosevehicle">Choose vehicle</string>
     <string name="overview_connect">Connect to adapter</string>
     <string name="overview_demo">Start demo</string>
@@ -330,6 +332,9 @@
     <string name="rec_duration">Duration: %1$s · %2$s readings</string>
     <string name="rec_empty">Every session is recorded automatically and shows up here.</string>
     <string name="rec_energy">Energy from the battery: %1$s</string>
+    <string name="rec_import">Import</string>
+    <string name="rec_importskipped">Skipped files are already there or are not recordings of this app.</string>
+    <string name="rec_imported">%1$s of %2$s files imported.</string>
     <string name="rec_nodata">This recording has no readable data.</string>
     <string name="rec_now">Now</string>
     <string name="rec_odometer">Odometer: %1$s</string>

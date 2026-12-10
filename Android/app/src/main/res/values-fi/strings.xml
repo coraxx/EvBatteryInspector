@@ -46,6 +46,7 @@
     <string name="backup_invalid">Tiedosto ei ole tämän sovelluksen varmuuskopio.</string>
     <string name="backup_newer">Varmuuskopio on uudemmasta versiosta. Päivitä sovellus.</string>
     <string name="backup_restore">Palauta</string>
+    <string name="backup_restoreask">Palautetaanko tämä varmuuskopio? Puuttuvat tiedot lisätään ja asetukset otetaan käyttöön.</string>
     <string name="backup_restorehint">Nykyiset tiedot säilyvät, puuttuvat lisätään.</string>
     <string name="backup_restored">Palautettu: %1$s autoa, %2$s uutta tallennetta</string>
     <string name="backup_title">Varmuuskopio</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Istuntoa kohteen %1$s kanssa ei voitu avata (%2$s).</string>
     <string name="obd_timeout">Ei vastausta adapterilta (aikakatkaisu).</string>
     <string name="obd_wifiunreachable">Adapteria osoitteessa %1$s ei tavoiteta. Onko puhelin yhdistetty adapterin Wi-Fi-verkkoon ja onko paikallisverkon käyttö sallittu?</string>
+    <string name="open_unknown">Tiedosto ei ole tämän sovelluksen varmuuskopio eikä tallenne.</string>
     <string name="overview_choosevehicle">Valitse auto</string>
     <string name="overview_connect">Yhdistä adapteriin</string>
     <string name="overview_demo">Käynnistä demo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Kesto: %1$s · %2$s mittauspistettä</string>
     <string name="rec_empty">Jokainen istunto tallennetaan automaattisesti ja näkyy täällä.</string>
     <string name="rec_energy">Energia akusta: %1$s</string>
+    <string name="rec_import">Tuo</string>
+    <string name="rec_importskipped">Ohitetut tiedostot ovat jo olemassa tai eivät ole tämän sovelluksen tallenteita.</string>
+    <string name="rec_imported">%1$s/%2$s tiedostoa tuotu.</string>
     <string name="rec_nodata">Tämä tallenne ei sisällä luettavia tietoja.</string>
     <string name="rec_now">Nyt</string>
     <string name="rec_odometer">Matkamittari: %1$s</string>

@@ -38,6 +38,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- "Open with" for backups (.evbibackup) and shared recordings (.jsonl). Files from
+                 Drive, mail or the file manager rarely carry their ending, so the app takes unknown
+                 files and decides by their content (OpenedFile.kt). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/jsonl" />
+                <data android:mimeType="application/x-ndjson" />
+            </intent-filter>
         </activity>
 
         <service

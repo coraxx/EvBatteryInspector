@@ -46,6 +46,7 @@
     <string name="backup_invalid">Filen är ingen säkerhetskopia från den här appen.</string>
     <string name="backup_newer">Säkerhetskopian kommer från en nyare version. Uppdatera appen.</string>
     <string name="backup_restore">Återställ</string>
+    <string name="backup_restoreask">Återställa den här säkerhetskopian? Det som saknas läggs till och inställningarna tas över.</string>
     <string name="backup_restorehint">Befintliga data finns kvar, det som saknas läggs till.</string>
     <string name="backup_restored">Återställt: %1$s bilar, %2$s nya inspelningar</string>
     <string name="backup_title">Säkerhetskopia</string>
@@ -297,6 +298,7 @@
     <string name="obd_sessionfailed">Kunde inte öppna en session med %1$s (%2$s).</string>
     <string name="obd_timeout">Inget svar från adaptern (tidsgräns).</string>
     <string name="obd_wifiunreachable">Adaptern på %1$s kan inte nås. Är telefonen ansluten till adapterns Wi-Fi och är åtkomst till lokalt nätverk tillåten?</string>
+    <string name="open_unknown">Filen är varken en säkerhetskopia eller en inspelning från den här appen.</string>
     <string name="overview_choosevehicle">Välj fordon</string>
     <string name="overview_connect">Anslut till adapter</string>
     <string name="overview_demo">Starta demo</string>
@@ -329,6 +331,9 @@
     <string name="rec_duration">Längd: %1$s · %2$s mätpunkter</string>
     <string name="rec_empty">Varje session spelas in automatiskt och visas här.</string>
     <string name="rec_energy">Energi från batteriet: %1$s</string>
+    <string name="rec_import">Importera</string>
+    <string name="rec_importskipped">Överhoppade filer finns redan eller är inte inspelningar från den här appen.</string>
+    <string name="rec_imported">%1$s av %2$s filer importerade.</string>
     <string name="rec_nodata">Den här inspelningen innehåller inga läsbara data.</string>
     <string name="rec_now">Nu</string>
     <string name="rec_odometer">Mätarställning: %1$s</string>

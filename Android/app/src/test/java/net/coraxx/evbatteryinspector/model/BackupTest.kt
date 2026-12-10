@@ -1,5 +1,6 @@
 package net.coraxx.evbatteryinspector.model
 
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -104,5 +105,40 @@ class BackupTest {
         assertEquals(Backup.Restored(0, 0), done)
         assertTrue(garage.vehicles.isEmpty())
         assertFalse(File(base, "evil.json").exists())
+    }
+
+    /** A recording as the share button writes it: the description on one line, then the moments. */
+    private fun sharedRecording(): ByteArray {
+        val dir = File(root, "Tools/replay/charge")
+        val meta = JSONObject(File(dir, "rec-fixture-dc.meta.json").readText()).toString()
+        return (meta + "\n").toByteArray() + File(dir, "rec-fixture-dc.jsonl").readBytes()
+    }
+
+    @Test
+    fun importsSharedRecording() {
+        val base = tmp()
+        val store = RecordingStore(base)
+        val shared = sharedRecording()
+        assertTrue(Backup.importRecording(shared, store))
+        assertFalse(Backup.importRecording(shared, store))
+        val meta = store.recordings.single()
+        val lines = File(root, "Tools/replay/charge/rec-fixture-dc.jsonl").readLines().count { it.isNotEmpty() }
+        assertEquals(lines, store.load(meta).size)
+
+        // What Android shares reads back the same on another phone.
+        val exported = store.exportFile(meta, tmp())!!.readBytes()
+        val other = RecordingStore(tmp())
+        assertTrue(Backup.importRecording(exported, other))
+        assertEquals(lines, other.load(other.recordings.single()).size)
+    }
+
+    @Test
+    fun refusesFilesThatAreNoRecording() {
+        val store = RecordingStore(tmp())
+        assertFalse(Backup.importRecording("hello".toByteArray(), store))
+        assertFalse(Backup.importRecording("{\"id\":\"x\"}\nworld".toByteArray(), store))
+        val evil = String(sharedRecording()).replaceFirst("rec-fixture-dc", "../evil").toByteArray()
+        assertFalse(Backup.importRecording(evil, store))
+        assertTrue(store.recordings.isEmpty())
     }
 }

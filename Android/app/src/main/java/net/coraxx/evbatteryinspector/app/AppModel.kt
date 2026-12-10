@@ -220,6 +220,14 @@ object AppModel {
     /** The settings a backup takes to another phone; adapter pairings belong to this one. */
     fun backupSettings() = Backup.Settings(profileID, nominalKWh, keepAwake, wifiHost, wifiPort)
 
+    /** Takes in recordings shared from the list on this or another phone; returns how many were new. */
+    fun importRecordings(files: List<ByteArray>): Int {
+        val imported = files.count { Backup.importRecording(it, recordings) }
+        // The car's history gets a point for each new recording.
+        if (imported > 0) garage.importRecordings(recordings) { ProfileInfo.find(it) }
+        return imported
+    }
+
     /** Takes an unpacked backup into the stores and applies its settings; on the main thread. */
     fun restoreBackup(entries: Map<String, ByteArray>): Backup.Restored {
         val (done, s) = Backup.restore(entries, garage, recordings)

@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
         if (!launchHandled) {
             launchHandled = true
             handleDemo(intent)
+            handleOpen(intent)
         }
         setContent { InspectorTheme { Root() } }
     }
@@ -71,6 +72,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleDemo(intent)
+        handleOpen(intent)
+    }
+
+    /** A backup or recording opened from another app ("Open with"). */
+    private fun handleOpen(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_VIEW) intent.data?.let { OpenedFile.pending = it }
     }
 
     /** Lets screenshots and UI checks start straight in demo mode: `--ez demo true [--es profile tesla]`. */
@@ -156,6 +163,8 @@ private fun Root() {
 
     BackHandler(enabled = stack.isNotEmpty()) { stack.removeAt(stack.lastIndex) }
     val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
+
+    OpenedFileHandler(showRecordings = { stacks[tab].clear(); tab = 3 })
 
     if (AppModel.showTour) {
         TourScreen(showOverview = { stacks[tab].clear(); tab = 0 })
