@@ -63,25 +63,38 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $tab) {
-            Tab(AppTab.overview.title, systemImage: AppTab.overview.icon, value: AppTab.overview.rawValue) {
+            Tab(value: AppTab.overview.rawValue) {
                 OverviewView(showConnection: { tab = AppTab.connection.rawValue })
-            }
-            Tab(AppTab.details.title, systemImage: AppTab.details.icon, value: AppTab.details.rawValue) {
+            } label: { tabLabel(.overview) }
+            Tab(value: AppTab.details.rawValue) {
                 DetailsView()
-            }
-            Tab(AppTab.trend.title, systemImage: AppTab.trend.icon, value: AppTab.trend.rawValue) {
+            } label: { tabLabel(.details) }
+            Tab(value: AppTab.trend.rawValue) {
                 TrendView()
-            }
-            Tab(AppTab.recordings.title, systemImage: AppTab.recordings.icon, value: AppTab.recordings.rawValue) {
+            } label: { tabLabel(.trend) }
+            Tab(value: AppTab.recordings.rawValue) {
                 RecordingsView()
-            }
-            Tab(AppTab.connection.title, systemImage: AppTab.connection.icon, value: AppTab.connection.rawValue) {
+            } label: { tabLabel(.recordings) }
+            Tab(value: AppTab.connection.rawValue) {
                 ConnectionView()
-            }
+            } label: { tabLabel(.connection) }
         }
-        .tabViewStyle(.sidebarAdaptable)
+        // No sidebar: SwiftUI gives it the same labels as the bar, so with icon-only tabs it
+        // would show icons only as well. Each screen names itself in its large title.
+        .tabViewStyle(.tabBarOnly)
         .fullScreenCover(isPresented: $model.showTour, onDismiss: { model.tourSeen = true }) {
             TourView(showOverview: { tab = AppTab.overview.rawValue })
+        }
+    }
+
+    /// The iPad's tab bar at the top has a fixed width; with five German titles it would scroll,
+    /// so there the tabs show their icon only. VoiceOver still reads the titles.
+    @ViewBuilder
+    private func tabLabel(_ tab: AppTab) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            Label(tab.title, systemImage: tab.icon).labelStyle(.iconOnly)
+        } else {
+            Label(tab.title, systemImage: tab.icon)
         }
     }
 }
