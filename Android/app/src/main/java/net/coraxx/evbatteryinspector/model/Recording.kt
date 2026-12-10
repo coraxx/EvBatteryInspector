@@ -13,6 +13,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.zip.Deflater
 import java.util.zip.Inflater
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -91,6 +92,7 @@ object RecordedSample {
             .putOpt("cap", r(s.capacityKWh)).putOpt("a12", r(s.aux12V))
             .putOpt("tmin", r(s.reportedTempMin)).putOpt("tmax", r(s.reportedTempMax))
             .putOpt("odo", odometer).putOpt("spd", s.speedKmh?.let { (it * 10).roundToLong() / 10.0 })
+            .putOpt("alt", s.altitudeM?.let { roundHalfAway(it, 10.0) })
         if (extras != null) {
             o.put("x", JSONArray().also { a -> extras.forEach { m -> a.put(JSONArray(listOf(m.group, m.label, m.value) + (m.key?.let { listOf(m.groupKey ?: "", it) } ?: emptyList()))) } })
         }
@@ -114,6 +116,7 @@ object RecordedSample {
             // Older recordings only kept the last reading for the whole session.
             odometerKm = o.double("odo") ?: previous.odometerKm ?: meta.odometerKm,
             speedKmh = o.double("spd"),
+            altitudeM = o.double("alt"),
             extras = o.optJSONArray("x")?.let { x ->
                 (0 until x.length()).mapNotNull { i ->
                     val a = x.getJSONArray(i).strings()
@@ -275,6 +278,41 @@ fun writeAtomic(file: File, bytes: ByteArray) {
 fun chargedEnergy(snapshots: List<BatterySnapshot>, marks: List<ChargeMark>): Double {
     val kWh = ChargeAnalysis.sessions(snapshots.map(::ChargeInput), marks).sumOf { it.energyKWh }
     return Math.round(kWh * 100) / 100.0
+}
+
+/** Rounds like Swift's `rounded()`: halves away from zero, so both apps write the same numbers. */
+fun roundHalfAway(value: Double, scale: Double): Double {
+    val y = value * scale
+    return (if (y < 0) -floor(-y + 0.5) else floor(y + 0.5)) / scale
+}
+
+/**
+ * Acceleration in m/s² for each moment, from the speed of the moments before and after it
+ * (positive = speeding up). Null where the speed or a neighbour is missing, or across a gap.
+ */
+fun accelerations(snapshots: List<BatterySnapshot>): List<Double?> = snapshots.indices.map { i ->
+    val a = snapshots[max(i - 1, 0)]
+    val b = snapshots[minOf(i + 1, snapshots.size - 1)]
+    val dt = (b.timestamp - a.timestamp) / 1000.0
+    val va = a.speedKmh
+    val vb = b.speedKmh
+    if (dt > 0 && dt < 30 && va != null && vb != null) roundHalfAway((vb - va) / 3.6 / dt, 100.0) else null
+}
+
+/**
+ * Metres climbed and descended. A change only counts once it reaches 3 m, so the barometer's
+ * small jitter does not add up over a long drive.
+ */
+fun climb(snapshots: List<BatterySnapshot>): Pair<Double, Double>? {
+    val heights = snapshots.mapNotNull { it.altitudeM }
+    var anchor = heights.firstOrNull() ?: return null
+    var up = 0.0
+    var down = 0.0
+    for (h in heights.drop(1)) {
+        if (h - anchor >= 3) { up += h - anchor; anchor = h }
+        else if (anchor - h >= 3) { down += anchor - h; anchor = h }
+    }
+    return roundHalfAway(up, 10.0) to roundHalfAway(down, 10.0)
 }
 
 /**

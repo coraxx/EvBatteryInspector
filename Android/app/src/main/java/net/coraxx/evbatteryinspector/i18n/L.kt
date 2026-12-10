@@ -259,6 +259,16 @@ object L {
     val connectionAdapter: String get() = tr(R.string.connection_adapter, "connection.adapter")
     /** Address */
     val connectionAddress: String get() = tr(R.string.connection_address, "connection.address")
+    /** Record altitude */
+    val connectionAltitude: String get() = tr(R.string.connection_altitude, "connection.altitude")
+    /** Access to Motion & Fitness is off. */
+    val connectionAltitudeDenied: String get() = tr(R.string.connection_altitude_denied, "connection.altitude.denied")
+    /** During a recording, the phone's air pressure sensor measures how much higher or lower you are than at the start. This explains higher consumption uphill and recuperation downhill. Your location is not used. The values stay in your recordings on this phone. You can turn this off at any time. */
+    val connectionAltitudeInfo: String get() = tr(R.string.connection_altitude_info, "connection.altitude.info")
+    /** This phone has no air pressure sensor. */
+    val connectionAltitudeNone: String get() = tr(R.string.connection_altitude_none, "connection.altitude.none")
+    /** Open Settings */
+    val connectionAltitudeOpenSettings: String get() = tr(R.string.connection_altitude_opensettings, "connection.altitude.openSettings")
     /** The app keeps recording while the screen is locked or another app is open; a notification shows this. */
     val connectionBackground: String get() = tr(R.string.connection_background, "connection.background")
     /** Connect to adapter */
@@ -615,6 +625,10 @@ object L {
     val profileStatusCommunity: String get() = tr(R.string.profile_status_community, "profile.status.community")
     /** Tested on a real car */
     val profileStatusExperimental: String get() = tr(R.string.profile_status_experimental, "profile.status.experimental")
+    /** Acceleration */
+    val recAccel: String get() = tr(R.string.rec_accel, "rec.accel")
+    /** Altitude */
+    val recAltitude: String get() = tr(R.string.rec_altitude, "rec.altitude")
     /** Current session */
     val recCurrent: String get() = tr(R.string.rec_current, "rec.current")
     /** Delete recording? */
@@ -629,6 +643,8 @@ object L {
     fun recDistance(a0: Any): String = tr(R.string.rec_distance, "rec.distance", a0)
     /** Distance: {0} (from odometer) */
     fun recDistanceOdo(a0: Any): String = tr(R.string.rec_distanceodo, "rec.distanceOdo", a0)
+    /** Speed comes from the car. Acceleration is worked out from it: positive when speeding up, negative when braking. Altitude is measured by the phone's air pressure sensor, relative to the start of the recording (“Record altitude” under Connection). Weather can shift it by a few metres over hours. */
+    val recDriveInfo: String get() = tr(R.string.rec_drive_info, "rec.drive.info")
     /** Duration: {0} · {1} readings */
     fun recDuration(a0: Any, a1: Any): String = tr(R.string.rec_duration, "rec.duration", a0, a1)
     /** Every session is recorded automatically and shows up here. */

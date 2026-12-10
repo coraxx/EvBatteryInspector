@@ -190,6 +190,89 @@
           }
         }
       }
+    },
+    "NSMotionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měří změny výšky barometrem během záznamu, když zapnete „Zaznamenávat výšku“."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Måler højdeændringer med barometeret under en optagelse, når du slår »Optag højde« til."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misst bei eingeschaltetem „Höhe aufzeichnen“ während einer Aufnahme Höhenänderungen mit dem Barometer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measures changes in altitude with the barometer during a recording, when you turn on “Record altitude”."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mide los cambios de altitud con el barómetro durante una grabación, si activas «Registrar altitud»."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittaa korkeuden muutoksia barometrilla tallennuksen aikana, kun ”Tallenna korkeus” on päällä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesure les changements d'altitude avec le baromètre pendant un enregistrement, si vous activez « Enregistrer l'altitude »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misura le variazioni di altitudine con il barometro durante una registrazione, se attivi «Registra altitudine»."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Måler høydeendringer med barometeret under et opptak når du slår på «Ta opp høyde»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meet hoogteverschillen met de barometer tijdens een opname, als je „Hoogte opnemen” aanzet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mierzy zmiany wysokości barometrem podczas nagrania, gdy włączysz „Zapisuj wysokość”."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mede as variações de altitude com o barómetro durante uma gravação, se ativar «Registar altitude»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mäter höjdförändringar med barometern under en inspelning när du slår på ”Spela in höjd”."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -17,6 +17,11 @@ advertising, no crash reporting service and no tracking of any kind.
   identification numbers; it goes only where you send or save it yourself.
 - The app does not use your location. A charger name you type in charge mode is kept with the
   recording on your phone only.
+- "Record altitude" (Connection screen) is off until you turn it on. While a car is connected it
+  reads the phone's air pressure sensor (barometer) and stores how many metres higher or lower you
+  are than at the start of the recording. No location and no GPS are used. The values stay in your
+  recordings on the phone. On iOS this needs the "Motion & Fitness" permission; you can turn the
+  switch off at any time, and change the permission later in the iPhone's Settings.
 - Charge mode notifications (target reached, power dropped) are created on the phone itself; no
   push service is involved.
 

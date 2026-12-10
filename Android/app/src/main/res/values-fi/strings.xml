@@ -126,6 +126,11 @@
     <string name="connection_about">Tietoja sovelluksesta</string>
     <string name="connection_adapter">Adapteri</string>
     <string name="connection_address">Osoite</string>
+    <string name="connection_altitude">Tallenna korkeus</string>
+    <string name="connection_altitude_denied">Liike ja kunto -käyttöoikeus on pois päältä.</string>
+    <string name="connection_altitude_info">Tallennuksen aikana puhelimen ilmanpaineanturi mittaa, kuinka paljon ylempänä tai alempana olet kuin alussa. Se selittää suuremman kulutuksen ylämäessä ja talteenoton alamäessä. Sijaintiasi ei käytetä. Arvot pysyvät tallennuksissasi tässä puhelimessa. Voit poistaa tämän käytöstä milloin tahansa.</string>
+    <string name="connection_altitude_none">Tässä puhelimessa ei ole ilmanpaineanturia.</string>
+    <string name="connection_altitude_opensettings">Avaa Asetukset</string>
     <string name="connection_background">Sovellus jatkaa tallennusta näytön ollessa lukittu tai toisessa sovelluksessa; ilmoitus näyttää sen.</string>
     <string name="connection_connect">Yhdistä adapteriin</string>
     <string name="connection_connected">Yhdistetty</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Muu auto</string>
     <string name="profile_status_community">Yhteisön tiedot, testaamaton</string>
     <string name="profile_status_experimental">Testattu oikealla autolla</string>
+    <string name="rec_accel">Kiihtyvyys</string>
+    <string name="rec_altitude">Korkeus</string>
     <string name="rec_current">Nykyinen istunto</string>
     <string name="rec_deleteconfirm">Poistetaanko tallenne?</string>
     <string name="rec_deletemany">Poistetaanko %1$s tallennetta?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Kennoero ajan mukaan</string>
     <string name="rec_distance">Matka: %1$s</string>
     <string name="rec_distanceodo">Matka: %1$s (matkamittarin mukaan)</string>
+    <string name="rec_drive_info">Nopeus tulee autosta. Kiihtyvyys lasketaan siitä: positiivinen kiihdyttäessä, negatiivinen jarruttaessa. Korkeuden mittaa puhelimen ilmanpaineanturi suhteessa tallennuksen alkuun (”Tallenna korkeus” kohdassa Yhteys). Sää voi siirtää sitä muutaman metrin tuntien aikana.</string>
     <string name="rec_duration">Kesto: %1$s · %2$s mittauspistettä</string>
     <string name="rec_empty">Jokainen istunto tallennetaan automaattisesti ja näkyy täällä.</string>
     <string name="rec_energy">Energia akusta: %1$s</string>

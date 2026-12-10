@@ -38,6 +38,8 @@ data class BatterySnapshot(
     var vin: String? = null,
     var odometerKm: Double? = null,
     var speedKmh: Double? = null,
+    /** m above the start of the session, from the phone's barometer (opt-in). */
+    var altitudeM: Double? = null,
 ) {
     val powerKW: Double?
         get() {

@@ -73,6 +73,18 @@ final class AppModel {
             updateIdleTimer()
         }
     }
+    /// Opt-in: the phone's barometer records the height change during a session. No location.
+    /// Turning it on asks iOS for Motion & Fitness access right away.
+    var recordAltitude: Bool = UserDefaults.standard.bool(forKey: "recordAltitude") {
+        didSet {
+            UserDefaults.standard.set(recordAltitude, forKey: "recordAltitude")
+            updateAltimeter()
+        }
+    }
+    /// Barometer access as iOS reports it; refreshed after the user answers and when the app comes back.
+    private(set) var altitudeAccess = Altimeter.access
+    @ObservationIgnored private let altimeter = Altimeter()
+    @ObservationIgnored private var demoAltitudeStart = Date()
     /// The app tour has been seen or skipped once; it is not offered again at start.
     var tourSeen: Bool = UserDefaults.standard.bool(forKey: "tourSeen") {
         didSet { UserDefaults.standard.set(tourSeen, forKey: "tourSeen") }
@@ -186,8 +198,41 @@ final class AppModel {
         // Marks the log, so a gap shows whether iOS froze the app in between.
         observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willEnterForegroundNotification,
                                                                 object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in if self?.sessionActive == true { self?.log("# App back in the foreground") } }
+            Task { @MainActor in
+                self?.refreshAltitudeAccess()
+                if self?.sessionActive == true { self?.log("# App back in the foreground") }
+            }
         })
+    }
+
+    /// Runs the barometer while a real car session records with "Record altitude" on, and once
+    /// to let iOS ask for access when the user has just turned it on.
+    private func updateAltimeter() {
+        let recording = recordAltitude && sessionActive && !isDemo
+        if recording || (recordAltitude && altitudeAccess == .notAsked) {
+            altimeter.onAccessChange = { [weak self] in self?.refreshAltitudeAccess() }
+            altimeter.start()
+        } else {
+            altimeter.stop()
+        }
+    }
+
+    func refreshAltitudeAccess() {
+        let access = Altimeter.access
+        guard access != altitudeAccess else { return }
+        altitudeAccess = access
+        updateAltimeter()
+    }
+
+    /// Metres above the start of the session, nil while "Record altitude" is off. The demo has
+    /// no real drive, so it shows a made-up gentle hill instead.
+    private func currentAltitude() -> Double? {
+        guard recordAltitude else { return nil }
+        if isDemo {
+            let t = Date().timeIntervalSince(demoAltitudeStart)
+            return 25 * sin(t / 40) + 5 * sin(t / 11)
+        }
+        return altimeter.metres
     }
 
     private func enteredBackground() {
@@ -249,6 +294,8 @@ final class AppModel {
         summary = SessionSummary()
         sessionProfile = info
         sessionActive = true
+        demoAltitudeStart = Date()
+        updateAltimeter()
         updateIdleTimer()
 
         pollTask = Task { [weak self] in
@@ -269,6 +316,7 @@ final class AppModel {
         busy = false
         scanRunning = false
         sessionActive = false
+        updateAltimeter()
         updateIdleTimer()
         try? logHandle?.close()
         logHandle = nil
@@ -304,7 +352,8 @@ final class AppModel {
                         try await profile.setup(client)
                         needsSetup = false
                     }
-                    let next = try await profile.poll(client, previous: snapshot ?? BatterySnapshot(), cycle: cycle)
+                    var next = try await profile.poll(client, previous: snapshot ?? BatterySnapshot(), cycle: cycle)
+                    next.altitudeM = currentAltitude()
                     snapshot = next
                     recorder?.append(next)
                     summary.add(next)
@@ -356,7 +405,8 @@ final class AppModel {
             guard !Task.isCancelled else { return }
             client.transport.close()
             sessionActive = false
-        updateIdleTimer()
+            updateAltimeter()
+            updateIdleTimer()
             phase = .failed(error.localizedDescription)
         }
     }

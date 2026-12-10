@@ -126,6 +126,11 @@
     <string name="connection_about">Om appen</string>
     <string name="connection_adapter">Adapter</string>
     <string name="connection_address">Adresse</string>
+    <string name="connection_altitude">Optag højde</string>
+    <string name="connection_altitude_denied">Adgang til Bevægelse og fitness er slået fra.</string>
+    <string name="connection_altitude_info">Under en optagelse måler telefonens lufttrykssensor, hvor meget højere eller lavere du er end ved starten. Det forklarer højere forbrug op ad bakke og regenerering ned ad bakke. Din placering bruges ikke. Værdierne bliver i dine optagelser på denne telefon. Du kan slå det fra når som helst.</string>
+    <string name="connection_altitude_none">Denne telefon har ingen lufttrykssensor.</string>
+    <string name="connection_altitude_opensettings">Åbn Indstillinger</string>
     <string name="connection_background">Appen fortsætter med at optage med låst skærm eller i en anden app; en notifikation viser det.</string>
     <string name="connection_connect">Forbind til adapter</string>
     <string name="connection_connected">Forbundet</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Anden bil</string>
     <string name="profile_status_community">Data fra fællesskabet, ikke testet</string>
     <string name="profile_status_experimental">Testet på en rigtig bil</string>
+    <string name="rec_accel">Acceleration</string>
+    <string name="rec_altitude">Højde</string>
     <string name="rec_current">Aktuel session</string>
     <string name="rec_deleteconfirm">Slet optagelsen?</string>
     <string name="rec_deletemany">Slet %1$s optagelser?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Celledelta over tid</string>
     <string name="rec_distance">Strækning: %1$s</string>
     <string name="rec_distanceodo">Strækning: %1$s (ifølge kilometertælleren)</string>
+    <string name="rec_drive_info">Hastigheden kommer fra bilen. Accelerationen regnes ud fra den: positiv når du accelererer, negativ når du bremser. Højden måles af telefonens lufttrykssensor i forhold til optagelsens start (»Optag højde« under Forbindelse). Vejret kan flytte den nogle meter over flere timer.</string>
     <string name="rec_duration">Varighed: %1$s · %2$s målepunkter</string>
     <string name="rec_empty">Hver session optages automatisk og vises her.</string>
     <string name="rec_energy">Energi fra batteriet: %1$s</string>

@@ -126,6 +126,11 @@
     <string name="connection_about">Informazioni sull\'app</string>
     <string name="connection_adapter">Adattatore</string>
     <string name="connection_address">Indirizzo</string>
+    <string name="connection_altitude">Registra altitudine</string>
+    <string name="connection_altitude_denied">L\'accesso a Movimento e fitness è disattivato.</string>
+    <string name="connection_altitude_info">Durante una registrazione, il sensore di pressione del telefono misura quanto sei più in alto o più in basso rispetto alla partenza. Così si spiegano un consumo maggiore in salita e il recupero in discesa. La tua posizione non viene usata. I valori restano nelle tue registrazioni su questo telefono. Puoi disattivarlo in qualsiasi momento.</string>
+    <string name="connection_altitude_none">Questo telefono non ha un sensore di pressione.</string>
+    <string name="connection_altitude_opensettings">Apri Impostazioni</string>
     <string name="connection_background">L\'app continua a registrare con lo schermo bloccato o in un\'altra app; una notifica lo segnala.</string>
     <string name="connection_connect">Collega all\'adattatore</string>
     <string name="connection_connected">Collegato</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Altra auto</string>
     <string name="profile_status_community">Dati della community, non testato</string>
     <string name="profile_status_experimental">Testato su un\'auto reale</string>
+    <string name="rec_accel">Accelerazione</string>
+    <string name="rec_altitude">Altitudine</string>
     <string name="rec_current">Sessione attuale</string>
     <string name="rec_deleteconfirm">Eliminare la registrazione?</string>
     <string name="rec_deletemany">Eliminare %1$s registrazioni?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Delta celle nel tempo</string>
     <string name="rec_distance">Distanza: %1$s</string>
     <string name="rec_distanceodo">Distanza: %1$s (dal contachilometri)</string>
+    <string name="rec_drive_info">La velocità arriva dall\'auto. L\'accelerazione è calcolata da essa: positiva quando acceleri, negativa quando freni. L\'altitudine è misurata dal sensore di pressione del telefono, rispetto all\'inizio della registrazione («Registra altitudine» in Connessione). Il meteo può spostarla di qualche metro nell\'arco di ore.</string>
     <string name="rec_duration">Durata: %1$s · %2$s letture</string>
     <string name="rec_empty">Ogni sessione viene registrata automaticamente e compare qui.</string>
     <string name="rec_energy">Energia prelevata dalla batteria: %1$s</string>

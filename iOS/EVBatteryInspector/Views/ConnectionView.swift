@@ -74,6 +74,29 @@ struct ConnectionView: View {
                             InfoButton(text: L.connectionKeepAwakeInfo)
                         }
                     }
+                    Toggle(isOn: $model.recordAltitude) {
+                        HStack(spacing: 6) {
+                            Text(L.connectionAltitude)
+                            InfoButton(text: L.connectionAltitudeInfo)
+                        }
+                    }
+                    .disabled(model.altitudeAccess == .unavailable)
+                    .onAppear { model.refreshAltitudeAccess() }
+                    switch model.altitudeAccess {
+                    case .unavailable:
+                        Text(L.connectionAltitudeNone).font(.footnote).foregroundStyle(.secondary)
+                    case .denied where model.recordAltitude:
+                        // A "no" is not final: iOS only lets the user change it in Settings.
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(L.connectionAltitudeDenied).font(.footnote).foregroundStyle(.orange)
+                            Button(L.connectionAltitudeOpenSettings) {
+                                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                            }
+                            .font(.footnote)
+                        }
+                    default:
+                        EmptyView()
+                    }
                     switch model.phase {
                     case .idle, .failed:
                         if case .failed(let why) = model.phase {

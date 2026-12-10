@@ -226,6 +226,11 @@ struct PlaybackView: View {
     @State private var pins: HeatmapPins?
     @State private var trendShowsSOC = true
     @State private var charges: [ChargeSession] = []
+    @State private var accel: [Double?] = []
+    @State private var heights: (up: Double, down: Double)?
+    @State private var driveValue = DriveValue.speed
+
+    private enum DriveValue: Hashable { case speed, accel, altitude }
 
     private var index: Int { min(max(Int(position.rounded()), 0), max(snapshots.count - 1, 0)) }
     private var current: BatterySnapshot? { snapshots.isEmpty ? nil : snapshots[index] }
@@ -241,6 +246,7 @@ struct PlaybackView: View {
                     HeroCard(snapshot: s)
                     StatRow(snapshot: s)
                     trendCard
+                    driveCard
                     HeatmapCard(snapshot: s, pins: pins)
                 } else if loaded {
                     Card { Text(L.recNoData).foregroundStyle(.secondary) }
@@ -267,6 +273,9 @@ struct PlaybackView: View {
             energyKWh = Self.energy(snapshots)
             pins = HeatmapPins(snapshots)
             charges = ChargeAnalysis.sessions(snapshots.map(ChargeInput.init), marks: meta.chargeMarks ?? [])
+            accel = accelerations(snapshots)
+            heights = climb(snapshots)
+            if !kmFromSpeed { driveValue = .altitude }
             loaded = true
         }
         .task(id: playing) {
@@ -373,6 +382,75 @@ struct PlaybackView: View {
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXAxisLabel(useKm ? "km" : "min")
                 .frame(height: 110)
+            }
+        }
+    }
+
+    /// Speed, acceleration or altitude over the recording, on the same axis as the chart above,
+    /// to see what the battery was doing at the time (a climb, hard acceleration, braking).
+    @ViewBuilder
+    private var driveCard: some View {
+        let options: [DriveValue] = (kmFromSpeed ? [.speed, .accel] : []) + (heights != nil ? [.altitude] : [])
+        if let first = options.first {
+            let value = options.contains(driveValue) ? driveValue : first
+            let step = max(1, snapshots.count / 300)
+            let start = snapshots.first?.timestamp ?? meta.start
+            let x: (Int) -> Double = { i in
+                useKm ? (i < distances.count ? distances[i] : 0) : snapshots[i].timestamp.timeIntervalSince(start) / 60
+            }
+            let points: [(Double, Double)] = stride(from: 0, to: snapshots.count, by: step).compactMap { i in
+                let y: Double? = switch value {
+                case .speed: snapshots[i].speedKmh
+                case .accel: i < accel.count ? accel[i] : nil
+                case .altitude: snapshots[i].altitudeM
+                }
+                return y.map { (x(i), $0) }
+            }
+            let color = switch value {
+            case .speed: Theme.low
+            case .accel: Theme.high
+            case .altitude: Theme.cool
+            }
+            Card {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 6) {
+                        Text(value == .speed ? L.detailsSpeed : value == .accel ? L.recAccel : L.recAltitude)
+                            .font(.subheadline.weight(.semibold))
+                        InfoButton(text: L.recDriveInfo)
+                        Spacer()
+                        if value == .altitude, let heights {
+                            Text(verbatim: "↑ \(fmt(heights.up, 0, "m"))  ↓ \(fmt(heights.down, 0, "m"))")
+                                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                    }
+                    if options.count > 1 {
+                        Picker(L.recValue, selection: $driveValue) {
+                            ForEach(options, id: \.self) { option in
+                                switch option {
+                                case .speed: Text(verbatim: "km/h").tag(option)
+                                case .accel: Text(verbatim: "m/s²").tag(option)
+                                case .altitude: Text(verbatim: "m").tag(option)
+                                }
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    Chart {
+                        ForEach(Array(points.enumerated()), id: \.offset) { _, point in
+                            LineMark(x: .value(useKm ? "km" : "min", point.0), y: .value("y", point.1))
+                                .foregroundStyle(color)
+                        }
+                        if value == .accel {
+                            RuleMark(y: .value("0", 0)).foregroundStyle(.secondary.opacity(0.5))
+                        }
+                        if !snapshots.isEmpty {
+                            RuleMark(x: .value(L.recNow, x(index))).foregroundStyle(.white.opacity(0.8))
+                        }
+                    }
+                    .chartYScale(domain: .automatic(includesZero: value != .altitude))
+                    .chartXAxisLabel(useKm ? "km" : "min")
+                    .frame(height: 110)
+                }
             }
         }
     }

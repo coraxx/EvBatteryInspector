@@ -126,6 +126,11 @@
     <string name="connection_about">O aplikacji</string>
     <string name="connection_adapter">Adapter</string>
     <string name="connection_address">Adres</string>
+    <string name="connection_altitude">Zapisuj wysokość</string>
+    <string name="connection_altitude_denied">Dostęp do Ruchu i sprawności jest wyłączony.</string>
+    <string name="connection_altitude_info">Podczas nagrania czujnik ciśnienia w telefonie mierzy, o ile jesteś wyżej lub niżej niż na starcie. To wyjaśnia większe zużycie pod górę i odzysk energii z górki. Twoja lokalizacja nie jest używana. Wartości zostają w nagraniach na tym telefonie. Możesz to w każdej chwili wyłączyć.</string>
+    <string name="connection_altitude_none">Ten telefon nie ma czujnika ciśnienia.</string>
+    <string name="connection_altitude_opensettings">Otwórz Ustawienia</string>
     <string name="connection_background">Aplikacja nagrywa dalej przy zablokowanym ekranie lub w innej aplikacji; informuje o tym powiadomienie.</string>
     <string name="connection_connect">Połącz z adapterem</string>
     <string name="connection_connected">Połączono</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Inne auto</string>
     <string name="profile_status_community">Dane społeczności, nieprzetestowane</string>
     <string name="profile_status_experimental">Przetestowane na prawdziwym aucie</string>
+    <string name="rec_accel">Przyspieszenie</string>
+    <string name="rec_altitude">Wysokość</string>
     <string name="rec_current">Bieżąca sesja</string>
     <string name="rec_deleteconfirm">Usunąć nagranie?</string>
     <string name="rec_deletemany">Usunąć nagrania (%1$s)?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Różnica ogniw w czasie</string>
     <string name="rec_distance">Dystans: %1$s</string>
     <string name="rec_distanceodo">Dystans: %1$s (wg licznika)</string>
+    <string name="rec_drive_info">Prędkość pochodzi z samochodu. Przyspieszenie jest z niej obliczane: dodatnie przy przyspieszaniu, ujemne przy hamowaniu. Wysokość mierzy czujnik ciśnienia telefonu względem początku nagrania („Zapisuj wysokość” w zakładce Połączenie). Pogoda może ją przesunąć o kilka metrów w ciągu godzin.</string>
     <string name="rec_duration">Czas trwania: %1$s · punkty pomiarowe: %2$s</string>
     <string name="rec_empty">Każda sesja jest nagrywana automatycznie i pojawia się tutaj.</string>
     <string name="rec_energy">Energia z akumulatora: %1$s</string>

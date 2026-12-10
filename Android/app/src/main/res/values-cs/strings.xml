@@ -126,6 +126,11 @@
     <string name="connection_about">O aplikaci</string>
     <string name="connection_adapter">Adaptér</string>
     <string name="connection_address">Adresa</string>
+    <string name="connection_altitude">Zaznamenávat výšku</string>
+    <string name="connection_altitude_denied">Přístup k Pohybu a kondici je vypnutý.</string>
+    <string name="connection_altitude_info">Během záznamu měří tlakový senzor telefonu, o kolik jste výš nebo níž než na začátku. To vysvětluje vyšší spotřebu do kopce a rekuperaci z kopce. Vaše poloha se nepoužívá. Hodnoty zůstávají ve vašich záznamech v tomto telefonu. Kdykoli to můžete vypnout.</string>
+    <string name="connection_altitude_none">Tento telefon nemá tlakový senzor.</string>
+    <string name="connection_altitude_opensettings">Otevřít Nastavení</string>
     <string name="connection_background">Aplikace nahrává dál při zamčené obrazovce nebo v jiné aplikaci; ukazuje to oznámení.</string>
     <string name="connection_connect">Připojit k adaptéru</string>
     <string name="connection_connected">Připojeno</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Jiné auto</string>
     <string name="profile_status_community">Data komunity, netestováno</string>
     <string name="profile_status_experimental">Testováno na skutečném autě</string>
+    <string name="rec_accel">Zrychlení</string>
+    <string name="rec_altitude">Výška</string>
     <string name="rec_current">Aktuální relace</string>
     <string name="rec_deleteconfirm">Smazat záznam?</string>
     <string name="rec_deletemany">Smazat záznamy (%1$s)?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Rozdíl článků v čase</string>
     <string name="rec_distance">Vzdálenost: %1$s</string>
     <string name="rec_distanceodo">Vzdálenost: %1$s (podle tachometru)</string>
+    <string name="rec_drive_info">Rychlost pochází z auta. Zrychlení se z ní počítá: kladné při zrychlování, záporné při brzdění. Výšku měří tlakový senzor telefonu vzhledem k začátku záznamu („Zaznamenávat výšku“ v Připojení). Počasí ji může během hodin posunout o několik metrů.</string>
     <string name="rec_duration">Délka: %1$s · měřicí body: %2$s</string>
     <string name="rec_empty">Každá relace se nahrává automaticky a objeví se zde.</string>
     <string name="rec_energy">Energie z baterie: %1$s</string>

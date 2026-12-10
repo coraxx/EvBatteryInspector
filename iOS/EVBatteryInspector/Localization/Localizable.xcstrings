@@ -10376,6 +10376,421 @@
         }
       }
     },
+    "connection.altitude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznamenávat výšku"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optag højde"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe aufzeichnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record altitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar altitud"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallenna korkeus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer l'altitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra altitudine"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta opp høyde"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoogte opnemen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuj wysokość"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registar altitude"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spela in höjd"
+          }
+        }
+      }
+    },
+    "connection.altitude.denied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přístup k Pohybu a kondici je vypnutý."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adgang til Bevægelse og fitness er slået fra."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff auf Bewegung & Fitness ist aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to Motion & Fitness is off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El acceso a Movimiento y forma física está desactivado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liike ja kunto -käyttöoikeus on pois päältä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'accès à Mouvements et forme est désactivé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'accesso a Movimento e fitness è disattivato."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilgang til Bevegelse og trening er av."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegang tot Beweging en fitness staat uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostęp do Ruchu i sprawności jest wyłączony."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso a Movimento e fitness está desativado."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åtkomst till Rörelse och träning är av."
+          }
+        }
+      }
+    },
+    "connection.altitude.info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Během záznamu měří tlakový senzor telefonu, o kolik jste výš nebo níž než na začátku. To vysvětluje vyšší spotřebu do kopce a rekuperaci z kopce. Vaše poloha se nepoužívá. Hodnoty zůstávají ve vašich záznamech v tomto telefonu. Kdykoli to můžete vypnout."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under en optagelse måler telefonens lufttrykssensor, hvor meget højere eller lavere du er end ved starten. Det forklarer højere forbrug op ad bakke og regenerering ned ad bakke. Din placering bruges ikke. Værdierne bliver i dine optagelser på denne telefon. Du kan slå det fra når som helst."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während einer Aufnahme misst der Luftdrucksensor des Telefons, wie viel höher oder tiefer du bist als beim Start. So lassen sich höherer Verbrauch bergauf und Rekuperation bergab erklären. Dein Standort wird nicht genutzt. Die Werte bleiben in deinen Aufnahmen auf dem Telefon. Du kannst das jederzeit wieder ausschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During a recording, the phone's air pressure sensor measures how much higher or lower you are than at the start. This explains higher consumption uphill and recuperation downhill. Your location is not used. The values stay in your recordings on this phone. You can turn this off at any time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante una grabación, el sensor de presión del teléfono mide cuánto más alto o más bajo estás que al inicio. Así se explican un mayor consumo en subida y la regeneración en bajada. No se usa tu ubicación. Los valores se quedan en tus grabaciones en este teléfono. Puedes desactivarlo en cualquier momento."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallennuksen aikana puhelimen ilmanpaineanturi mittaa, kuinka paljon ylempänä tai alempana olet kuin alussa. Se selittää suuremman kulutuksen ylämäessä ja talteenoton alamäessä. Sijaintiasi ei käytetä. Arvot pysyvät tallennuksissasi tässä puhelimessa. Voit poistaa tämän käytöstä milloin tahansa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant un enregistrement, le capteur de pression du téléphone mesure de combien vous êtes plus haut ou plus bas qu'au départ. Cela explique une consommation plus élevée en montée et la récupération en descente. Votre position n'est pas utilisée. Les valeurs restent dans vos enregistrements sur ce téléphone. Vous pouvez désactiver cette option à tout moment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante una registrazione, il sensore di pressione del telefono misura quanto sei più in alto o più in basso rispetto alla partenza. Così si spiegano un consumo maggiore in salita e il recupero in discesa. La tua posizione non viene usata. I valori restano nelle tue registrazioni su questo telefono. Puoi disattivarlo in qualsiasi momento."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under et opptak måler telefonens lufttrykksensor hvor mye høyere eller lavere du er enn ved start. Det forklarer høyere forbruk i motbakke og regenerering i nedoverbakke. Posisjonen din brukes ikke. Verdiene blir liggende i opptakene dine på denne telefonen. Du kan slå dette av når som helst."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijdens een opname meet de luchtdruksensor van de telefoon hoeveel hoger of lager je bent dan bij de start. Zo zijn hoger verbruik bergop en terugwinning bergaf te verklaren. Je locatie wordt niet gebruikt. De waarden blijven in je opnames op deze telefoon. Je kunt dit altijd weer uitzetten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podczas nagrania czujnik ciśnienia w telefonie mierzy, o ile jesteś wyżej lub niżej niż na starcie. To wyjaśnia większe zużycie pod górę i odzysk energii z górki. Twoja lokalizacja nie jest używana. Wartości zostają w nagraniach na tym telefonie. Możesz to w każdej chwili wyłączyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante uma gravação, o sensor de pressão do telemóvel mede quanto está mais alto ou mais baixo do que no início. Isto explica um consumo maior a subir e a regeneração a descer. A sua localização não é usada. Os valores ficam nas suas gravações neste telemóvel. Pode desligar isto a qualquer momento."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under en inspelning mäter telefonens lufttryckssensor hur mycket högre eller lägre du är än vid starten. Det förklarar högre förbrukning i uppförsbacke och regenerering i nedförsbacke. Din plats används inte. Värdena stannar i dina inspelningar på den här telefonen. Du kan stänga av det när som helst."
+          }
+        }
+      }
+    },
+    "connection.altitude.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento telefon nemá tlakový senzor."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne telefon har ingen lufttrykssensor."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Telefon hat keinen Luftdrucksensor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone has no air pressure sensor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no tiene sensor de presión."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tässä puhelimessa ei ole ilmanpaineanturia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce téléphone n'a pas de capteur de pression."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo telefono non ha un sensore di pressione."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne telefonen har ingen lufttrykksensor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze telefoon heeft geen luchtdruksensor."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten telefon nie ma czujnika ciśnienia."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este telemóvel não tem sensor de pressão."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här telefonen saknar lufttryckssensor."
+          }
+        }
+      }
+    },
+    "connection.altitude.openSettings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Nastavení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Indstillinger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Asetukset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les Réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Innstillinger"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Definições"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Inställningar"
+          }
+        }
+      }
+    },
     "connection.background" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25150,6 +25565,172 @@
         }
       }
     },
+    "rec.accel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrychlení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceleration"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschleunigung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceleration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceleración"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiihtyvyys"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accélération"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accelerazione"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akselerasjon"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceleratie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyspieszenie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceleração"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceleration"
+          }
+        }
+      }
+    },
+    "rec.altitude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výška"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Højde"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altitud"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korkeus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altitudine"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Høyde"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoogte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysokość"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altitude"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höjd"
+          }
+        }
+      }
+    },
     "rec.current" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25727,6 +26308,89 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sträcka: %1$@ (enligt vägmätaren)"
+          }
+        }
+      }
+    },
+    "rec.drive.info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlost pochází z auta. Zrychlení se z ní počítá: kladné při zrychlování, záporné při brzdění. Výšku měří tlakový senzor telefonu vzhledem k začátku záznamu („Zaznamenávat výšku“ v Připojení). Počasí ji může během hodin posunout o několik metrů."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hastigheden kommer fra bilen. Accelerationen regnes ud fra den: positiv når du accelererer, negativ når du bremser. Højden måles af telefonens lufttrykssensor i forhold til optagelsens start (»Optag højde« under Forbindelse). Vejret kan flytte den nogle meter over flere timer."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Geschwindigkeit kommt vom Auto. Die Beschleunigung wird daraus berechnet: positiv beim Beschleunigen, negativ beim Bremsen. Die Höhe misst der Luftdrucksensor des Telefons, bezogen auf den Start der Aufnahme („Höhe aufzeichnen“ unter Verbindung). Das Wetter kann sie über Stunden um einige Meter verschieben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed comes from the car. Acceleration is worked out from it: positive when speeding up, negative when braking. Altitude is measured by the phone's air pressure sensor, relative to the start of the recording (“Record altitude” under Connection). Weather can shift it by a few metres over hours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La velocidad viene del coche. La aceleración se calcula a partir de ella: positiva al acelerar, negativa al frenar. La altitud la mide el sensor de presión del teléfono, respecto al inicio de la grabación («Registrar altitud» en Conexión). El tiempo atmosférico puede desplazarla unos metros en varias horas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nopeus tulee autosta. Kiihtyvyys lasketaan siitä: positiivinen kiihdyttäessä, negatiivinen jarruttaessa. Korkeuden mittaa puhelimen ilmanpaineanturi suhteessa tallennuksen alkuun (”Tallenna korkeus” kohdassa Yhteys). Sää voi siirtää sitä muutaman metrin tuntien aikana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vitesse vient de la voiture. L'accélération en est calculée : positive en accélérant, négative au freinage. L'altitude est mesurée par le capteur de pression du téléphone, par rapport au début de l'enregistrement (« Enregistrer l'altitude » sous Connexion). La météo peut la décaler de quelques mètres en quelques heures."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La velocità arriva dall'auto. L'accelerazione è calcolata da essa: positiva quando acceleri, negativa quando freni. L'altitudine è misurata dal sensore di pressione del telefono, rispetto all'inizio della registrazione («Registra altitudine» in Connessione). Il meteo può spostarla di qualche metro nell'arco di ore."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hastigheten kommer fra bilen. Akselerasjonen regnes ut fra den: positiv når du akselererer, negativ når du bremser. Høyden måles av telefonens lufttrykksensor, i forhold til starten av opptaket («Ta opp høyde» under Tilkobling). Været kan forskyve den noen meter over timer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De snelheid komt van de auto. De acceleratie wordt daaruit berekend: positief bij optrekken, negatief bij remmen. De hoogte meet de luchtdruksensor van de telefoon, ten opzichte van het begin van de opname („Hoogte opnemen” onder Verbinding). Het weer kan haar over uren een paar meter verschuiven."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prędkość pochodzi z samochodu. Przyspieszenie jest z niej obliczane: dodatnie przy przyspieszaniu, ujemne przy hamowaniu. Wysokość mierzy czujnik ciśnienia telefonu względem początku nagrania („Zapisuj wysokość” w zakładce Połączenie). Pogoda może ją przesunąć o kilka metrów w ciągu godzin."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A velocidade vem do carro. A aceleração é calculada a partir dela: positiva ao acelerar, negativa ao travar. A altitude é medida pelo sensor de pressão do telemóvel, em relação ao início da gravação («Registar altitude» em Ligação). O tempo pode desviá-la alguns metros ao longo de horas."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hastigheten kommer från bilen. Accelerationen räknas ut från den: positiv när du accelererar, negativ när du bromsar. Höjden mäts av telefonens lufttryckssensor, i förhållande till inspelningens start (”Spela in höjd” under Anslutning). Vädret kan förskjuta den några meter över flera timmar."
           }
         }
       }

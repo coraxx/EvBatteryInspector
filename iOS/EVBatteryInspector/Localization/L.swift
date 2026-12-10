@@ -253,6 +253,16 @@ enum L {
     static var connectionAdapter: String { tr("connection.adapter") }
     /// Address
     static var connectionAddress: String { tr("connection.address") }
+    /// Record altitude
+    static var connectionAltitude: String { tr("connection.altitude") }
+    /// Access to Motion & Fitness is off.
+    static var connectionAltitudeDenied: String { tr("connection.altitude.denied") }
+    /// During a recording, the phone's air pressure sensor measures how much higher or lower you are than at the start. This explains higher consumption uphill and recuperation downhill. Your location is not used. The values stay in your recordings on this phone. You can turn this off at any time.
+    static var connectionAltitudeInfo: String { tr("connection.altitude.info") }
+    /// This phone has no air pressure sensor.
+    static var connectionAltitudeNone: String { tr("connection.altitude.none") }
+    /// Open Settings
+    static var connectionAltitudeOpenSettings: String { tr("connection.altitude.openSettings") }
     /// The app keeps recording while the screen is locked or another app is open; a notification shows this.
     static var connectionBackground: String { tr("connection.background") }
     /// Connect to adapter
@@ -609,6 +619,10 @@ enum L {
     static var profileStatusCommunity: String { tr("profile.status.community") }
     /// Tested on a real car
     static var profileStatusExperimental: String { tr("profile.status.experimental") }
+    /// Acceleration
+    static var recAccel: String { tr("rec.accel") }
+    /// Altitude
+    static var recAltitude: String { tr("rec.altitude") }
     /// Current session
     static var recCurrent: String { tr("rec.current") }
     /// Delete recording?
@@ -623,6 +637,8 @@ enum L {
     static func recDistance(_ a0: Any) -> String { tr("rec.distance", a0) }
     /// Distance: {0} (from odometer)
     static func recDistanceOdo(_ a0: Any) -> String { tr("rec.distanceOdo", a0) }
+    /// Speed comes from the car. Acceleration is worked out from it: positive when speeding up, negative when braking. Altitude is measured by the phone's air pressure sensor, relative to the start of the recording (“Record altitude” under Connection). Weather can shift it by a few metres over hours.
+    static var recDriveInfo: String { tr("rec.drive.info") }
     /// Duration: {0} · {1} readings
     static func recDuration(_ a0: Any, _ a1: Any) -> String { tr("rec.duration", a0, a1) }
     /// Every session is recorded automatically and shows up here.

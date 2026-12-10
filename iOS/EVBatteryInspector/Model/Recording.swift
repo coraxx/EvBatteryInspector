@@ -42,6 +42,7 @@ struct RecordedSample: Codable {
     var tmax: Double?
     var odo: Double?        // odometer in km, only written when it changes
     var spd: Double?        // speed in km/h
+    var alt: Double?        // altitude in m above the start, from the phone's barometer (opt-in)
     var x: [[String]]?      // extra values as [group, label, value, groupKey, key], only written when they change
 
     init(_ s: BatterySnapshot, start: Date, extras: [Metric]?, odometer: Double?) {
@@ -63,6 +64,7 @@ struct RecordedSample: Codable {
         tmax = r(s.reportedTempMax)
         odo = odometer
         spd = s.speedKmh.map { ($0 * 10).rounded() / 10 }
+        alt = s.altitudeM.map { ($0 * 10).rounded() / 10 }
         x = extras.map { $0.map { m in [m.group, m.label, m.value] + (m.key.map { [m.groupKey ?? "", $0] } ?? []) } }
     }
 
@@ -88,6 +90,7 @@ struct RecordedSample: Codable {
         // Older recordings only kept the last reading for the whole session.
         s.odometerKm = odo ?? previous.odometerKm ?? meta.odometerKm
         s.speedKmh = spd
+        s.altitudeM = alt
         s.extras = x.map { $0.compactMap { e in
             guard e.count >= 3 else { return nil }
             return Metric(group: e[0], label: e[1], value: e[2], groupKey: e.count >= 5 ? e[3] : nil, key: e.count >= 5 ? e[4] : nil)
@@ -250,6 +253,30 @@ func drivenDistances(_ snapshots: [BatterySnapshot]) -> [Double] {
         guard let start, let now = s.odometerKm else { return 0 }
         return max(0, now - start)
     }
+}
+
+/// Acceleration in m/s² for each moment, from the speed of the moments before and after it
+/// (positive = speeding up). Nil where the speed or a neighbour is missing, or across a gap.
+func accelerations(_ snapshots: [BatterySnapshot]) -> [Double?] {
+    snapshots.indices.map { i in
+        let a = snapshots[max(i - 1, 0)], b = snapshots[min(i + 1, snapshots.count - 1)]
+        let dt = b.timestamp.timeIntervalSince(a.timestamp)
+        guard dt > 0, dt < 30, let va = a.speedKmh, let vb = b.speedKmh else { return nil }
+        return ((vb - va) / 3.6 / dt * 100).rounded() / 100
+    }
+}
+
+/// Metres climbed and descended. A change only counts once it reaches 3 m, so the barometer's
+/// small jitter does not add up over a long drive.
+func climb(_ snapshots: [BatterySnapshot]) -> (up: Double, down: Double)? {
+    let heights = snapshots.compactMap(\.altitudeM)
+    guard var anchor = heights.first else { return nil }
+    var up = 0.0, down = 0.0
+    for h in heights.dropFirst() {
+        if h - anchor >= 3 { up += h - anchor; anchor = h }
+        else if anchor - h >= 3 { down += anchor - h; anchor = h }
+    }
+    return ((up * 10).rounded() / 10, (down * 10).rounded() / 10)
 }
 
 /// Writes the running session to disk, one line per poll.

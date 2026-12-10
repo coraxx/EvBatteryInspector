@@ -47,6 +47,8 @@ fun LineChart(
     onPick: ((Double?) -> Unit)? = null,
     /** Starts the y axis at zero, so small changes do not look like big swings (charging power). */
     includeZero: Boolean = false,
+    /** Draws a line at y = 0 (acceleration: above speeding up, below braking). */
+    zeroLine: Boolean = false,
 ) {
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(color = Theme.secondary, fontSize = 10.sp, fontFeatureSettings = "tnum")
@@ -113,6 +115,9 @@ fun LineChart(
         }
         if (dots || !line) {
             for ((x, y) in points) drawCircle(color, dotRadius.toPx(), Offset(px(x), py(y)))
+        }
+        if (zeroLine && y0 < 0 && y1 > 0) {
+            drawLine(Theme.secondary.copy(alpha = 0.5f), Offset(left, py(0.0)), Offset(left + w, py(0.0)), 1f)
         }
         if (marker != null) {
             val mx = px(marker.coerceIn(x0, x1))

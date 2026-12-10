@@ -34,6 +34,7 @@ struct BatterySnapshot {
     var vin: String?
     var odometerKm: Double?
     var speedKmh: Double?
+    var altitudeM: Double?              // m above the start of the session, from the phone's barometer (opt-in)
 
     var powerKW: Double? {
         guard let v = packVoltage, let a = current else { return nil }

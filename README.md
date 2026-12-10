@@ -18,7 +18,8 @@ A free, open-source app for iPhone and Android that reads the high-voltage batte
 car through an OBD-II adapter: every cell voltage, temperature sensor, state of health, capacity,
 current and charge level, live and as recordings over time. Charges are found automatically, or
 recorded from plugging in to unplugging with "Start charge", with the charging curve, a target and
-a power alert.
+a power alert. Recordings show speed and acceleration next to the battery and, if you turn it on,
+the altitude profile from the phone's barometer (no location).
 
 - **Free, no ads, no account, no tracking.** The app collects no data. See [PRIVACY.md](PRIVACY.md).
 - **Open source** under the [MIT licence](LICENSE).
@@ -28,10 +29,11 @@ a power alert.
   Danish, Finnish, Polish, Portuguese and Czech.
 
 <p align="center">
-  <img src="docs/screenshots/ios-overview.png" width="190" alt="Overview with charge level, power and cell voltages">
-  <img src="docs/screenshots/ios-cells.png" width="190" alt="All 100 cell voltages as a heatmap">
-  <img src="docs/screenshots/ios-history.png" width="190" alt="Capacity and state of health over the distance driven">
-  <img src="docs/screenshots/ios-report.png" width="190" alt="Car report with the shortened VIN highlighted">
+  <img src="docs/screenshots/ios-overview.png" width="160" alt="Overview with charge level, power and cell voltages">
+  <img src="docs/screenshots/ios-cells.png" width="160" alt="All 100 cell voltages as a heatmap">
+  <img src="docs/screenshots/ios-history.png" width="160" alt="Capacity and state of health over the distance driven">
+  <img src="docs/screenshots/ios-recording.png" width="160" alt="A recording played back: state of charge and the altitude profile from the phone's barometer">
+  <img src="docs/screenshots/ios-report.png" width="160" alt="Car report with the shortened VIN highlighted">
 </p>
 
 <p align="center"><sub>Demo mode on iPhone. The Android app has the same screens.</sub></p>

@@ -61,6 +61,8 @@ import net.coraxx.evbatteryinspector.model.ChargeAnalysis
 import net.coraxx.evbatteryinspector.model.ChargeInput
 import net.coraxx.evbatteryinspector.model.ChargeSession
 import net.coraxx.evbatteryinspector.model.RecordingMeta
+import net.coraxx.evbatteryinspector.model.accelerations
+import net.coraxx.evbatteryinspector.model.climb
 import net.coraxx.evbatteryinspector.model.drivenDistances
 import net.coraxx.evbatteryinspector.model.fmt
 import kotlin.math.max
@@ -219,6 +221,9 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
     var pins by remember { mutableStateOf<HeatmapPins?>(null) }
     var showSOC by remember { mutableStateOf(true) }
     var charges by remember { mutableStateOf<List<ChargeSession>>(emptyList()) }
+    var accel by remember { mutableStateOf<List<Double?>>(emptyList()) }
+    var heights by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var driveValue by remember { mutableStateOf(DriveValue.Speed) }
 
     LaunchedEffect(meta.id) {
         val loadedSnapshots = withContext(Dispatchers.IO) { AppModel.recordings.load(meta) }
@@ -228,6 +233,9 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
         energyKWh = Playback.energy(loadedSnapshots)
         pins = HeatmapPins(loadedSnapshots)
         charges = withContext(Dispatchers.Default) { ChargeAnalysis.sessions(loadedSnapshots.map(::ChargeInput), meta.chargeMarks.orEmpty()) }
+        accel = accelerations(loadedSnapshots)
+        heights = climb(loadedSnapshots)
+        if (!kmFromSpeed) driveValue = DriveValue.Altitude
         loaded = true
     }
     LaunchedEffect(playing) {
@@ -353,6 +361,67 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
                     }
                 }
             }
+            item {
+                // Speed, acceleration or altitude on the same axis as the chart above, to see what
+                // the battery was doing at the time (a climb, hard acceleration, braking).
+                val options = (if (kmFromSpeed) listOf(DriveValue.Speed, DriveValue.Accel) else emptyList()) +
+                    (if (heights != null) listOf(DriveValue.Altitude) else emptyList())
+                if (options.isNotEmpty()) {
+                    val value = if (driveValue in options) driveValue else options.first()
+                    val step = max(1, snapshots.size / 300)
+                    val start = snapshots.first().timestamp
+                    fun x(i: Int) = if (useKm) distances.getOrElse(i) { 0.0 } else (snapshots[i].timestamp - start) / 60000.0
+                    val points = (snapshots.indices step step).mapNotNull { i ->
+                        val y = when (value) {
+                            DriveValue.Speed -> snapshots[i].speedKmh
+                            DriveValue.Accel -> accel.getOrNull(i)
+                            DriveValue.Altitude -> snapshots[i].altitudeM
+                        }
+                        y?.let { x(i) to it }
+                    }
+                    val color = when (value) {
+                        DriveValue.Speed -> Theme.low
+                        DriveValue.Accel -> Theme.high
+                        DriveValue.Altitude -> Theme.cool
+                    }
+                    Card {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(when (value) {
+                                    DriveValue.Speed -> L.detailsSpeed
+                                    DriveValue.Accel -> L.recAccel
+                                    DriveValue.Altitude -> L.recAltitude
+                                }, fontWeight = FontWeight.SemiBold)
+                                InfoButton(L.recDriveInfo)
+                                Spacer(Modifier.weight(1f))
+                                val h = heights
+                                if (value == DriveValue.Altitude && h != null) {
+                                    Text("↑ ${fmt(h.first, 0, "m")}  ↓ ${fmt(h.second, 0, "m")}", color = Theme.secondary,
+                                        style = MaterialTheme.typography.bodySmall.merge(Tabular))
+                                }
+                            }
+                            if (options.size > 1) {
+                                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                                    options.forEachIndexed { i, option ->
+                                        SegmentedButton(option == value, { driveValue = option }, SegmentedButtonDefaults.itemShape(i, options.size),
+                                            colors = segmentColors, icon = {}) {
+                                            Text(when (option) {
+                                                DriveValue.Speed -> "km/h"
+                                                DriveValue.Accel -> "m/s²"
+                                                DriveValue.Altitude -> "m"
+                                            })
+                                        }
+                                    }
+                                }
+                            }
+                            val span = points.lastOrNull()?.first ?: 0.0
+                            LineChart(points, color, height = 110.dp, marker = x(index), includeZero = value != DriveValue.Altitude,
+                                zeroLine = value == DriveValue.Accel,
+                                xLabel = { fmt(it, if (useKm || span < 5) 1 else 0, if (useKm) "km" else "min") })
+                        }
+                    }
+                }
+            }
             item { HeatmapCard(current, pins) }
         } else if (loaded) {
             item { Card { Text(L.recNoData, color = Theme.secondary) } }
@@ -361,6 +430,8 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
         }
     }
 }
+
+private enum class DriveValue { Speed, Accel, Altitude }
 
 object Playback {
     /**

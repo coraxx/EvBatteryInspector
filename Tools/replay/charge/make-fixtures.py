@@ -11,6 +11,9 @@ rec-fixture-marked: charge mode (chargeMarks). Parked, warming the pack, mark, p
   charge from the mark on, one found charge.
 rec-fixture-late: an AC charge running for five minutes before the mark, which never ends (app
   stopped). Expected: one marked charge from the first charging moment, cut off.
+rec-fixture-hill: a drive over a hill with altitude from the phone's barometer (alt, with jitter):
+  speeding up, climbing 80 m, descending 60 m with recuperation, braking to a stop. Expected: no
+  charge; the drive check (drive-expected.txt) covers distance, acceleration and climb.
 Run again only to change the fixtures; then update Tools/replay/charge-expected.txt with run.sh expect.
 """
 import json, random
@@ -19,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 random.seed(7)
 
-def sample(t, kW, soc, temp, delta_mv, spd=None, odo=None, pv=None):
+def sample(t, kW, soc, temp, delta_mv, spd=None, odo=None, pv=None, alt=None):
     pv = pv or 330 + soc * 0.8
     cur = kW * 1000 / pv
     base = 3.45 + soc / 100 * 0.6
@@ -28,6 +31,7 @@ def sample(t, kW, soc, temp, delta_mv, spd=None, odo=None, pv=None):
          "soc": round(soc, 3), "pv": round(pv, 3), "cur": round(cur, 3)}
     if spd is not None: o["spd"] = round(spd, 1)
     if odo is not None: o["odo"] = odo
+    if alt is not None: o["alt"] = round(alt, 1)
     return o
 
 START = 1796119200   # 2026-12-01T10:00:00Z, the start of every fixture
@@ -128,4 +132,18 @@ for t in range(100, 1300):                   # AC charge; the mark comes at 400
     soc += -kW / 50 / 36
     rows.append(sample(t, kW, soc, temp, 9, 0.0, None))
 write("rec-fixture-late", rows, marks=[(400, None)])
+
+# 5: a drive over a hill with barometer altitude
+rows, soc, temp, km, last_odo = [], 60.0, 18.0, 5000.0, None
+spd, alt = 0.0, 0.0
+for t in range(0, 900):
+    if t < 30: spd = t * 2.4                              # 0 -> 72 km/h in 30 s (0.67 m/s²)
+    elif t >= 880: spd = max(0.0, spd - 3.6)              # braking, 1 m/s²
+    if 60 <= t < 460: alt += 0.2                          # climbing 80 m
+    elif 500 <= t < 800: alt -= 0.2                       # descending 60 m
+    kW = 25.0 if 60 <= t < 460 else (-12.0 if 500 <= t < 800 else 8.0)
+    km += spd / 3600
+    soc -= kW / 50 / 36
+    rows.append(sample(t, kW, soc, temp, 15 if kW > 20 else 10, spd, odo_now(), alt=alt + random.uniform(-0.4, 0.4)))
+write("rec-fixture-hill", rows)
 print("fixtures written")

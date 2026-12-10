@@ -126,6 +126,11 @@
     <string name="connection_about">Om appen</string>
     <string name="connection_adapter">Adapter</string>
     <string name="connection_address">Adress</string>
+    <string name="connection_altitude">Spela in höjd</string>
+    <string name="connection_altitude_denied">Åtkomst till Rörelse och träning är av.</string>
+    <string name="connection_altitude_info">Under en inspelning mäter telefonens lufttryckssensor hur mycket högre eller lägre du är än vid starten. Det förklarar högre förbrukning i uppförsbacke och regenerering i nedförsbacke. Din plats används inte. Värdena stannar i dina inspelningar på den här telefonen. Du kan stänga av det när som helst.</string>
+    <string name="connection_altitude_none">Den här telefonen saknar lufttryckssensor.</string>
+    <string name="connection_altitude_opensettings">Öppna Inställningar</string>
     <string name="connection_background">Appen fortsätter spela in med låst skärm eller i en annan app; en avisering visar det.</string>
     <string name="connection_connect">Anslut till adapter</string>
     <string name="connection_connected">Ansluten</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Annan bil</string>
     <string name="profile_status_community">Data från communityn, otestat</string>
     <string name="profile_status_experimental">Testat på en riktig bil</string>
+    <string name="rec_accel">Acceleration</string>
+    <string name="rec_altitude">Höjd</string>
     <string name="rec_current">Aktuell session</string>
     <string name="rec_deleteconfirm">Radera inspelningen?</string>
     <string name="rec_deletemany">Radera %1$s inspelningar?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Celldelta över tid</string>
     <string name="rec_distance">Sträcka: %1$s</string>
     <string name="rec_distanceodo">Sträcka: %1$s (enligt vägmätaren)</string>
+    <string name="rec_drive_info">Hastigheten kommer från bilen. Accelerationen räknas ut från den: positiv när du accelererar, negativ när du bromsar. Höjden mäts av telefonens lufttryckssensor, i förhållande till inspelningens start (”Spela in höjd” under Anslutning). Vädret kan förskjuta den några meter över flera timmar.</string>
     <string name="rec_duration">Längd: %1$s · %2$s mätpunkter</string>
     <string name="rec_empty">Varje session spelas in automatiskt och visas här.</string>
     <string name="rec_energy">Energi från batteriet: %1$s</string>

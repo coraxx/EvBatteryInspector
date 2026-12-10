@@ -6,6 +6,8 @@
 # The Android unit tests check the same expected.jsonl, so both apps read cars the same way.
 # It also writes the car report from Tools/replay/report-fixture.json and compares it with
 # report-expected.md; Android checks the same file, so both apps send identical reports.
+# From the recordings it checks the charges (charge-expected.txt) and the distance, acceleration
+# and altitude climb of each drive (drive-expected.txt), which Android must find identically.
 set -e
 cd "$(dirname "$0")/../.."
 MODE=${1:-check}
@@ -29,7 +31,9 @@ case $MODE in
           $BIN report Tools/replay/report-fixture-other.json > Tools/replay/report-expected-other.md
           echo "Report texts written to Tools/replay/report-expected*.md (and the long one's hash)"
           $BIN charge $RECS > Tools/replay/charge-expected.txt
-          echo "$(grep -vc 'none$' Tools/replay/charge-expected.txt) charges written to Tools/replay/charge-expected.txt" ;;
+          echo "$(grep -vc 'none$' Tools/replay/charge-expected.txt) charges written to Tools/replay/charge-expected.txt"
+          $BIN drive $RECS > Tools/replay/drive-expected.txt
+          echo "$(wc -l < Tools/replay/drive-expected.txt | tr -d ' ') drives written to Tools/replay/drive-expected.txt" ;;
   check)  if $BIN expect vehicles $LOGS -AppleLocale de_DE | diff Tools/replay/expected.jsonl - > ${TMPDIR:-/tmp}/evbi-replay.diff; then
             echo "OK: the vehicle files reproduce Tools/replay/expected.jsonl."
           else
@@ -54,6 +58,11 @@ case $MODE in
             echo "OK: the charges found in the recordings match Tools/replay/charge-expected.txt."
           else
             echo "Charges differ from Tools/replay/charge-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-charge.diff; exit 1
+          fi
+          if $BIN drive $RECS | diff Tools/replay/drive-expected.txt - > ${TMPDIR:-/tmp}/evbi-drive.diff; then
+            echo "OK: distance, acceleration and climb match Tools/replay/drive-expected.txt."
+          else
+            echo "Drives differ from Tools/replay/drive-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-drive.diff; exit 1
           fi
           python3 Tools/readme-badges.py --check || exit 1 ;;
 esac

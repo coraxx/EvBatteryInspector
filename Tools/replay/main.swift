@@ -126,26 +126,33 @@ func loadDefinitions(_ dir: String) throws -> [String: VehicleDefinition] {
     return defs
 }
 
-/// Reads one recording (plain or packed) and prints a line per charge found, or "none".
-func printCharges(_ metaPath: String) {
+/// Reads one recording (plain or packed); nil (after printing "unreadable") when its description is broken.
+func loadRecording(_ metaPath: String) -> (RecordingMeta, [BatterySnapshot])? {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     guard let meta = try? decoder.decode(RecordingMeta.self, from: Data(contentsOf: URL(fileURLWithPath: metaPath))) else {
         print("\((metaPath as NSString).lastPathComponent)\tunreadable")
-        return
+        return nil
     }
     let base = String(metaPath.dropLast(".meta.json".count))
     var data = try? Data(contentsOf: URL(fileURLWithPath: base + ".jsonl"))
     if data == nil, let packed = try? Data(contentsOf: URL(fileURLWithPath: base + ".jsonl.zlib")) {
         data = try? (packed as NSData).decompressed(using: .zlib) as Data
     }
-    var inputs: [ChargeInput] = []
+    var snapshots: [BatterySnapshot] = []
     var previous = BatterySnapshot()
     for line in (data ?? Data()).split(separator: UInt8(ascii: "\n")) {
         guard let sample = try? JSONDecoder().decode(RecordedSample.self, from: line) else { continue }
         previous = sample.snapshot(after: previous, start: meta.start, meta: meta)
-        inputs.append(ChargeInput(previous))
+        snapshots.append(previous)
     }
+    return (meta, snapshots)
+}
+
+/// Prints a line per charge found in one recording, or "none".
+func printCharges(_ metaPath: String) {
+    guard let (meta, snapshots) = loadRecording(metaPath) else { return }
+    let inputs = snapshots.map(ChargeInput.init)
     let sessions = ChargeAnalysis.sessions(inputs, marks: meta.chargeMarks ?? [])
     if sessions.isEmpty { print("\(meta.id)\tnone") }
     for s in sessions { print("\(meta.id)\t" + ChargeAnalysis.summary(s, since: meta.start.timeIntervalSince1970)) }
@@ -172,8 +179,22 @@ func main() async {
         for path in args[2...] { printCharges(path) }
         exit(0)
     }
+    // "drive <recording.meta.json>...": distance, acceleration and climb of each recording, which
+    // Android must work out identically (the playback's drive chart).
+    if args.count >= 3, args[1] == "drive" {
+        for path in args[2...] {
+            guard let (meta, snapshots) = loadRecording(path) else { continue }
+            let km = drivenDistances(snapshots).last ?? 0
+            let a = accelerations(snapshots).compactMap { $0 }
+            var line = "\(meta.id)\tkm \(String(format: "%.2f", km))"
+            if let lo = a.min(), let hi = a.max() { line += "\taccel \(String(format: "%.2f", lo))..\(String(format: "%.2f", hi))" }
+            if let c = climb(snapshots) { line += "\tclimb +\(String(format: "%.1f", c.up)) -\(String(format: "%.1f", c.down))" }
+            print(line)
+        }
+        exit(0)
+    }
     guard args.count >= 4, args[1] == "expect" else {
-        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>...")
+        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>...")
         exit(2)
     }
     let defs: [String: VehicleDefinition]

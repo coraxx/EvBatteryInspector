@@ -126,6 +126,11 @@
     <string name="connection_about">Sobre a app</string>
     <string name="connection_adapter">Adaptador</string>
     <string name="connection_address">Endereço</string>
+    <string name="connection_altitude">Registar altitude</string>
+    <string name="connection_altitude_denied">O acesso a Movimento e fitness está desativado.</string>
+    <string name="connection_altitude_info">Durante uma gravação, o sensor de pressão do telemóvel mede quanto está mais alto ou mais baixo do que no início. Isto explica um consumo maior a subir e a regeneração a descer. A sua localização não é usada. Os valores ficam nas suas gravações neste telemóvel. Pode desligar isto a qualquer momento.</string>
+    <string name="connection_altitude_none">Este telemóvel não tem sensor de pressão.</string>
+    <string name="connection_altitude_opensettings">Abrir Definições</string>
     <string name="connection_background">A app continua a gravar com o ecrã bloqueado ou noutra app; uma notificação indica-o.</string>
     <string name="connection_connect">Ligar ao adaptador</string>
     <string name="connection_connected">Ligado</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Outro carro</string>
     <string name="profile_status_community">Dados da comunidade, não testados</string>
     <string name="profile_status_experimental">Testado num carro real</string>
+    <string name="rec_accel">Aceleração</string>
+    <string name="rec_altitude">Altitude</string>
     <string name="rec_current">Sessão atual</string>
     <string name="rec_deleteconfirm">Eliminar a gravação?</string>
     <string name="rec_deletemany">Eliminar %1$s gravações?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Delta das células ao longo do tempo</string>
     <string name="rec_distance">Distância: %1$s</string>
     <string name="rec_distanceodo">Distância: %1$s (pelo conta-quilómetros)</string>
+    <string name="rec_drive_info">A velocidade vem do carro. A aceleração é calculada a partir dela: positiva ao acelerar, negativa ao travar. A altitude é medida pelo sensor de pressão do telemóvel, em relação ao início da gravação («Registar altitude» em Ligação). O tempo pode desviá-la alguns metros ao longo de horas.</string>
     <string name="rec_duration">Duração: %1$s · %2$s pontos de medição</string>
     <string name="rec_empty">Cada sessão é gravada automaticamente e aparece aqui.</string>
     <string name="rec_energy">Energia da bateria: %1$s</string>

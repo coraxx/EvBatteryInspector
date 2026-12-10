@@ -126,6 +126,11 @@
     <string name="connection_about">Over de app</string>
     <string name="connection_adapter">Adapter</string>
     <string name="connection_address">Adres</string>
+    <string name="connection_altitude">Hoogte opnemen</string>
+    <string name="connection_altitude_denied">Toegang tot Beweging en fitness staat uit.</string>
+    <string name="connection_altitude_info">Tijdens een opname meet de luchtdruksensor van de telefoon hoeveel hoger of lager je bent dan bij de start. Zo zijn hoger verbruik bergop en terugwinning bergaf te verklaren. Je locatie wordt niet gebruikt. De waarden blijven in je opnames op deze telefoon. Je kunt dit altijd weer uitzetten.</string>
+    <string name="connection_altitude_none">Deze telefoon heeft geen luchtdruksensor.</string>
+    <string name="connection_altitude_opensettings">Open Instellingen</string>
     <string name="connection_background">De app blijft opnemen bij een vergrendeld scherm of in een andere app; een melding laat dat zien.</string>
     <string name="connection_connect">Verbinden met adapter</string>
     <string name="connection_connected">Verbonden</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Andere auto</string>
     <string name="profile_status_community">Gegevens van de community, niet getest</string>
     <string name="profile_status_experimental">Getest op een echte auto</string>
+    <string name="rec_accel">Acceleratie</string>
+    <string name="rec_altitude">Hoogte</string>
     <string name="rec_current">Huidige sessie</string>
     <string name="rec_deleteconfirm">Opname verwijderen?</string>
     <string name="rec_deletemany">%1$s opnamen verwijderen?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Celdelta in de tijd</string>
     <string name="rec_distance">Afstand: %1$s</string>
     <string name="rec_distanceodo">Afstand: %1$s (volgens kilometerteller)</string>
+    <string name="rec_drive_info">De snelheid komt van de auto. De acceleratie wordt daaruit berekend: positief bij optrekken, negatief bij remmen. De hoogte meet de luchtdruksensor van de telefoon, ten opzichte van het begin van de opname („Hoogte opnemen” onder Verbinding). Het weer kan haar over uren een paar meter verschuiven.</string>
     <string name="rec_duration">Duur: %1$s · %2$s meetpunten</string>
     <string name="rec_empty">Elke sessie wordt automatisch opgenomen en verschijnt hier.</string>
     <string name="rec_energy">Energie uit de accu: %1$s</string>

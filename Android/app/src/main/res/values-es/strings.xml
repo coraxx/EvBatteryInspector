@@ -126,6 +126,11 @@
     <string name="connection_about">Acerca de la app</string>
     <string name="connection_adapter">Adaptador</string>
     <string name="connection_address">Dirección</string>
+    <string name="connection_altitude">Registrar altitud</string>
+    <string name="connection_altitude_denied">El acceso a Movimiento y forma física está desactivado.</string>
+    <string name="connection_altitude_info">Durante una grabación, el sensor de presión del teléfono mide cuánto más alto o más bajo estás que al inicio. Así se explican un mayor consumo en subida y la regeneración en bajada. No se usa tu ubicación. Los valores se quedan en tus grabaciones en este teléfono. Puedes desactivarlo en cualquier momento.</string>
+    <string name="connection_altitude_none">Este teléfono no tiene sensor de presión.</string>
+    <string name="connection_altitude_opensettings">Abrir Ajustes</string>
     <string name="connection_background">La app sigue grabando con la pantalla bloqueada o con otra app abierta; una notificación lo indica.</string>
     <string name="connection_connect">Conectar con el adaptador</string>
     <string name="connection_connected">Conectado</string>
@@ -304,6 +309,8 @@
     <string name="profile_other_name">Otro coche</string>
     <string name="profile_status_community">Datos de la comunidad, sin probar</string>
     <string name="profile_status_experimental">Probado en un coche real</string>
+    <string name="rec_accel">Aceleración</string>
+    <string name="rec_altitude">Altitud</string>
     <string name="rec_current">Sesión actual</string>
     <string name="rec_deleteconfirm">¿Eliminar la grabación?</string>
     <string name="rec_deletemany">¿Eliminar %1$s grabaciones?</string>
@@ -311,6 +318,7 @@
     <string name="rec_deltaovertime">Delta de celdas en el tiempo</string>
     <string name="rec_distance">Distancia: %1$s</string>
     <string name="rec_distanceodo">Distancia: %1$s (según el cuentakilómetros)</string>
+    <string name="rec_drive_info">La velocidad viene del coche. La aceleración se calcula a partir de ella: positiva al acelerar, negativa al frenar. La altitud la mide el sensor de presión del teléfono, respecto al inicio de la grabación («Registrar altitud» en Conexión). El tiempo atmosférico puede desplazarla unos metros en varias horas.</string>
     <string name="rec_duration">Duración: %1$s · %2$s lecturas</string>
     <string name="rec_empty">Cada sesión se graba automáticamente y aparece aquí.</string>
     <string name="rec_energy">Energía tomada de la batería: %1$s</string>

@@ -142,6 +142,8 @@ object AppModel {
 
     // Settings
     var keepAwake by mutableStateOf(true)
+    /** Opt-in: the phone's air pressure sensor records the height change during a session. No location. */
+    var recordAltitude by mutableStateOf(false)
     var extendedScanNext by mutableIntStateOf(0)
     var profileID by mutableStateOf("ec3")
     var nominalKWh by mutableDoubleStateOf(79.0)
@@ -181,6 +183,8 @@ object AppModel {
         prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
         baseDir = context.getExternalFilesDir(null) ?: context.filesDir
         keepAwake = prefs.getBoolean("keepAwake", true)
+        recordAltitude = prefs.getBoolean("recordAltitude", false)
+        altimeter = Altimeter(context)
         extendedScanNext = prefs.getInt("extendedScanNext", 0)
         profileID = prefs.getString("profileID", "ec3") ?: "ec3"
         nominalKWh = prefs.getFloat("nominalKWh", 79f).toDouble()
@@ -230,6 +234,7 @@ object AppModel {
     fun saveSettings() {
         prefs.edit()
             .putBoolean("keepAwake", keepAwake)
+            .putBoolean("recordAltitude", recordAltitude)
             .putInt("extendedScanNext", extendedScanNext)
             .putString("profileID", profileID)
             .putFloat("nominalKWh", nominalKWh.toFloat())
@@ -390,6 +395,8 @@ object AppModel {
         summary = SessionSummary()
         sessionProfile = info
         sessionActive = true
+        demoAltitudeStart = System.currentTimeMillis()
+        updateAltimeter()
         SessionService.start(context)
 
         pollJob = scope.launch { run(client, profile) }
@@ -503,6 +510,31 @@ object AppModel {
         charge = ChargeAnalysis.sessions(chargeInputs, chargeMarks).lastOrNull()
     }
 
+    private lateinit var altimeter: Altimeter
+    private var demoAltitudeStart = 0L
+
+    /** Whether this phone has an air pressure sensor for "Record altitude". */
+    val altimeterAvailable: Boolean get() = ::altimeter.isInitialized && altimeter.isAvailable
+
+    /** Runs the barometer while a real car session records with "Record altitude" on. */
+    fun updateAltimeter() {
+        if (!::altimeter.isInitialized) return
+        if (recordAltitude && sessionActive && !isDemo) altimeter.start() else altimeter.stop()
+    }
+
+    /**
+     * Metres above the start of the session, null while "Record altitude" is off. The demo has
+     * no real drive, so it shows a made-up gentle hill instead.
+     */
+    private fun currentAltitude(): Double? {
+        if (!recordAltitude) return null
+        if (isDemo) {
+            val t = (System.currentTimeMillis() - demoAltitudeStart) / 1000.0
+            return 25 * kotlin.math.sin(t / 40) + 5 * kotlin.math.sin(t / 11)
+        }
+        return altimeter.metres
+    }
+
     fun stop() {
         endChargeMode("ended with the session")
         saveLogPoint()
@@ -516,6 +548,7 @@ object AppModel {
         busy = false
         scanRunning = false
         sessionActive = false
+        updateAltimeter()
         SessionService.stop(context)
         try { logOut?.close() } catch (_: Exception) {}
         logOut = null
@@ -550,7 +583,7 @@ object AppModel {
                         profile.setup(client)
                         needsSetup = false
                     }
-                    val next = profile.poll(client, snapshot ?: BatterySnapshot(), cycle)
+                    val next = profile.poll(client, snapshot ?: BatterySnapshot(), cycle).copy(altitudeM = currentAltitude())
                     snapshot = next
                     recorder?.append(next)
                     summary.add(next)
@@ -601,6 +634,7 @@ object AppModel {
             log("! ${e.message}")
             client.transport.close()
             sessionActive = false
+            updateAltimeter()
             SessionService.stop(context)
             phase = Phase.Failed(e.message ?: e.toString())
         }

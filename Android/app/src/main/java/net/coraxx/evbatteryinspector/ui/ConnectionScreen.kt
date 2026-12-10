@@ -213,6 +213,18 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openRep
                     Switch(model.keepAwake, { model.keepAwake = it; model.saveSettings() },
                         colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
                 }
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(L.connectionAltitude)
+                    InfoButton(L.connectionAltitudeInfo)
+                    Spacer(Modifier.weight(1f))
+                    Switch(model.recordAltitude, { model.recordAltitude = it; model.saveSettings(); model.updateAltimeter() },
+                        enabled = model.altimeterAvailable,
+                        colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
+                }
+                if (!model.altimeterAvailable) {
+                    Text(L.connectionAltitudeNone, color = Theme.secondary, style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(bottom = 6.dp))
+                }
                 HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
                 when (phase) {
                     Phase.Idle, is Phase.Failed -> {

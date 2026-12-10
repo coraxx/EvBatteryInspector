@@ -16,6 +16,8 @@
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>The app connects to your OBD adapter via Bluetooth.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Measures changes in altitude with the barometer during a recording, when you turn on “Record altitude”.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>The app connects to your Wi-Fi OBD adapter on the local network.</string>
 	<key>UIApplicationSceneManifest</key>
