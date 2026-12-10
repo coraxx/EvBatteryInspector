@@ -149,6 +149,8 @@ final class SimulatedTransport: OBDTransport {
     private var cycleStart = Date()
     private var lastStep = Date()
     private var socNow = 61.5
+    /// Each demo session gets a slightly different charger, so that compared charges differ.
+    private let chargerScale = Double.random(in: 0.75...1.0)
 
     private var phase: Double {
         Date().timeIntervalSince(cycleStart).truncatingRemainder(dividingBy: Self.driveSeconds + Self.chargeSeconds)
@@ -175,7 +177,7 @@ final class SimulatedTransport: OBDTransport {
             let soc = socNow
             let kw: Double = soc < 50 ? 55 : soc < 80 ? 55 - (soc - 50) : soc < 95 ? 25 - (soc - 80) * 1.2
                 : soc < 100 ? 7 - (soc - 95) * 1.2 : 0
-            return kw > 0 ? -(kw + sin(elapsed / 4) * 0.4) : 0
+            return kw > 0 ? -(kw * chargerScale + sin(elapsed / 4) * 0.4) : 0
         }
         return 1.0 + speed * 0.08 + 1.5 * acceleration * speed / 3.6
     }

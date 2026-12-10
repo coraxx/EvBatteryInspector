@@ -165,6 +165,8 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
     private var cycleStart = System.currentTimeMillis()
     private var lastStep = System.currentTimeMillis()
     private var socNow = 61.5
+    /** Each demo session gets a slightly different charger, so that compared charges differ. */
+    private val chargerScale = Random.nextDouble(0.75, 1.0)
 
     private val phase: Double get() = ((System.currentTimeMillis() - cycleStart) / 1000.0) % (DRIVE_SECONDS + CHARGE_SECONDS)
     private val charging: Boolean get() = plugged || phase >= DRIVE_SECONDS
@@ -193,7 +195,7 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
                     soc < 100 -> 7 - (soc - 95) * 1.2
                     else -> 0.0
                 }
-                return if (kw > 0) -(kw + sin(elapsed / 4) * 0.4) else 0.0
+                return if (kw > 0) -(kw * chargerScale + sin(elapsed / 4) * 0.4) else 0.0
             }
             return 1.0 + speed * 0.08 + 1.5 * acceleration * speed / 3.6
         }

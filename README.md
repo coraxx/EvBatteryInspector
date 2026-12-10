@@ -34,6 +34,7 @@ on, the altitude profile from the phone's barometer (no location).
   <img src="docs/screenshots/ios-cells.png" width="160" alt="All 100 cell voltages as a heatmap">
   <img src="docs/screenshots/ios-history.png" width="160" alt="Capacity and state of health over the distance driven">
   <img src="docs/screenshots/ios-recording.png" width="160" alt="A recording played back: state of charge and the altitude profile from the phone's barometer">
+  <img src="docs/screenshots/ios-compare.png" width="160" alt="A charging curve laid over an earlier charge of the same car">
   <img src="docs/screenshots/ios-report.png" width="160" alt="Car report with the shortened VIN highlighted">
 </p>
 
