@@ -97,6 +97,28 @@ struct Card<Content: View>: View {
     }
 }
 
+/// Keeps a list at a readable width on wide windows (iPad); on the iPhone it changes nothing.
+struct ReadableWidth: ViewModifier {
+    static let maxWidth: CGFloat = 720
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        // Narrower windows keep the list's own margins: any value here, even 0, would replace them.
+        Group {
+            if width > Self.maxWidth + 80 {
+                content.contentMargins(.horizontal, (width - Self.maxWidth) / 2, for: .scrollContent)
+            } else {
+                content
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
+extension View {
+    func readableWidth() -> some View { modifier(ReadableWidth()) }
+}
+
 /// System share sheet for a file on disk.
 struct ShareSheet: UIViewControllerRepresentable {
     let urls: [URL]

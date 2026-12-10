@@ -185,6 +185,7 @@ struct ConnectionView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
+            .readableWidth()
             .navigationTitle(L.connectionTitle)
         }
     }
@@ -337,6 +338,7 @@ struct DiagnosticsView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
+        .readableWidth()
         .navigationTitle(L.diagTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $share) { ShareSheet(url: $0) }

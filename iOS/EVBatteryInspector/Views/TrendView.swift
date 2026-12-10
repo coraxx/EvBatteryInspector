@@ -326,6 +326,7 @@ private struct PointListView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
+        .readableWidth()
         .navigationTitle(L.trendPoints)
         .navigationBarTitleDisplayMode(.inline)
     }

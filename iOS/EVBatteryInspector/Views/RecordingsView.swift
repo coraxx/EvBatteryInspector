@@ -60,6 +60,7 @@ struct RecordingsView: View {
             .environment(\.editMode, .constant(selecting ? .active : .inactive))
             .scrollContentBackground(.hidden)
             .background(Theme.background)
+            .readableWidth()
             .navigationTitle(selecting ? L.recSelected(selection.count) : L.recTitle)
             .toolbar {
                 if !model.recordings.recordings.isEmpty {

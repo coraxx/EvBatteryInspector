@@ -37,6 +37,7 @@ struct BackupView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
+        .readableWidth()
         .navigationTitle(L.backupTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $share) { ShareSheet(url: $0) }

@@ -50,6 +50,7 @@ struct AboutView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
+        .readableWidth()
         .navigationTitle(L.aboutTitle)
         .navigationBarTitleDisplayMode(.inline)
     }

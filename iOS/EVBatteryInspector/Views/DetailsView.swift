@@ -51,6 +51,7 @@ struct DetailsView: View {
                 }
             }
             .background(Theme.background)
+            .readableWidth()
             .navigationTitle(L.detailsTitle)
         }
     }

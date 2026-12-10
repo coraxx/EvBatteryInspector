@@ -68,6 +68,7 @@ struct ReportView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)
+        .readableWidth()
         .navigationTitle(L.reportTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
