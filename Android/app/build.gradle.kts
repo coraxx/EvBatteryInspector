@@ -16,8 +16,8 @@ android {
         applicationId = "net.coraxx.evbatteryinspector"
         minSdk = 26
         targetSdk = 37
-        versionCode = 35
-        versionName = "2026.12.3"
+        versionCode = 36
+        versionName = "2026.12.4"
     }
 
     // Releases on GitHub are signed with the release key, which .github/workflows/android-release.yml
