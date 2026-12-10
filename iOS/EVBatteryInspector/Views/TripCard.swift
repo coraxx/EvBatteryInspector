@@ -85,6 +85,12 @@ struct TripCard: View {
                 }
             }
         }
+        if trip.rerouting {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text(L.tripRerouting).font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
         if let r = trip.result, r.soc < 0 {
             Text(L.tripNotEnough).font(.subheadline).foregroundStyle(Theme.hot)
         }

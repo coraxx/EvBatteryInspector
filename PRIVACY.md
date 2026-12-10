@@ -14,12 +14,18 @@ when you turned it on (below).
   report you send yourself and the arrival forecast when you turned it on (both below); nothing
   else ever goes to the internet.
 - You can export logs and recordings yourself, for example to send them to someone. Nothing is
-  sent automatically.
+  sent automatically. When a recording holds positions ("Record position", below), the app asks
+  first whether they go along; without them is the default.
 - "Backup & restore" (Connection screen) writes your cars, their history, the recordings and a
   few settings into one file, to take them to a new phone. The file contains the full vehicle
-  identification numbers; it goes only where you send or save it yourself.
-- The app only uses your location for the arrival forecast (below), and only while a destination
-  is set. A charger name you type in charge mode is kept with the recording on your phone only.
+  identification numbers and, if you recorded them, positions; it goes only where you send or
+  save it yourself.
+- The app only uses your location for the arrival forecast (below), while a destination is set,
+  and for "Record position". A charger name you type in charge mode is kept with the recording on
+  your phone only.
+- "Record position" (Connection screen) is off until you turn it on. While a real car is
+  connected, the recording stores the phone's position about every two seconds, so a drive can
+  later be shown on a map. The positions stay in your recordings on the phone; nothing is sent.
 - "Record altitude" (Connection screen) is off until you turn it on. While a car is connected it
   reads the phone's air pressure sensor (barometer) and stores how many metres higher or lower you
   are than at the start of the recording. No location and no GPS are used. The values stay in your
@@ -34,10 +40,12 @@ when you turned it on (below).
 It estimates the charge on arrival from the route's climbs and descents and your car's
 consumption on its last drives.
 
-- The app uses your location only while a destination is set, and only while the app is open.
-  Removing the destination, ending the connection or turning the forecast off stops it. On iOS
-  this needs the "While Using the App" location permission, on Android the location permission;
-  you can take it back at any time in the phone's settings.
+- The app uses your location only while a destination is set. It goes on with the screen off or
+  another app in front, so the forecast follows the drive; iOS shows this with the blue location
+  indicator, Android with the app's notification. Removing the destination, ending the connection
+  or turning the forecast off stops it. On iOS this needs the "While Using the App" location
+  permission, on Android the location permission; you can take it back at any time in the
+  phone's settings.
 - To find the destination, the search text goes to Apple (iPhone) or to the phone's own place
   search, the geocoder (Android).
 - To plan the route, your position and the destination go to Apple Maps (iPhone) or to the
@@ -45,8 +53,8 @@ consumption on its last drives.
   (Android).
 - For the heights, points along the route (about every 200 m) go to `api.open-meteo.com`.
 - These requests carry only the places and a fixed user agent with the app version and platform.
-  They are made once per destination; nothing is sent in the background, and nothing about you
-  or your car goes with them.
+  They are made once per destination, and again from where you are when you leave the route
+  (at most once a minute). Nothing about you or your car goes with them.
 - The route, its heights and the forecast stay on your phone and are not stored in recordings.
 
 ## Car reports

@@ -104,7 +104,13 @@ struct ConnectionView: View {
                         }
                     }
                     .onAppear { model.trip.refreshAccess() }
-                    if model.trip.enabled, model.trip.access == .denied {
+                    Toggle(isOn: $model.recordLocation) {
+                        HStack(spacing: 6) {
+                            Text(L.connectionLocation)
+                            InfoButton(text: L.connectionLocationInfo)
+                        }
+                    }
+                    if model.trip.enabled || model.recordLocation, model.trip.access == .denied {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(L.tripLocationDenied).font(.footnote).foregroundStyle(.orange)
                             Button(L.connectionAltitudeOpenSettings) {

@@ -297,6 +297,10 @@ object L {
     val connectionKeepAwake: String get() = tr(R.string.connection_keepawake, "connection.keepAwake")
     /** Stops the screen from locking while the app is connected. During a scan the screen always stays on. */
     val connectionKeepAwakeInfo: String get() = tr(R.string.connection_keepawake_info, "connection.keepAwake.info")
+    /** Record position */
+    val connectionLocation: String get() = tr(R.string.connection_location, "connection.location")
+    /** Stores where you drove in your recordings, about once every two seconds, so a drive can later be shown on a map and compared with the forecast. The positions stay on the phone. When you share a recording, the app asks whether they go along; without them is the default. Uses your location only while connected to a car. */
+    val connectionLocationInfo: String get() = tr(R.string.connection_locationinfo, "connection.locationInfo")
     /** Usable capacity */
     val connectionNominalCapacity: String get() = tr(R.string.connection_nominalcapacity, "connection.nominalCapacity")
     /** This car does not report its state of health directly. Choose the usable (net) capacity of your battery when new; the app estimates the state of health from it. */
@@ -417,6 +421,8 @@ object L {
     val cpTempSpread: String get() = tr(R.string.cp_tempspread, "cp.tempSpread")
     /** Temperatures */
     val cpTemperatures: String get() = tr(R.string.cp_temperatures, "cp.temperatures")
+    /** Arrival at {0} · {1} to go */
+    fun cpTrip(a0: Any, a1: Any): String = tr(R.string.cp_trip, "cp.trip", a0, a1)
     /** Warmest sensor */
     val cpWarmest: String get() = tr(R.string.cp_warmest, "cp.warmest")
     /** Warmest sensor · no. {0} */
@@ -697,6 +703,14 @@ object L {
     val recSavedInfo: String get() = tr(R.string.rec_saved_info, "rec.saved.info")
     /** {0} selected */
     fun recSelected(a0: Any): String = tr(R.string.rec_selected, "rec.selected", a0)
+    /** This recording shows where you drove. Without the position, the file holds only the car's values. */
+    val recShareLocationInfo: String get() = tr(R.string.rec_sharelocationinfo, "rec.shareLocationInfo")
+    /** Share with position? */
+    val recShareLocationTitle: String get() = tr(R.string.rec_sharelocationtitle, "rec.shareLocationTitle")
+    /** With position */
+    val recShareWith: String get() = tr(R.string.rec_sharewith, "rec.shareWith")
+    /** Without position */
+    val recShareWithout: String get() = tr(R.string.rec_sharewithout, "rec.shareWithout")
     /** History since connecting */
     val recSinceStart: String get() = tr(R.string.rec_sincestart, "rec.sinceStart")
     /** SoC over distance */
@@ -969,7 +983,7 @@ object L {
     val tripChoose: String get() = tr(R.string.trip_choose, "trip.choose")
     /** Heights: Open-Meteo (CC BY 4.0) */
     val tripHeightsSource: String get() = tr(R.string.trip_heightssource, "trip.heightsSource")
-    /** Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. */
+    /** Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. The forecast keeps going with the screen off or another app in front. */
     val tripInfo: String get() = tr(R.string.trip_info, "trip.info")
     /** Location access is off. */
     val tripLocationDenied: String get() = tr(R.string.trip_locationdenied, "trip.locationDenied")
@@ -989,6 +1003,8 @@ object L {
     val tripOther: String get() = tr(R.string.trip_other, "trip.other")
     /** Remove */
     val tripRemove: String get() = tr(R.string.trip_remove, "trip.remove")
+    /** New route … */
+    val tripRerouting: String get() = tr(R.string.trip_rerouting, "trip.rerouting")
     /** Route: © OpenStreetMap contributors, Valhalla */
     val tripRouteSource: String get() = tr(R.string.trip_routesource, "trip.routeSource")
     /** Working out the route … */

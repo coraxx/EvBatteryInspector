@@ -45,14 +45,24 @@ class SessionService : Service() {
                 })
         }
         val notification = sessionNotification(this, null)
+        val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
+        // While the arrival forecast or "Record position" uses the location, the service also has
+        // the location type, so Android keeps sending positions with the screen off.
+        val withLocation = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            runCatching { AppModel.trip.tracking }.getOrDefault(false)
         try {
-            ServiceCompat.startForeground(
-                this, 1, notification,
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0)
+            try {
+                ServiceCompat.startForeground(this, 1, notification,
+                    if (withLocation) device or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else device)
+            } catch (e: Exception) {
+                if (!withLocation) throw e
+                // Not allowed from the background: on without the location, it comes back in the foreground.
+                ServiceCompat.startForeground(this, 1, notification, device)
+            }
         } catch (e: Exception) {
             // Not allowed right now (e.g. missing permission): the session still runs in the foreground.
             AppModel.log("! Background recording not possible: ${e.message}")
-            stopSelf()
+            if (!running) stopSelf()
             return START_NOT_STICKY
         }
         running = true
@@ -128,6 +138,16 @@ class SessionService : Service() {
         private var running = false
         private var starting = false
         private var stopRequested = false
+
+        /** The location started or stopped: the running service takes on (or drops) the location type. */
+        fun refresh(context: Context) {
+            if (!running) return
+            try {
+                context.startService(Intent(context, SessionService::class.java))
+            } catch (e: Exception) {
+                AppModel.log("! Background location not possible: ${e.message}")
+            }
+        }
 
         fun start(context: Context) {
             stopRequested = false

@@ -145,6 +145,8 @@
     <string name="connection_disconnect">Desconectar</string>
     <string name="connection_keepawake">Mantener pantalla encendida</string>
     <string name="connection_keepawake_info">Evita que la pantalla se bloquee mientras la app está conectada. Durante un escaneo la pantalla siempre sigue encendida.</string>
+    <string name="connection_location">Registrar la posición</string>
+    <string name="connection_locationinfo">Guarda en tus grabaciones por dónde has conducido, aproximadamente cada dos segundos, para mostrar luego un trayecto en un mapa y compararlo con la previsión. Las posiciones se quedan en el teléfono. Al compartir una grabación, la app pregunta si van incluidas; sin ellas es la opción por defecto. Solo usa tu ubicación mientras hay un coche conectado.</string>
     <string name="connection_nominalcapacity">Capacidad útil</string>
     <string name="connection_nominalcapacity_info">Este coche no informa directamente del estado de salud. Elige la capacidad útil (neta) de tu batería nueva; la app calcula a partir de ella el estado de salud.</string>
     <string name="connection_port">Puerto</string>
@@ -205,6 +207,7 @@
     <string name="cp_stopreading">Detener lectura</string>
     <string name="cp_tempspread">Diferencia en la batería</string>
     <string name="cp_temperatures">Temperaturas</string>
+    <string name="cp_trip">Llegada a %1$s · faltan %2$s</string>
     <string name="cp_warmest">Sensor más caliente</string>
     <string name="cp_warmestsensor">Sensor más caliente · n.º %1$s</string>
     <string name="cp_wifiadapter">Adaptador Wi-Fi</string>
@@ -345,6 +348,10 @@
     <string name="rec_saved">Guardadas</string>
     <string name="rec_saved_info">Las grabaciones se quedan en este dispositivo. Al compartir una, el archivo solo va adonde tú elijas. Contiene el VIN del vehículo.</string>
     <string name="rec_selected">%1$s seleccionado(s)</string>
+    <string name="rec_sharelocationinfo">Esta grabación muestra por dónde has conducido. Sin la posición, el archivo solo contiene los valores del coche.</string>
+    <string name="rec_sharelocationtitle">¿Compartir con la posición?</string>
+    <string name="rec_sharewith">Con posición</string>
+    <string name="rec_sharewithout">Sin posición</string>
     <string name="rec_sincestart">Historial desde la conexión</string>
     <string name="rec_socoverdistance">SoC por distancia</string>
     <string name="rec_socovertime">SoC en el tiempo</string>
@@ -481,7 +488,7 @@
     <string name="trip_arrival">Al llegar</string>
     <string name="trip_choose">Elegir destino</string>
     <string name="trip_heightssource">Alturas: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Elige un destino y la app estima la carga al llegar, a partir de las subidas y bajadas de la ruta y del consumo de tu coche en los últimos trayectos. El margen se estrecha mientras conduces, porque el consumo medido toma el relevo. Mientras haya un destino, la app usa tu ubicación. Para la ruta, tu posición y el destino se envían a Apple Mapas (iPhone) o al servidor de rutas de OpenStreetMap valhalla1.openstreetmap.de (Android), y puntos de la ruta a api.open-meteo.com para sus alturas. La app no envía nada más. Puedes desactivarlo en cualquier momento.</string>
+    <string name="trip_info">Elige un destino y la app estima la carga al llegar, a partir de las subidas y bajadas de la ruta y del consumo de tu coche en los últimos trayectos. El margen se estrecha mientras conduces, porque el consumo medido toma el relevo. Mientras haya un destino, la app usa tu ubicación. Para la ruta, tu posición y el destino se envían a Apple Mapas (iPhone) o al servidor de rutas de OpenStreetMap valhalla1.openstreetmap.de (Android), y puntos de la ruta a api.open-meteo.com para sus alturas. La app no envía nada más. Puedes desactivarlo en cualquier momento. La previsión sigue con la pantalla apagada o con otra app en primer plano.</string>
     <string name="trip_locationdenied">El acceso a la ubicación está desactivado.</string>
     <string name="trip_noheights">No se pudieron cargar las alturas de la ruta.</string>
     <string name="trip_nolocation">Tu ubicación no está disponible.</string>
@@ -491,6 +498,7 @@
     <string name="trip_offhint">Carga al llegar, según las subidas de la ruta.</string>
     <string name="trip_other">Otro destino</string>
     <string name="trip_remove">Quitar</string>
+    <string name="trip_rerouting">Nueva ruta …</string>
     <string name="trip_routesource">Ruta: © colaboradores de OpenStreetMap, Valhalla</string>
     <string name="trip_routing">Calculando la ruta …</string>
     <string name="trip_search">Buscar un lugar</string>

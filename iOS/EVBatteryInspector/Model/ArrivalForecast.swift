@@ -42,6 +42,8 @@ enum ArrivalForecast {
     }
 
     /// Used when the vehicle file gives no mass ("Other car").
+    /// Further from the route than this, three times in a row, and a new route is worked out.
+    static let offRouteM = 150.0
     static let defaultMassKg = 1800.0
     // A typical car; how much the user's car differs is learned from its drives (calibration),
     // as energy per km on top, so city drives do not inflate the air resistance at motorway speed.

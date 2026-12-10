@@ -1,0 +1,5 @@
+sample 0	46.50012 11.30045
+sample 1	46.50031 11.30101
+sample 2	no position
+sample 3	46.50077 11.30233
+shared without position	samples 4	positions 0	other values unchanged

@@ -238,6 +238,21 @@ fun ConnectionScreen(startAdapter: () -> Unit, askBluetooth: () -> Unit, openRep
                         if (it) locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                     }, colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
                 }
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(L.connectionLocation)
+                    InfoButton(L.connectionLocationInfo)
+                    Spacer(Modifier.weight(1f))
+                    Switch(model.recordLocation, {
+                        model.recordLocation = it
+                        model.saveSettings()
+                        model.updateAltimeter()
+                        if (it) locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }, colors = SwitchDefaults.colors(checkedTrackColor = Theme.accent, checkedThumbColor = Color.White))
+                }
+                if ((model.trip.enabled || model.recordLocation) && !model.trip.hasAccess) {
+                    Text(L.tripLocationDenied, color = Theme.high, style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(bottom = 6.dp))
+                }
                 HorizontalDivider(color = Theme.neutral.copy(alpha = 0.5f))
                 when (phase) {
                     Phase.Idle, is Phase.Failed -> {

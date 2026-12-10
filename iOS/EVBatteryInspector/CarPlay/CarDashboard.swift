@@ -298,6 +298,7 @@ struct CarScreens {
             rows.append(RowSpec(id: "notice", symbol: "exclamationmark.triangle.fill", tint: CarPalette.yellow, tintKey: "y",
                                 text: notice, detail: L.statusStale))
         }
+        if let trip = tripRow() { rows.append(trip) }
         if let v = s.packVoltage {
             rows.append(RowSpec(id: "volt", symbol: "bolt.fill", tint: CarPalette.blue, tintKey: "b",
                                 text: fmt(v, 1, "V"), detail: L.valuePackVoltage))
@@ -326,6 +327,16 @@ struct CarScreens {
         var blocks: [Block] = [.cards(nil, cards)]
         if !rows.isEmpty { blocks.append(.rows(L.cpPack, rows)) }
         return blocks
+    }
+
+    /// "≈ 18 %, arrival at …, 62 km to go" while a destination is set (arrival forecast).
+    private func tripRow() -> RowSpec? {
+        let trip = model.trip
+        guard trip.state == .ready, let r = trip.result, let name = trip.destination else { return nil }
+        let short = r.soc < 0
+        return RowSpec(id: "trip", symbol: "flag.checkered", tint: short ? CarPalette.red : CarPalette.green,
+                       tintKey: short ? "r" : "g", text: short ? "< 0 %" : "≈ " + fmt(r.soc, 0, "%"),
+                       detail: L.cpTrip(name, fmt(trip.remainingKm, 0, "km")))
     }
 
     private func powerLabel(_ kW: Double?) -> String {

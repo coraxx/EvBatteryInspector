@@ -291,6 +291,10 @@ enum L {
     static var connectionKeepAwake: String { tr("connection.keepAwake") }
     /// Stops the screen from locking while the app is connected. During a scan the screen always stays on.
     static var connectionKeepAwakeInfo: String { tr("connection.keepAwake.info") }
+    /// Record position
+    static var connectionLocation: String { tr("connection.location") }
+    /// Stores where you drove in your recordings, about once every two seconds, so a drive can later be shown on a map and compared with the forecast. The positions stay on the phone. When you share a recording, the app asks whether they go along; without them is the default. Uses your location only while connected to a car.
+    static var connectionLocationInfo: String { tr("connection.locationInfo") }
     /// Usable capacity
     static var connectionNominalCapacity: String { tr("connection.nominalCapacity") }
     /// This car does not report its state of health directly. Choose the usable (net) capacity of your battery when new; the app estimates the state of health from it.
@@ -411,6 +415,8 @@ enum L {
     static var cpTempSpread: String { tr("cp.tempSpread") }
     /// Temperatures
     static var cpTemperatures: String { tr("cp.temperatures") }
+    /// Arrival at {0} · {1} to go
+    static func cpTrip(_ a0: Any, _ a1: Any) -> String { tr("cp.trip", a0, a1) }
     /// Warmest sensor
     static var cpWarmest: String { tr("cp.warmest") }
     /// Warmest sensor · no. {0}
@@ -691,6 +697,14 @@ enum L {
     static var recSavedInfo: String { tr("rec.saved.info") }
     /// {0} selected
     static func recSelected(_ a0: Any) -> String { tr("rec.selected", a0) }
+    /// This recording shows where you drove. Without the position, the file holds only the car's values.
+    static var recShareLocationInfo: String { tr("rec.shareLocationInfo") }
+    /// Share with position?
+    static var recShareLocationTitle: String { tr("rec.shareLocationTitle") }
+    /// With position
+    static var recShareWith: String { tr("rec.shareWith") }
+    /// Without position
+    static var recShareWithout: String { tr("rec.shareWithout") }
     /// History since connecting
     static var recSinceStart: String { tr("rec.sinceStart") }
     /// SoC over distance
@@ -963,7 +977,7 @@ enum L {
     static var tripChoose: String { tr("trip.choose") }
     /// Heights: Open-Meteo (CC BY 4.0)
     static var tripHeightsSource: String { tr("trip.heightsSource") }
-    /// Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time.
+    /// Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. The forecast keeps going with the screen off or another app in front.
     static var tripInfo: String { tr("trip.info") }
     /// Location access is off.
     static var tripLocationDenied: String { tr("trip.locationDenied") }
@@ -983,6 +997,8 @@ enum L {
     static var tripOther: String { tr("trip.other") }
     /// Remove
     static var tripRemove: String { tr("trip.remove") }
+    /// New route …
+    static var tripRerouting: String { tr("trip.rerouting") }
     /// Route: © OpenStreetMap contributors, Valhalla
     static var tripRouteSource: String { tr("trip.routeSource") }
     /// Working out the route …

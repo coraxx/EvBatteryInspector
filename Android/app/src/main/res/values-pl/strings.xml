@@ -145,6 +145,8 @@
     <string name="connection_disconnect">Rozłącz</string>
     <string name="connection_keepawake">Nie wygaszaj ekranu</string>
     <string name="connection_keepawake_info">Zapobiega blokadzie ekranu, gdy aplikacja jest połączona. Podczas skanowania ekran jest zawsze włączony.</string>
+    <string name="connection_location">Zapisuj położenie</string>
+    <string name="connection_locationinfo">Zapisuje w nagraniach, gdzie jechałeś, mniej więcej co dwie sekundy, aby przejazd można było później pokazać na mapie i porównać z prognozą. Położenia zostają w telefonie. Przy udostępnianiu nagrania aplikacja pyta, czy je dołączyć; domyślnie bez nich. Używa Twojej lokalizacji tylko, gdy samochód jest połączony.</string>
     <string name="connection_nominalcapacity">Pojemność użytkowa</string>
     <string name="connection_nominalcapacity_info">To auto nie podaje bezpośrednio kondycji akumulatora. Wybierz pojemność użytkową (netto) nowego akumulatora; aplikacja oszacuje na jej podstawie kondycję.</string>
     <string name="connection_port">Port</string>
@@ -205,6 +207,7 @@
     <string name="cp_stopreading">Zatrzymaj odczyt</string>
     <string name="cp_tempspread">Różnica w akumulatorze</string>
     <string name="cp_temperatures">Temperatury</string>
+    <string name="cp_trip">Przyjazd %1$s · zostało %2$s</string>
     <string name="cp_warmest">Najcieplejszy czujnik</string>
     <string name="cp_warmestsensor">Najcieplejszy czujnik · nr %1$s</string>
     <string name="cp_wifiadapter">Adapter Wi-Fi</string>
@@ -345,6 +348,10 @@
     <string name="rec_saved">Zapisane</string>
     <string name="rec_saved_info">Nagrania zostają na tym urządzeniu. Gdy udostępniasz nagranie, plik trafia tylko tam, gdzie wybierzesz. Zawiera numer VIN pojazdu.</string>
     <string name="rec_selected">Zaznaczono: %1$s</string>
+    <string name="rec_sharelocationinfo">To nagranie pokazuje, gdzie jechałeś. Bez położenia plik zawiera tylko wartości samochodu.</string>
+    <string name="rec_sharelocationtitle">Udostępnić z położeniem?</string>
+    <string name="rec_sharewith">Z położeniem</string>
+    <string name="rec_sharewithout">Bez położenia</string>
     <string name="rec_sincestart">Historia od połączenia</string>
     <string name="rec_socoverdistance">SoC wg dystansu</string>
     <string name="rec_socovertime">SoC w czasie</string>
@@ -481,7 +488,7 @@
     <string name="trip_arrival">Na miejscu</string>
     <string name="trip_choose">Wybierz cel</string>
     <string name="trip_heightssource">Wysokości: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Wybierz cel, a aplikacja oszacuje naładowanie na miejscu na podstawie podjazdów i zjazdów na trasie oraz zużycia twojego auta na ostatnich trasach. W trakcie jazdy zakres się zawęża, bo przejmuje zmierzone zużycie. Dopóki cel jest ustawiony, aplikacja używa twojej lokalizacji. Do wyznaczenia trasy twoja pozycja i cel trafiają do Map Apple (iPhone) lub do serwera tras OpenStreetMap valhalla1.openstreetmap.de (Android), a punkty trasy do api.open-meteo.com po ich wysokość. Aplikacja nie wysyła nic więcej. Możesz to w każdej chwili wyłączyć.</string>
+    <string name="trip_info">Wybierz cel, a aplikacja oszacuje naładowanie na miejscu na podstawie podjazdów i zjazdów na trasie oraz zużycia twojego auta na ostatnich trasach. W trakcie jazdy zakres się zawęża, bo przejmuje zmierzone zużycie. Dopóki cel jest ustawiony, aplikacja używa twojej lokalizacji. Do wyznaczenia trasy twoja pozycja i cel trafiają do Map Apple (iPhone) lub do serwera tras OpenStreetMap valhalla1.openstreetmap.de (Android), a punkty trasy do api.open-meteo.com po ich wysokość. Aplikacja nie wysyła nic więcej. Możesz to w każdej chwili wyłączyć. Prognoza działa dalej przy wyłączonym ekranie lub z inną aplikacją na pierwszym planie.</string>
     <string name="trip_locationdenied">Dostęp do lokalizacji jest wyłączony.</string>
     <string name="trip_noheights">Nie udało się wczytać wysokości na trasie.</string>
     <string name="trip_nolocation">Twoja lokalizacja jest niedostępna.</string>
@@ -491,6 +498,7 @@
     <string name="trip_offhint">Naładowanie na miejscu, z podjazdami trasy.</string>
     <string name="trip_other">Inny cel</string>
     <string name="trip_remove">Usuń</string>
+    <string name="trip_rerouting">Nowa trasa …</string>
     <string name="trip_routesource">Trasa: © współtwórcy OpenStreetMap, Valhalla</string>
     <string name="trip_routing">Obliczanie trasy …</string>
     <string name="trip_search">Szukaj miejsca</string>

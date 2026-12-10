@@ -44,6 +44,9 @@ data class BatterySnapshot(
     var speedKmh: Double? = null,
     /** m above the start of the session, from the phone's barometer (opt-in). */
     var altitudeM: Double? = null,
+    /** The phone's position ("Record position", opt-in). */
+    var latitude: Double? = null,
+    var longitude: Double? = null,
 ) {
     val powerKW: Double?
         get() {

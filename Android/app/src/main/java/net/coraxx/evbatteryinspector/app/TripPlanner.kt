@@ -40,8 +40,10 @@ import kotlin.coroutines.resume
  * "Arrival forecast" (opt-in): the user picks a destination, the route from the OpenStreetMap
  * routing server (Valhalla) and the heights along it from Open-Meteo give a plan, and the charge on
  * arrival is worked out from it while driving. The location is only used while a destination is
- * set. What is sent where is listed in PRIVACY.md. iOS has the same in TripPlanner.swift, with
- * Apple's route.
+ * set (also in the background: the session's foreground service then has the location type) or
+ * while "Record position" records a drive. When the car leaves the route, a new one is worked out
+ * from where it is. What is sent where is listed in PRIVACY.md. iOS has the same in
+ * TripPlanner.swift, with Apple's route.
  */
 @SuppressLint("StaticFieldLeak")    // holds the application context only
 class TripPlanner(private val context: Context, private val prefs: SharedPreferences, private val scope: CoroutineScope) {
@@ -85,21 +87,49 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         private set
     var result by mutableStateOf<ArrivalForecast.Result?>(null)
         private set
+    /** A new route is being worked out after the car left the old one. */
+    var rerouting by mutableStateOf(false)
+        private set
     val totalKm: Double get() = km.lastOrNull() ?: 0.0
+    val remainingKm: Double get() = maxOf(totalKm - drivenKm, 0.0)
+    /** The last good position while the location runs, for recordings with "Record position" on. */
+    var lastFix: Location? = null
+        private set
+    /** The location runs now: the session's service adds the location type for it. */
+    val tracking: Boolean get() = trackingNow
 
     private var plan: ArrivalForecast.Plan? = null
     private var startSoc: Double? = null
     private var startEnergy: Double? = null
     private var routeJob: Job? = null
+    private var target: Target? = null
+    private var offRoute = 0
+    private var lastReroute = 0L
+    /** Positions wanted for a recording, with or without a destination. */
+    private var keep = false
     private val locations = context.getSystemService(LocationManager::class.java)
     private val tracker = LocationListener { moved(it) }
-    private var tracking = false
+    private var trackingNow = false
+
+    private class Target(val place: Place, val history: List<ArrivalForecast.PastDrive>, val massKg: Double, val appVersion: String)
 
     init { refreshAccess() }
 
     fun refreshAccess() {
         hasAccess = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        updateLocation()
+    }
+
+    /** Keeps the location running for a recording ("Record position"), also without a destination. */
+    fun keepPosition(on: Boolean) {
+        if (on == keep) return
+        keep = on
+        updateLocation()
+    }
+
+    private fun updateLocation() {
+        if (state == State.Ready || keep) startTracking() else stopTracking()
     }
 
     /** Places for a search text, from the phone's geocoder. */
@@ -129,24 +159,13 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         routeJob?.cancel()
         clear()
         destination = place.title
+        target = Target(place, history, massKg, appVersion)
         state = State.Routing
         routeJob = scope.launch {
             try {
                 val here = current()
-                val route = Valhalla.route(RoutePoint(here.latitude, here.longitude), place.point, appVersion)
-                var total = 0.0
-                for (i in 1 until route.line.size) total += RouteProfile.distanceM(route.line[i - 1], route.line[i])
-                val r = RouteProfile.resample(route.line, route.speeds, route.speedKmh, RouteProfile.spacingM(total))
-                val smooth = RouteProfile.smooth(Elevation.heights(r.points, appVersion))
-                val extra = ArrivalForecast.calibration(history, massKg)
-                plan = ArrivalForecast.plan(RouteProfile.segments(r.km, smooth, r.speeds), massKg, extra)
-                points = r.points
-                km = r.km
-                heights = smooth
-                minutes = route.seconds / 60
-                drivenKm = 0.0
-                state = State.Ready
-                startTracking()
+                route(RoutePoint(here.latitude, here.longitude))
+                updateLocation()
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -155,11 +174,54 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         }
     }
 
+    /** The route from a point to the destination, its heights and the plan; the forecast starts again from the charge at the next reading. */
+    private suspend fun route(start: RoutePoint) {
+        val t = target ?: throw kotlinx.coroutines.CancellationException()
+        val route = Valhalla.route(start, t.place.point, t.appVersion)
+        var total = 0.0
+        for (i in 1 until route.line.size) total += RouteProfile.distanceM(route.line[i - 1], route.line[i])
+        val r = RouteProfile.resample(route.line, route.speeds, route.speedKmh, RouteProfile.spacingM(total))
+        val smooth = RouteProfile.smooth(Elevation.heights(r.points, t.appVersion))
+        val extra = ArrivalForecast.calibration(t.history, t.massKg)
+        plan = ArrivalForecast.plan(RouteProfile.segments(r.km, smooth, r.speeds), t.massKg, extra)
+        points = r.points
+        km = r.km
+        heights = smooth
+        minutes = route.seconds / 60
+        drivenKm = 0.0
+        startSoc = null
+        startEnergy = null
+        result = null
+        offRoute = 0
+        state = State.Ready
+    }
+
+    /** The car left the route: a new one from here, at most once a minute. The old one stays until the new one is there, and stays if there is none. */
+    private fun reroute(position: Location) {
+        if (rerouting || System.currentTimeMillis() - lastReroute < 60_000) return
+        rerouting = true
+        lastReroute = System.currentTimeMillis()
+        routeJob = scope.launch {
+            try {
+                route(RoutePoint(position.latitude, position.longitude))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Keep the old route; the next fixes off it try again in a minute.
+            } finally {
+                rerouting = false
+            }
+        }
+    }
+
     /** Drops the destination and stops the location. */
     fun clear() {
         routeJob?.cancel()
         routeJob = null
-        stopTracking()
+        target = null
+        rerouting = false
+        offRoute = 0
+        lastReroute = 0L
         state = State.None
         destination = null
         points = emptyList()
@@ -170,6 +232,7 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         startSoc = null
         startEnergy = null
         drivenKm = 0.0
+        updateLocation()
     }
 
     /** A new reading from the car: the forecast follows the charge and the energy used since the route was planned. */
@@ -190,10 +253,15 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
     }
 
     private fun moved(position: Location) {
-        if (state != State.Ready || !position.hasAccuracy() || position.accuracy >= 100) return
+        if (!position.hasAccuracy() || position.accuracy >= 100) return
+        lastFix = position
+        if (state != State.Ready) return
         val (at, off) = RouteProfile.progress(RoutePoint(position.latitude, position.longitude), points, km)
         // Never backwards by more than a little: a wrong fix near a hairpin must not undo the drive.
         if (off < 300 && at > drivenKm - 0.3) drivenKm = maxOf(drivenKm, at)
+        // Three fixes in a row more than 150 m away: the car took another way.
+        offRoute = if (off > ArrivalForecast.OFF_ROUTE_M) offRoute + 1 else 0
+        if (offRoute >= 3 && remainingKm > 0.5) reroute(position)
     }
 
     private fun provider(): String? = when {
@@ -233,17 +301,20 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
 
     @SuppressLint("MissingPermission")
     private fun startTracking() {
-        refreshAccess()
+        if (!hasAccess || trackingNow) return
         val provider = provider() ?: return
-        if (!hasAccess || tracking) return
         locations.requestLocationUpdates(provider, 2_000L, 25f, tracker, Looper.getMainLooper())
-        tracking = true
+        trackingNow = true
+        // The session's service now also needs the location type, so it goes on in the background.
+        SessionService.refresh(context)
     }
 
     private fun stopTracking() {
-        if (!tracking) return
+        if (!trackingNow) return
         locations.removeUpdates(tracker)
-        tracking = false
+        trackingNow = false
+        lastFix = null
+        SessionService.refresh(context)
     }
 }
 

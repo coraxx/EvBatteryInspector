@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 struct RecordingsView: View {
     @Environment(AppModel.self) private var model
     @State private var share: SharedFiles?
+    @State private var askLocation: [RecordingMeta] = []
     @State private var selecting = false
     @State private var selection = Set<String>()
     @State private var confirmDelete = false
@@ -102,7 +103,7 @@ struct RecordingsView: View {
                     }
                     .swipeActions(edge: .leading) {
                         Button(L.commonShare, systemImage: "square.and.arrow.up") {
-                            if let url = model.recordings.exportURL(meta) { share = SharedFiles(urls: [url]) }
+                            offerShare([meta])
                         }
                         .tint(Theme.low)
                     }
@@ -149,8 +150,7 @@ struct RecordingsView: View {
                         Spacer()
                     }
                     Button(L.commonShare, systemImage: "square.and.arrow.up") {
-                        let urls = selected.compactMap { model.recordings.exportURL($0) }
-                        if !urls.isEmpty { share = SharedFiles(urls: urls) }
+                        offerShare(selected)
                     }
                     .disabled(selection.isEmpty)
                     Spacer()
@@ -170,6 +170,7 @@ struct RecordingsView: View {
             Button(L.commonCancel, role: .cancel) {}
         }
         .sheet(item: $share) { ShareSheet(urls: $0.urls) }
+        .askingAboutLocation($askLocation) { metas, location in send(metas, location: location) }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result, !urls.isEmpty else { return }
             let imported = Backup.importRecordings(urls, model: model)
@@ -190,6 +191,33 @@ func durationText(_ seconds: TimeInterval) -> String {
     if s >= 3600 { return "\(s / 3600) h \(s % 3600 / 60) min" }
     if s >= 60 { return "\(s / 60) min \(s % 60) s" }
     return "\(s) s"
+}
+
+extension RecordingsView {
+    /// Shares at once, or first asks whether the positions go along when one of them has some.
+    fileprivate func offerShare(_ metas: [RecordingMeta]) {
+        if metas.contains(where: { $0.hasLocation == true }) { askLocation = metas } else { send(metas, location: false) }
+    }
+
+    fileprivate func send(_ metas: [RecordingMeta], location: Bool) {
+        let urls = metas.compactMap { model.recordings.exportURL($0, location: location) }
+        if !urls.isEmpty { share = SharedFiles(urls: urls) }
+    }
+}
+
+extension View {
+    /// "Share with position?" for recordings that hold positions; without them comes first.
+    func askingAboutLocation(_ metas: Binding<[RecordingMeta]>, send: @escaping ([RecordingMeta], Bool) -> Void) -> some View {
+        confirmationDialog(L.recShareLocationTitle,
+                           isPresented: Binding(get: { !metas.wrappedValue.isEmpty }, set: { if !$0 { metas.wrappedValue = [] } }),
+                           titleVisibility: .visible, presenting: metas.wrappedValue) { chosen in
+            Button(L.recShareWithout) { send(chosen, false) }
+            Button(L.recShareWith) { send(chosen, true) }
+            Button(L.commonCancel, role: .cancel) {}
+        } message: { _ in
+            Text(L.recShareLocationInfo)
+        }
+    }
 }
 
 private struct RecordingRow: View {
@@ -236,6 +264,7 @@ struct PlaybackView: View {
     @State private var playing = false
     @State private var speed = 10.0
     @State private var share: URL?
+    @State private var askLocation: [RecordingMeta] = []
     @State private var distances: [Double] = []     // km driven up to each sample
     @State private var kmFromSpeed = false
     @State private var energyKWh: Double?             // taken from the pack over the recording
@@ -279,9 +308,14 @@ struct PlaybackView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(sizeClass == .compact ? .hidden : .automatic, for: .tabBar)
         .toolbar {
-            Button(L.commonShare, systemImage: "square.and.arrow.up") { share = model.recordings.exportURL(meta) }
+            Button(L.commonShare, systemImage: "square.and.arrow.up") {
+                if meta.hasLocation == true { askLocation = [meta] } else { share = model.recordings.exportURL(meta) }
+            }
         }
         .sheet(item: $share) { ShareSheet(url: $0) }
+        .askingAboutLocation($askLocation) { metas, location in
+            share = metas.first.flatMap { model.recordings.exportURL($0, location: location) }
+        }
         .safeAreaInset(edge: .bottom) { if snapshots.count > 1 { transport } }
         .task {
             snapshots = model.recordings.load(meta)

@@ -218,6 +218,28 @@ func printRoute(_ g: GeometryFixture) {
     print(out)
 }
 
+/// Each sample's position, then the same after leaving them out for sharing.
+func printPositions(_ data: Data) {
+    let decoder = JSONDecoder()
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    func samples(_ d: Data) -> [RecordedSample] {
+        d.split(separator: UInt8(ascii: "\n")).compactMap { try? decoder.decode(RecordedSample.self, from: $0) }
+    }
+    let before = samples(data)
+    let after = samples(RecordingStore.withoutLocation(data))
+    for (i, s) in before.enumerated() {
+        print("sample \(i)\t" + (s.lat.map { lat in String(format: "%.5f %.5f", lat, s.lon ?? 0) } ?? "no position"))
+    }
+    let unchanged = before.count == after.count && zip(before, after).allSatisfy { a, b in
+        var plain = a
+        plain.lat = nil
+        plain.lon = nil
+        return (try? encoder.encode(plain)) == (try? encoder.encode(b))
+    }
+    print("shared without position\tsamples \(after.count)\tpositions \(after.filter { $0.lat != nil || $0.lon != nil }.count)\tother values \(unchanged ? "unchanged" : "CHANGED")")
+}
+
 @MainActor
 func main() async {
     let args = CommandLine.arguments
@@ -264,6 +286,13 @@ func main() async {
             exit(1)
         }
     }
+    // "positions <recording.jsonl>": the positions in a made-up recording, and that sharing it
+    // without them drops only those, which Android must do identically.
+    if args.count == 3, args[1] == "positions" {
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: args[2])) else { print("positions: no file"); exit(1) }
+        printPositions(data)
+        exit(0)
+    }
     // "forecast <vehicles dir> <fixture.json>": the arrival forecast for a made-up route, which
     // Android must work out identically.
     if args.count == 4, args[1] == "forecast" {
@@ -277,7 +306,7 @@ func main() async {
         }
     }
     guard args.count >= 4, args[1] == "expect" else {
-        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>... | replay forecast <vehicles dir> <fixture.json> | replay route <geometry.json>")
+        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>... | replay forecast <vehicles dir> <fixture.json> | replay route <geometry.json> | replay positions <recording.jsonl>")
         exit(2)
     }
     let defs: [String: VehicleDefinition]

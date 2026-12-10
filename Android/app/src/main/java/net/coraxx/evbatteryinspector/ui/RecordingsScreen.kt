@@ -83,6 +83,11 @@ fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> 
     val context = LocalContext.current
     val recordings = AppModel.recordings.recordings
     var confirmDelete by remember { mutableStateOf<List<RecordingMeta>?>(null) }
+    var askLocation by remember { mutableStateOf<List<RecordingMeta>?>(null) }
+    val offerShare = { metas: List<RecordingMeta> ->
+        if (metas.any { it.hasLocation == true }) askLocation = metas
+        else shareAll(context, metas.mapNotNull { AppModel.recordings.exportFile(it, AppModel.cacheDir) })
+    }
     var selecting by remember { mutableStateOf(false) }
     val selection = remember { mutableStateListOf<String>() }
     val selected = recordings.filter { it.id in selection }
@@ -128,7 +133,7 @@ fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> 
                 Row(Modifier.fillMaxWidth().background(Theme.card).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     TextButton(enabled = selected.isNotEmpty(), onClick = {
-                        shareAll(context, selected.mapNotNull { AppModel.recordings.exportFile(it, AppModel.cacheDir) })
+                        offerShare(selected)
                     }) {
                         Icon(Icons.Default.Share, null)
                         Spacer(Modifier.width(6.dp))
@@ -170,10 +175,16 @@ fun RecordingsScreen(openHistory: () -> Unit, openRecording: (RecordingMeta) -> 
                             if (!selecting) openRecording(meta)
                             else if (meta.id in selection) selection.remove(meta.id) else selection.add(meta.id)
                         },
-                        onShare = { share(context, AppModel.recordings.exportFile(meta, AppModel.cacheDir)) },
+                        onShare = { offerShare(listOf(meta)) },
                         onDelete = { confirmDelete = listOf(meta) })
                 }
             }
+        }
+    }
+    askLocation?.let { metas ->
+        LocationShareDialog({ askLocation = null }) { location ->
+            askLocation = null
+            shareAll(context, metas.mapNotNull { AppModel.recordings.exportFile(it, AppModel.cacheDir, location) })
         }
     }
     confirmDelete?.let { metas ->
@@ -239,6 +250,13 @@ private fun RecordingRow(meta: RecordingMeta, selected: Boolean?, onOpen: () -> 
 @Composable
 fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
     val context = LocalContext.current
+    var askLocation by remember { mutableStateOf(false) }
+    if (askLocation) {
+        LocationShareDialog({ askLocation = false }) { location ->
+            askLocation = false
+            share(context, AppModel.recordings.exportFile(meta, AppModel.cacheDir, location))
+        }
+    }
     var snapshots by remember { mutableStateOf<List<BatterySnapshot>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
     var position by remember { mutableDoubleStateOf(0.0) }
@@ -288,7 +306,10 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
     val consumption = energyKWh?.let { e -> if (totalKm >= 2 && e > 0) e / totalKm * 100 else null }
 
     Screen(dateTimeText(meta.start), onBack = onBack, actions = {
-        IconButton(onClick = { share(context, AppModel.recordings.exportFile(meta, AppModel.cacheDir)) }) {
+        IconButton(onClick = {
+            if (meta.hasLocation == true) askLocation = true
+            else share(context, AppModel.recordings.exportFile(meta, AppModel.cacheDir))
+        }) {
             Icon(Icons.Default.Share, L.commonShare)
         }
     }, bottom = {
@@ -481,4 +502,17 @@ object Playback {
         }
         return if (any) kWh else null
     }
+}
+
+/** "Share with position?" for recordings that hold positions; without them is the first choice. */
+@Composable
+private fun LocationShareDialog(onDismiss: () -> Unit, send: (Boolean) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(L.recShareLocationTitle) },
+        text = { Text(L.recShareLocationInfo) },
+        confirmButton = { TextButton(onClick = { send(false) }) { Text(L.recShareWithout) } },
+        dismissButton = { TextButton(onClick = { send(true) }) { Text(L.recShareWith, color = Theme.secondary) } },
+        containerColor = Theme.card,
+    )
 }

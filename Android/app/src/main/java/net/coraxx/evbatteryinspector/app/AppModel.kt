@@ -160,6 +160,11 @@ object AppModel {
     var keepAwake by mutableStateOf(true)
     /** Opt-in: the phone's air pressure sensor records the height change during a session. No location. */
     var recordAltitude by mutableStateOf(false)
+    /**
+     * Opt-in: recordings keep the phone's position while connected to a real car, for a map of
+     * the drive. Shared without it unless the user picks otherwise.
+     */
+    var recordLocation by mutableStateOf(false)
     var extendedScanNext by mutableIntStateOf(0)
     var profileID by mutableStateOf("ec3")
     var nominalKWh by mutableDoubleStateOf(79.0)
@@ -200,6 +205,7 @@ object AppModel {
         baseDir = context.getExternalFilesDir(null) ?: context.filesDir
         keepAwake = prefs.getBoolean("keepAwake", true)
         recordAltitude = prefs.getBoolean("recordAltitude", false)
+        recordLocation = prefs.getBoolean("recordLocation", false)
         altimeter = Altimeter(context)
         extendedScanNext = prefs.getInt("extendedScanNext", 0)
         profileID = prefs.getString("profileID", "ec3") ?: "ec3"
@@ -260,6 +266,7 @@ object AppModel {
         prefs.edit()
             .putBoolean("keepAwake", keepAwake)
             .putBoolean("recordAltitude", recordAltitude)
+            .putBoolean("recordLocation", recordLocation)
             .putInt("extendedScanNext", extendedScanNext)
             .putString("profileID", profileID)
             .putFloat("nominalKWh", nominalKWh.toFloat())
@@ -543,8 +550,12 @@ object AppModel {
     /** Whether this phone has an air pressure sensor for "Record altitude". */
     val altimeterAvailable: Boolean get() = ::altimeter.isInitialized && altimeter.isAvailable
 
-    /** Runs the barometer while a real car session records with "Record altitude" on. */
+    /**
+     * Runs the barometer while a real car session records with "Record altitude" on, and the
+     * location while it records with "Record position" on.
+     */
     fun updateAltimeter() {
+        if (::trip.isInitialized) trip.keepPosition(recordLocation && sessionActive && !isDemo)
         if (!::altimeter.isInitialized) return
         if (recordAltitude && sessionActive && !isDemo) altimeter.start() else altimeter.stop()
     }
@@ -639,7 +650,9 @@ object AppModel {
                         profile.setup(client)
                         needsSetup = false
                     }
-                    val next = profile.poll(client, snapshot ?: BatterySnapshot(), cycle).copy(altitudeM = currentAltitude())
+                    val fix = trip.lastFix?.takeIf { recordLocation && !isDemo && System.currentTimeMillis() - it.time < 30_000 }
+                    val next = profile.poll(client, snapshot ?: BatterySnapshot(), cycle)
+                        .copy(altitudeM = currentAltitude(), latitude = fix?.latitude, longitude = fix?.longitude)
                     snapshot = next
                     recorder?.append(next)
                     summary.add(next)

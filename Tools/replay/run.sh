@@ -28,6 +28,7 @@ LOGS=(Logs/obd-log-*.txt Tools/replay/obd-log-*.txt vehicles/obd-log-*.txt)
 RECS=(Logs/Aufnahmen/*.meta.json Tools/replay/charge/*.meta.json)
 FORECAST=Tools/replay/forecast/route-fixture.json
 GEOMETRY=Tools/replay/forecast/route-geometry.json
+POSITIONS=Tools/replay/location/positions.jsonl
 case $MODE in
   expect) $BIN expect vehicles $LOGS -AppleLocale de_DE > Tools/replay/expected.jsonl
           echo "$(wc -l < Tools/replay/expected.jsonl | tr -d ' ') readings written to Tools/replay/expected.jsonl"
@@ -40,6 +41,7 @@ case $MODE in
           $BIN drive $RECS > Tools/replay/drive-expected.txt
           echo "$(wc -l < Tools/replay/drive-expected.txt | tr -d ' ') drives written to Tools/replay/drive-expected.txt"
           { $BIN forecast vehicles $FORECAST; $BIN route $GEOMETRY; } > Tools/replay/forecast-expected.txt
+          $BIN positions $POSITIONS > Tools/replay/location-expected.txt
           echo "$(wc -l < Tools/replay/forecast-expected.txt | tr -d ' ') forecasts written to Tools/replay/forecast-expected.txt" ;;
   check)  if $BIN expect vehicles $LOGS -AppleLocale de_DE | diff Tools/replay/expected.jsonl - > ${TMPDIR:-/tmp}/evbi-replay.diff; then
             echo "OK: the vehicle files reproduce Tools/replay/expected.jsonl."
@@ -75,6 +77,11 @@ case $MODE in
             echo "OK: the arrival forecast matches Tools/replay/forecast-expected.txt."
           else
             echo "Forecast differs from Tools/replay/forecast-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-forecast.diff; exit 1
+          fi
+          if $BIN positions $POSITIONS | diff Tools/replay/location-expected.txt - > ${TMPDIR:-/tmp}/evbi-location.diff; then
+            echo "OK: positions and sharing without them match Tools/replay/location-expected.txt."
+          else
+            echo "Positions differ from Tools/replay/location-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-location.diff; exit 1
           fi
           python3 Tools/readme-badges.py --check || exit 1 ;;
 esac

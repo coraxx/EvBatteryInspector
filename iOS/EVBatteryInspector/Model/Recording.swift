@@ -19,6 +19,7 @@ struct RecordingMeta: Codable, Identifiable, Hashable {
     var distanceKm: Double?     // driven during the recording; nil in old files until worked out
     var chargedKWh: Double?     // taken in by all charges found in it (0 = none); nil until worked out
     var chargeMarks: [ChargeMark]?  // stretches the user marked as a charge (charge mode)
+    var hasLocation: Bool?          // holds positions ("Record position"); asked about before sharing
 
     var duration: TimeInterval { end.timeIntervalSince(start) }
 }
@@ -43,6 +44,8 @@ struct RecordedSample: Codable {
     var odo: Double?        // odometer in km, only written when it changes
     var spd: Double?        // speed in km/h
     var alt: Double?        // altitude in m above the start, from the phone's barometer (opt-in)
+    var lat: Double?        // the phone's position, 5 decimals (about 1 m), "Record position" (opt-in)
+    var lon: Double?
     var x: [[String]]?      // extra values as [group, label, value, groupKey, key], only written when they change
 
     init(_ s: BatterySnapshot, start: Date, extras: [Metric]?, odometer: Double?) {
@@ -65,6 +68,8 @@ struct RecordedSample: Codable {
         odo = odometer
         spd = s.speedKmh.map { ($0 * 10).rounded() / 10 }
         alt = s.altitudeM.map { ($0 * 10).rounded() / 10 }
+        lat = s.latitude.map { ($0 * 100_000).rounded() / 100_000 }
+        lon = s.longitude.map { ($0 * 100_000).rounded() / 100_000 }
         x = extras.map { $0.map { m in [m.group, m.label, m.value] + (m.key.map { [m.groupKey ?? "", $0] } ?? []) } }
     }
 
@@ -91,6 +96,8 @@ struct RecordedSample: Codable {
         s.odometerKm = odo ?? previous.odometerKm ?? meta.odometerKm
         s.speedKmh = spd
         s.altitudeM = alt
+        s.latitude = lat
+        s.longitude = lon
         s.extras = x.map { $0.compactMap { e in
             guard e.count >= 3 else { return nil }
             return Metric(group: e[0], label: e[1], value: e[2], groupKey: e.count >= 5 ? e[3] : nil, key: e.count >= 5 ? e[4] : nil)
@@ -215,8 +222,14 @@ final class RecordingStore {
     }
 
     /// A plain-text copy for sharing: the description on the first line, then one line per moment.
-    func exportURL(_ meta: RecordingMeta) -> URL? {
-        guard let data = rawData(meta.id) else { return nil }
+    /// Without `location` the positions are left out (the default when sharing).
+    func exportURL(_ meta: RecordingMeta, location: Bool = false) -> URL? {
+        guard var data = rawData(meta.id) else { return nil }
+        var meta = meta
+        if !location, meta.hasLocation == true {
+            data = Self.withoutLocation(data)
+            meta.hasLocation = nil
+        }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         var out = (try? encoder.encode(meta)) ?? Data()
@@ -224,6 +237,28 @@ final class RecordingStore {
         out.append(data)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(meta.id + ".jsonl")
         return (try? out.write(to: url, options: .atomic)) == nil ? nil : url
+    }
+}
+
+extension RecordingStore {
+    /// The recording's lines without `lat` and `lon`; everything else stays as written.
+    nonisolated static func withoutLocation(_ data: Data) -> Data {
+        let decoder = JSONDecoder()
+        let encoder = JSONEncoder()
+        var out = Data()
+        for line in data.split(separator: UInt8(ascii: "\n")) {
+            guard var sample = try? decoder.decode(RecordedSample.self, from: line) else { continue }
+            if sample.lat == nil, sample.lon == nil {
+                out.append(line)
+            } else {
+                sample.lat = nil
+                sample.lon = nil
+                guard let plain = try? encoder.encode(sample) else { continue }
+                out.append(plain)
+            }
+            out.append(UInt8(ascii: "\n"))
+        }
+        return out
     }
 }
 
@@ -327,6 +362,10 @@ final class Recorder {
         meta.socEnd = soc ?? meta.socEnd
         meta.cellCount = max(meta.cellCount, s.cellVoltages.count)
         if let delta = s.cellDeltaMV { meta.maxDeltaMV = max(meta.maxDeltaMV ?? 0, delta) }
+        if s.latitude != nil, meta.hasLocation != true {
+            meta.hasLocation = true
+            store.save(meta)
+        }
         // Same rule as drivenDistances(), so the list and the playback agree.
         if let v = s.speedKmh {
             if let last = lastMoment {

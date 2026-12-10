@@ -13,6 +13,7 @@
 	<array>
 		<string>external-accessory</string>
 		<string>bluetooth-central</string>
+		<string>location</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>The app connects to your OBD adapter via Bluetooth.</string>

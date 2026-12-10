@@ -145,6 +145,8 @@
     <string name="connection_disconnect">Koppla från</string>
     <string name="connection_keepawake">Håll skärmen på</string>
     <string name="connection_keepawake_info">Hindrar skärmen från att låsas medan appen är ansluten. Under en skanning är skärmen alltid på.</string>
+    <string name="connection_location">Spela in position</string>
+    <string name="connection_locationinfo">Sparar i dina inspelningar var du har kört, ungefär varannan sekund, så att en resa senare kan visas på en karta och jämföras med prognosen. Positionerna stannar på telefonen. När du delar en inspelning frågar appen om de ska följa med; utan är förvalt. Använder din plats bara medan en bil är ansluten.</string>
     <string name="connection_nominalcapacity">Användbar kapacitet</string>
     <string name="connection_nominalcapacity_info">Den här bilen rapporterar inte batterihälsan direkt. Välj batteriets användbara (netto) kapacitet som nytt; appen uppskattar batterihälsan utifrån den.</string>
     <string name="connection_port">Port</string>
@@ -205,6 +207,7 @@
     <string name="cp_stopreading">Stoppa avläsning</string>
     <string name="cp_tempspread">Skillnad i batteriet</string>
     <string name="cp_temperatures">Temperaturer</string>
+    <string name="cp_trip">Ankomst %1$s · %2$s kvar</string>
     <string name="cp_warmest">Varmaste givare</string>
     <string name="cp_warmestsensor">Varmaste givare · nr %1$s</string>
     <string name="cp_wifiadapter">Wi-Fi-adapter</string>
@@ -345,6 +348,10 @@
     <string name="rec_saved">Sparade</string>
     <string name="rec_saved_info">Inspelningar stannar på den här enheten. När du delar en inspelning går filen bara dit du väljer. Den innehåller fordonets VIN.</string>
     <string name="rec_selected">%1$s valda</string>
+    <string name="rec_sharelocationinfo">Den här inspelningen visar var du har kört. Utan position innehåller filen bara bilens värden.</string>
+    <string name="rec_sharelocationtitle">Dela med position?</string>
+    <string name="rec_sharewith">Med position</string>
+    <string name="rec_sharewithout">Utan position</string>
     <string name="rec_sincestart">Historik sedan anslutning</string>
     <string name="rec_socoverdistance">SoC över sträckan</string>
     <string name="rec_socovertime">SoC över tid</string>
@@ -481,7 +488,7 @@
     <string name="trip_arrival">Vid ankomst</string>
     <string name="trip_choose">Välj mål</string>
     <string name="trip_heightssource">Höjder: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Välj ett mål så uppskattar appen laddningen vid ankomst, utifrån rutten uppför och nedför och bilens förbrukning på de senaste resorna. Spannet blir smalare under färden, eftersom den uppmätta förbrukningen tar över. Så länge ett mål är valt använder appen din position. För rutten skickas din position och målet till Apple Kartor (iPhone) eller till OpenStreetMaps ruttserver valhalla1.openstreetmap.de (Android), och punkter längs rutten till api.open-meteo.com för deras höjd. Appen skickar inget annat. Du kan stänga av detta när som helst.</string>
+    <string name="trip_info">Välj ett mål så uppskattar appen laddningen vid ankomst, utifrån rutten uppför och nedför och bilens förbrukning på de senaste resorna. Spannet blir smalare under färden, eftersom den uppmätta förbrukningen tar över. Så länge ett mål är valt använder appen din position. För rutten skickas din position och målet till Apple Kartor (iPhone) eller till OpenStreetMaps ruttserver valhalla1.openstreetmap.de (Android), och punkter längs rutten till api.open-meteo.com för deras höjd. Appen skickar inget annat. Du kan stänga av detta när som helst. Prognosen fortsätter med skärmen avstängd eller en annan app i förgrunden.</string>
     <string name="trip_locationdenied">Platsåtkomst är av.</string>
     <string name="trip_noheights">Höjderna längs rutten kunde inte hämtas.</string>
     <string name="trip_nolocation">Din position är inte tillgänglig.</string>
@@ -491,6 +498,7 @@
     <string name="trip_offhint">Laddning vid ankomst, med backarna på rutten.</string>
     <string name="trip_other">Annat mål</string>
     <string name="trip_remove">Ta bort</string>
+    <string name="trip_rerouting">Ny rutt …</string>
     <string name="trip_routesource">Rutt: © OpenStreetMap-bidragsgivare, Valhalla</string>
     <string name="trip_routing">Beräknar rutten …</string>
     <string name="trip_search">Sök efter en plats</string>

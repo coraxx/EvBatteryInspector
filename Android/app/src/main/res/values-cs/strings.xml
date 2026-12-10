@@ -145,6 +145,8 @@
     <string name="connection_disconnect">Odpojit</string>
     <string name="connection_keepawake">Nechat displej zapnutý</string>
     <string name="connection_keepawake_info">Zabraňuje zamčení obrazovky, dokud je aplikace připojená. Během skenování zůstává displej vždy zapnutý.</string>
+    <string name="connection_location">Zaznamenávat polohu</string>
+    <string name="connection_locationinfo">Ukládá do záznamů, kudy jsi jel, zhruba každé dvě sekundy, aby šlo jízdu později ukázat na mapě a porovnat s prognózou. Polohy zůstávají v telefonu. Při sdílení záznamu se aplikace zeptá, zda je přiložit; výchozí je bez nich. Polohu používá jen, když je připojené auto.</string>
     <string name="connection_nominalcapacity">Využitelná kapacita</string>
     <string name="connection_nominalcapacity_info">Toto auto neuvádí stav baterie přímo. Zvolte využitelnou (čistou) kapacitu nové baterie; aplikace podle ní odhadne stav baterie.</string>
     <string name="connection_port">Port</string>
@@ -205,6 +207,7 @@
     <string name="cp_stopreading">Zastavit čtení</string>
     <string name="cp_tempspread">Rozdíl v baterii</string>
     <string name="cp_temperatures">Teploty</string>
+    <string name="cp_trip">Příjezd %1$s · zbývá %2$s</string>
     <string name="cp_warmest">Nejteplejší čidlo</string>
     <string name="cp_warmestsensor">Nejteplejší čidlo · č. %1$s</string>
     <string name="cp_wifiadapter">Adaptér Wi-Fi</string>
@@ -345,6 +348,10 @@
     <string name="rec_saved">Uložené</string>
     <string name="rec_saved_info">Záznamy zůstávají v tomto zařízení. Když záznam sdílíte, soubor jde jen tam, kam vyberete. Obsahuje VIN vozidla.</string>
     <string name="rec_selected">Vybráno: %1$s</string>
+    <string name="rec_sharelocationinfo">Tento záznam ukazuje, kudy jsi jel. Bez polohy obsahuje soubor jen hodnoty auta.</string>
+    <string name="rec_sharelocationtitle">Sdílet s polohou?</string>
+    <string name="rec_sharewith">S polohou</string>
+    <string name="rec_sharewithout">Bez polohy</string>
     <string name="rec_sincestart">Historie od připojení</string>
     <string name="rec_socoverdistance">SoC podle vzdálenosti</string>
     <string name="rec_socovertime">SoC v čase</string>
@@ -481,7 +488,7 @@
     <string name="trip_arrival">V cíli</string>
     <string name="trip_choose">Zvolit cíl</string>
     <string name="trip_heightssource">Výšky: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Zvol cíl a aplikace odhadne nabití v cíli podle stoupání a klesání trasy a spotřeby tvého auta na posledních jízdách. Během jízdy se rozpětí zužuje, protože přebírá naměřená spotřeba. Dokud je nastaven cíl, aplikace používá tvou polohu. Pro trasu se tvoje poloha a cíl posílají do Apple Map (iPhone) nebo na směrovací server OpenStreetMap valhalla1.openstreetmap.de (Android) a body trasy na api.open-meteo.com kvůli výškám. Nic jiného aplikace neposílá. Můžeš to kdykoli vypnout.</string>
+    <string name="trip_info">Zvol cíl a aplikace odhadne nabití v cíli podle stoupání a klesání trasy a spotřeby tvého auta na posledních jízdách. Během jízdy se rozpětí zužuje, protože přebírá naměřená spotřeba. Dokud je nastaven cíl, aplikace používá tvou polohu. Pro trasu se tvoje poloha a cíl posílají do Apple Map (iPhone) nebo na směrovací server OpenStreetMap valhalla1.openstreetmap.de (Android) a body trasy na api.open-meteo.com kvůli výškám. Nic jiného aplikace neposílá. Můžeš to kdykoli vypnout. Prognóza běží dál i se zhasnutým displejem nebo s jinou aplikací v popředí.</string>
     <string name="trip_locationdenied">Přístup k poloze je vypnutý.</string>
     <string name="trip_noheights">Výšky podél trasy se nepodařilo načíst.</string>
     <string name="trip_nolocation">Tvoje poloha není k dispozici.</string>
@@ -491,6 +498,7 @@
     <string name="trip_offhint">Nabití v cíli podle stoupání trasy.</string>
     <string name="trip_other">Jiný cíl</string>
     <string name="trip_remove">Odebrat</string>
+    <string name="trip_rerouting">Nová trasa …</string>
     <string name="trip_routesource">Trasa: © přispěvatelé OpenStreetMap, Valhalla</string>
     <string name="trip_routing">Počítá se trasa …</string>
     <string name="trip_search">Hledat místo</string>

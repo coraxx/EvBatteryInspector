@@ -19,6 +19,8 @@
     <!-- Keeps recording while the screen is off or another app is in front. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Only while a destination is set or "Record position" is on, both opt-in. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
@@ -58,7 +60,7 @@
         <service
             android:name=".app.SessionService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
+            android:foregroundServiceType="connectedDevice|location" />
 
         <!-- Android Auto: battery, cells and connection on the car screen. Point-of-interest is the
              category Google lists for charging apps (the old CHARGING category is deprecated). -->

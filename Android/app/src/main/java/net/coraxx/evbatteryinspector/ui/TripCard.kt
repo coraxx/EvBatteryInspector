@@ -164,6 +164,13 @@ private fun Ready(trip: TripPlanner, choose: () -> Unit) {
                 modifier = Modifier.padding(bottom = 6.dp))
         }
     }
+    if (trip.rerouting) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp, color = Theme.secondary)
+            Spacer(Modifier.width(8.dp))
+            Text(L.tripRerouting, color = Theme.secondary)
+        }
+    }
     if (r != null && r.soc < 0) Text(L.tripNotEnough, color = Theme.hot)
     val (up, down) = RouteProfile.climb(trip.heights)
     Text("${fmt(max(trip.totalKm - trip.drivenKm, 0.0), 0, "km")} · ${minutesText(trip.minutes)} · ↑ ${fmt(up, 0, "m")} ↓ ${fmt(down, 0, "m")}",

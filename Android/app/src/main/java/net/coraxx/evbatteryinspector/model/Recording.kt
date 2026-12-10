@@ -40,6 +40,8 @@ data class RecordingMeta(
     var chargedKWh: Double? = null,
     /** Stretches the user marked as a charge (charge mode). */
     var chargeMarks: List<ChargeMark>? = null,
+    /** Holds positions ("Record position"); asked about before sharing. */
+    var hasLocation: Boolean? = null,
 ) {
     val durationSeconds: Double get() = (end - start) / 1000.0
 
@@ -54,6 +56,7 @@ data class RecordingMeta(
                 marks.forEach { a.put(JSONObject().put("start", it.start).putOpt("end", it.end).putOpt("kind", it.kind).putOpt("place", it.place)) }
             }
         })
+        .putOpt("hasLocation", hasLocation)
 
     companion object {
         fun fromJson(o: JSONObject): RecordingMeta? = try {
@@ -69,6 +72,7 @@ data class RecordingMeta(
                 chargeMarks = o.optJSONArray("chargeMarks")?.let { a ->
                     (0 until a.length()).map { i -> a.getJSONObject(i).let { ChargeMark(it.getDouble("start"), it.double("end"), it.string("kind"), it.string("place")) } }
                 },
+                hasLocation = if (o.optBoolean("hasLocation", false)) true else null,
             )
         } catch (_: Exception) {
             null
@@ -93,10 +97,31 @@ object RecordedSample {
             .putOpt("tmin", r(s.reportedTempMin)).putOpt("tmax", r(s.reportedTempMax))
             .putOpt("odo", odometer).putOpt("spd", s.speedKmh?.let { (it * 10).roundToLong() / 10.0 })
             .putOpt("alt", s.altitudeM?.let { roundHalfAway(it, 10.0) })
+            // The phone's position, 5 decimals (about 1 m), "Record position" (opt-in).
+            .putOpt("lat", s.latitude?.let { roundHalfAway(it, 100_000.0) })
+            .putOpt("lon", s.longitude?.let { roundHalfAway(it, 100_000.0) })
         if (extras != null) {
             o.put("x", JSONArray().also { a -> extras.forEach { m -> a.put(JSONArray(listOf(m.group, m.label, m.value) + (m.key?.let { listOf(m.groupKey ?: "", it) } ?: emptyList()))) } })
         }
         return o.toString()
+    }
+
+    /** The recording's lines without `lat` and `lon`; everything else stays as written. */
+    fun withoutLocation(data: ByteArray): ByteArray {
+        val out = StringBuilder()
+        for (line in String(data, Charsets.UTF_8).split('\n')) {
+            if (line.isBlank()) continue
+            val o = try { JSONObject(line) } catch (_: Exception) { continue }
+            if (o.has("lat") || o.has("lon")) {
+                o.remove("lat")
+                o.remove("lon")
+                out.append(o.toString())
+            } else {
+                out.append(line)
+            }
+            out.append('\n')
+        }
+        return out.toString().toByteArray(Charsets.UTF_8)
     }
 
     /** Rebuilds the full picture; extras carry over from the moment before. */
@@ -117,6 +142,8 @@ object RecordedSample {
             odometerKm = o.double("odo") ?: previous.odometerKm ?: meta.odometerKm,
             speedKmh = o.double("spd"),
             altitudeM = o.double("alt"),
+            latitude = o.double("lat"),
+            longitude = o.double("lon"),
             extras = o.optJSONArray("x")?.let { x ->
                 (0 until x.length()).mapNotNull { i ->
                     val a = x.getJSONArray(i).strings()
@@ -245,12 +272,20 @@ class RecordingStore(base: File) {
         return result
     }
 
-    /** A plain-text copy for sharing: the description on the first line, then one line per moment. */
-    fun exportFile(meta: RecordingMeta, cache: File): File? {
-        val data = rawData(meta.id) ?: return null
+    /**
+     * A plain-text copy for sharing: the description on the first line, then one line per moment.
+     * Without [location] the positions are left out (the default when sharing).
+     */
+    fun exportFile(meta: RecordingMeta, cache: File, location: Boolean = false): File? {
+        var data = rawData(meta.id) ?: return null
+        var shared = meta
+        if (!location && meta.hasLocation == true) {
+            data = RecordedSample.withoutLocation(data)
+            shared = meta.copy(hasLocation = null)
+        }
         val file = File(cache, meta.id + ".jsonl")
         return try {
-            file.writeBytes(meta.toJson().toString().toByteArray() + "\n".toByteArray() + data)
+            file.writeBytes(shared.toJson().toString().toByteArray() + "\n".toByteArray() + data)
             file
         } catch (_: Exception) {
             null
@@ -384,6 +419,10 @@ class Recorder(private val store: RecordingStore, info: ProfileInfo, demo: Boole
         meta.socEnd = soc ?: meta.socEnd
         meta.cellCount = max(meta.cellCount, s.cellVoltages.size)
         s.cellDeltaMV?.let { meta.maxDeltaMV = max(meta.maxDeltaMV ?: 0.0, it) }
+        if (s.latitude != null && meta.hasLocation != true) {
+            meta.hasLocation = true
+            store.save(meta)
+        }
         // Same rule as drivenDistances(), so the list and the playback agree.
         val v = s.speedKmh
         if (v != null) {

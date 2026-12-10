@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import net.coraxx.evbatteryinspector.app.AppModel
 import net.coraxx.evbatteryinspector.app.Phase
+import net.coraxx.evbatteryinspector.app.TripPlanner
 import net.coraxx.evbatteryinspector.i18n.L
 import net.coraxx.evbatteryinspector.model.BatterySnapshot
 import net.coraxx.evbatteryinspector.model.ChargeSession
@@ -89,6 +90,7 @@ class CarScreens(private val model: AppModel, private val debug: Boolean) {
 
         val rows = mutableListOf<RowSpec>()
         model.notice?.let { rows += RowSpec("notice", Icons.Filled.Warning, CarPalette.yellow, it, L.statusStale) }
+        tripRow()?.let { rows += it }
         s.packVoltage?.let { rows += RowSpec("volt", Icons.Filled.Bolt, CarPalette.blue, fmt(it, 1, "V"), L.valuePackVoltage) }
         s.current?.let {
             rows += RowSpec("amp", Icons.Filled.SwapHoriz, CarPalette.teal, fmt(abs(it), 1, "A"),
@@ -111,6 +113,17 @@ class CarScreens(private val model: AppModel, private val debug: Boolean) {
         val blocks = mutableListOf<Block>(Block.Cards(null, cards))
         if (rows.isNotEmpty()) blocks += Block.Rows(L.cpPack, rows)
         return blocks
+    }
+
+    /** "≈ 18 %, arrival at …, 62 km to go" while a destination is set (arrival forecast). */
+    private fun tripRow(): RowSpec? {
+        val trip = model.trip
+        val r = trip.result
+        val name = trip.destination
+        if (trip.state != TripPlanner.State.Ready || r == null || name == null) return null
+        val short = r.soc < 0
+        return RowSpec("trip", Icons.Filled.Flag, if (short) CarPalette.red else CarPalette.green,
+            if (short) "< 0 %" else "≈ " + fmt(r.soc, 0, "%"), L.cpTrip(name, fmt(trip.remainingKm, 0, "km")))
     }
 
     private fun powerLabel(kW: Double?): String = when {

@@ -5,9 +5,10 @@ import Observation
 
 /// "Arrival forecast" (opt-in): the user picks a destination, Apple's route and the heights along
 /// it from Open-Meteo give a plan, and the charge on arrival is worked out from it while driving.
-/// The location is only used while a destination is set. What is sent where is listed in
-/// PRIVACY.md: the search text and the route request go to Apple, the route's points to
-/// api.open-meteo.com for their heights.
+/// The location is only used while a destination is set (also in the background, with iOS's blue
+/// indicator) or while "Record position" records a drive. When the car leaves the route, a new one
+/// is worked out from where it is. What is sent where is listed in PRIVACY.md: the search text and
+/// the route request go to Apple, the route's points to api.open-meteo.com for their heights.
 @MainActor
 @Observable
 final class TripPlanner {
@@ -35,8 +36,13 @@ final class TripPlanner {
     private(set) var minutes: Double = 0
     private(set) var drivenKm: Double = 0
     private(set) var result: ArrivalForecast.Result?
+    /// A new route is being worked out after the car left the old one.
+    private(set) var rerouting = false
     var climb: (up: Double, down: Double) { RouteProfile.climb(heights) }
     var totalKm: Double { km.last ?? 0 }
+    var remainingKm: Double { max(totalKm - drivenKm, 0) }
+    /// The last position, for recordings with "Record position" on.
+    var lastFix: CLLocation? { location.last }
 
     @ObservationIgnored private let location = LocationReader()
     @ObservationIgnored private var plan: ArrivalForecast.Plan?
@@ -44,42 +50,51 @@ final class TripPlanner {
     @ObservationIgnored private var startEnergy: Double?
     @ObservationIgnored private var lastPosition: CLLocation?
     @ObservationIgnored private var routeTask: Task<Void, Never>?
+    @ObservationIgnored private var target: (item: MKMapItem, history: [ArrivalForecast.PastDrive], massKg: Double)?
+    @ObservationIgnored private var offRoute = 0
+    @ObservationIgnored private var lastReroute = Date.distantPast
+    /// Positions wanted for a recording, with or without a destination.
+    @ObservationIgnored private var keep = false
 
     init() {
-        location.onAccessChange = { [weak self] in self?.access = LocationReader.access }
+        location.onAccessChange = { [weak self] in
+            self?.access = LocationReader.access
+            self?.updateLocation()
+        }
         location.onLocation = { [weak self] in self?.moved(to: $0) }
     }
 
-    func refreshAccess() { access = LocationReader.access }
+    func refreshAccess() {
+        access = LocationReader.access
+        updateLocation()
+    }
+
+    func requestAccess() { location.requestAccess() }
+
+    /// Keeps the location running for a recording ("Record position"), also without a destination.
+    func keepPosition(_ on: Bool) {
+        guard on != keep else { return }
+        keep = on
+        updateLocation()
+    }
+
+    private func updateLocation() {
+        if state == .ready || keep { location.start() } else { location.stop() }
+    }
 
     /// Works out the route to a place found by the search, from where the phone is now.
     func go(to item: MKMapItem, name: String, history: [ArrivalForecast.PastDrive], massKg: Double) {
         routeTask?.cancel()
         clear()
         destination = name
+        target = (item, history, massKg)
         state = .routing
         routeTask = Task { [weak self] in
             guard let self else { return }
             do {
                 let here = try await location.current()
-                let route = try await AppleRoute.find(from: here.coordinate, to: item)
-                var total = 0.0
-                for (a, b) in zip(route.line, route.line.dropFirst()) { total += RouteProfile.distanceM(a, b) }
-                let r = RouteProfile.resample(route.line, speeds: nil, defaultSpeedKmh: route.speedKmh,
-                                              spacingM: RouteProfile.spacingM(totalM: total))
-                let raw = try await Elevation.heights(r.points)
-                try Task.checkCancellation()
-                let heights = RouteProfile.smooth(raw)
-                let extra = ArrivalForecast.calibration(history, massKg: massKg)
-                plan = ArrivalForecast.plan(RouteProfile.segments(km: r.km, heights: heights, speeds: r.speeds),
-                                            massKg: massKg, extra: extra)
-                points = r.points
-                km = r.km
-                self.heights = heights
-                minutes = route.seconds / 60
-                drivenKm = 0
-                state = .ready
-                location.start()
+                try await route(from: here.coordinate)
+                updateLocation()
             } catch is CancellationError {
                 return
             } catch {
@@ -88,11 +103,55 @@ final class TripPlanner {
         }
     }
 
+    /// Apple's route from a point to the destination, its heights and the plan; the forecast starts
+    /// again from the charge at the next reading.
+    private func route(from start: CLLocationCoordinate2D) async throws {
+        guard let target else { throw CancellationError() }
+        let route = try await AppleRoute.find(from: start, to: target.item)
+        var total = 0.0
+        for (a, b) in zip(route.line, route.line.dropFirst()) { total += RouteProfile.distanceM(a, b) }
+        let r = RouteProfile.resample(route.line, speeds: nil, defaultSpeedKmh: route.speedKmh,
+                                      spacingM: RouteProfile.spacingM(totalM: total))
+        let raw = try await Elevation.heights(r.points)
+        try Task.checkCancellation()
+        let heights = RouteProfile.smooth(raw)
+        let extra = ArrivalForecast.calibration(target.history, massKg: target.massKg)
+        plan = ArrivalForecast.plan(RouteProfile.segments(km: r.km, heights: heights, speeds: r.speeds),
+                                    massKg: target.massKg, extra: extra)
+        points = r.points
+        km = r.km
+        self.heights = heights
+        minutes = route.seconds / 60
+        drivenKm = 0
+        startSoc = nil
+        startEnergy = nil
+        result = nil
+        offRoute = 0
+        state = .ready
+    }
+
+    /// The car left the route: a new one from here, at most once a minute. The old one stays on
+    /// screen until the new one is there, and stays if there is none.
+    private func reroute(from position: CLLocation) {
+        guard !rerouting, Date().timeIntervalSince(lastReroute) > 60 else { return }
+        rerouting = true
+        lastReroute = Date()
+        routeTask = Task { [weak self] in
+            guard let self else { return }
+            try? await route(from: position.coordinate)
+            rerouting = false
+        }
+    }
+
     /// Drops the destination and stops the location.
     func clear() {
         routeTask?.cancel()
         routeTask = nil
-        location.stop()
+        location.cancelWaiting()
+        target = nil
+        rerouting = false
+        offRoute = 0
+        lastReroute = .distantPast
         state = .none
         destination = nil
         points = []
@@ -103,6 +162,7 @@ final class TripPlanner {
         startSoc = nil
         startEnergy = nil
         drivenKm = 0
+        updateLocation()
     }
 
     /// A new reading from the car: the forecast follows the charge and the energy used since the
@@ -128,10 +188,15 @@ final class TripPlanner {
                                        points: points, km: km)
         // Never backwards by more than a little: a wrong fix near a hairpin must not undo the drive.
         if at.offM < 300, at.km > drivenKm - 0.3 { drivenKm = max(drivenKm, at.km) }
+        // Three fixes in a row more than 150 m away: the car took another way.
+        offRoute = at.offM > ArrivalForecast.offRouteM ? offRoute + 1 : 0
+        if offRoute >= 3, remainingKm > 0.5 { reroute(from: position) }
     }
 }
 
-/// The phone's position, only while a destination is set. iOS asks once ("while using the app").
+/// The phone's position, only while a destination is set or a drive records it. iOS asks once
+/// ("while using the app"); started in the foreground, it goes on in the background with the blue
+/// indicator, so the forecast follows the drive with the screen off.
 @MainActor
 final class LocationReader: NSObject, CLLocationManagerDelegate {
     enum Access { case notAsked, allowed, denied }
@@ -147,6 +212,9 @@ final class LocationReader: NSObject, CLLocationManagerDelegate {
     var onLocation: ((CLLocation) -> Void)?
     var onAccessChange: (() -> Void)?
     private let manager = CLLocationManager()
+    private var running = false
+    /// The last good fix while running.
+    private(set) var last: CLLocation?
     private var waiting: [CheckedContinuation<CLLocation, Error>] = []
 
     struct NoLocation: LocalizedError {
@@ -158,16 +226,32 @@ final class LocationReader: NSObject, CLLocationManagerDelegate {
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
         manager.distanceFilter = 25
+        manager.activityType = .automotiveNavigation
+        manager.pausesLocationUpdatesAutomatically = false
     }
 
     func requestAccess() {
         if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
     }
 
-    func start() { manager.startUpdatingLocation() }
+    func start() {
+        guard !running, LocationReader.access == .allowed else { return }
+        running = true
+        manager.allowsBackgroundLocationUpdates = true
+        manager.showsBackgroundLocationIndicator = true
+        manager.startUpdatingLocation()
+    }
 
     func stop() {
+        guard running else { return }
+        running = false
+        last = nil
         manager.stopUpdatingLocation()
+        manager.allowsBackgroundLocationUpdates = false
+    }
+
+    /// Ends a wait for the position (the destination was dropped).
+    func cancelWaiting() {
         for c in waiting { c.resume(throwing: CancellationError()) }
         waiting = []
     }
@@ -200,6 +284,8 @@ final class LocationReader: NSObject, CLLocationManagerDelegate {
         MainActor.assumeIsolated {
             for c in waiting { c.resume(returning: last) }
             waiting = []
+            guard running else { return }
+            if last.horizontalAccuracy >= 0, last.horizontalAccuracy < 100 { self.last = last }
             onLocation?(last)
         }
     }

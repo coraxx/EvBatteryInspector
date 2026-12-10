@@ -145,6 +145,8 @@
     <string name="connection_disconnect">Trennen</string>
     <string name="connection_keepawake">Bildschirm anlassen</string>
     <string name="connection_keepawake_info">Verhindert die automatische Sperre, solange die App verbunden ist. Bei einem Scan bleibt der Bildschirm immer an.</string>
+    <string name="connection_location">Standort aufzeichnen</string>
+    <string name="connection_locationinfo">Speichert in deinen Aufnahmen, wo du gefahren bist, etwa alle zwei Sekunden, damit eine Fahrt später auf einer Karte und im Vergleich mit der Prognose gezeigt werden kann. Die Positionen bleiben auf dem Handy. Wenn du eine Aufnahme teilst, fragt die App, ob sie mitgehen; ohne ist voreingestellt. Nutzt deinen Standort nur, solange ein Auto verbunden ist.</string>
     <string name="connection_nominalcapacity">Nutzbare Kapazität</string>
     <string name="connection_nominalcapacity_info">Dieses Auto meldet seinen Gesundheitszustand nicht direkt. Wähle die nutzbare (Netto-)Kapazität deiner Batterie im Neuzustand; die App schätzt daraus den Gesundheitszustand.</string>
     <string name="connection_port">Port</string>
@@ -205,6 +207,7 @@
     <string name="cp_stopreading">Abfrage stoppen</string>
     <string name="cp_tempspread">Unterschied im Akku</string>
     <string name="cp_temperatures">Temperaturen</string>
+    <string name="cp_trip">Ankunft %1$s · noch %2$s</string>
     <string name="cp_warmest">Wärmster Fühler</string>
     <string name="cp_warmestsensor">Wärmster Fühler · Nr. %1$s</string>
     <string name="cp_wifiadapter">WLAN-Adapter</string>
@@ -345,6 +348,10 @@
     <string name="rec_saved">Gespeichert</string>
     <string name="rec_saved_info">Aufnahmen bleiben auf diesem Gerät. Beim Teilen geht die Datei nur dorthin, wo du sie hinschickst. Sie enthält die Fahrgestellnummer.</string>
     <string name="rec_selected">%1$s ausgewählt</string>
+    <string name="rec_sharelocationinfo">Diese Aufnahme zeigt, wo du gefahren bist. Ohne Standort enthält die Datei nur die Werte des Autos.</string>
+    <string name="rec_sharelocationtitle">Mit Standort teilen?</string>
+    <string name="rec_sharewith">Mit Standort</string>
+    <string name="rec_sharewithout">Ohne Standort</string>
     <string name="rec_sincestart">Verlauf seit Verbindungsstart</string>
     <string name="rec_socoverdistance">SoC über Strecke</string>
     <string name="rec_socovertime">SoC über Zeit</string>
@@ -481,7 +488,7 @@
     <string name="trip_arrival">Bei Ankunft</string>
     <string name="trip_choose">Ziel wählen</string>
     <string name="trip_heightssource">Höhen: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Wähle ein Ziel, und die App schätzt den Ladestand bei Ankunft: aus den Steigungen und Gefällen der Route und dem Verbrauch deines Autos auf den letzten Fahrten. Unterwegs wird die Spanne schmaler, weil der gemessene Verbrauch übernimmt. Solange ein Ziel gesetzt ist, nutzt die App deinen Standort. Für die Route gehen dein Standort und das Ziel an Apple Karten (iPhone) bzw. an den OpenStreetMap-Routingserver valhalla1.openstreetmap.de (Android), Punkte entlang der Route an api.open-meteo.com für ihre Höhen. Sonst sendet die App nichts. Du kannst das jederzeit wieder ausschalten.</string>
+    <string name="trip_info">Wähle ein Ziel, und die App schätzt den Ladestand bei Ankunft: aus den Steigungen und Gefällen der Route und dem Verbrauch deines Autos auf den letzten Fahrten. Unterwegs wird die Spanne schmaler, weil der gemessene Verbrauch übernimmt. Solange ein Ziel gesetzt ist, nutzt die App deinen Standort. Für die Route gehen dein Standort und das Ziel an Apple Karten (iPhone) bzw. an den OpenStreetMap-Routingserver valhalla1.openstreetmap.de (Android), Punkte entlang der Route an api.open-meteo.com für ihre Höhen. Sonst sendet die App nichts. Du kannst das jederzeit wieder ausschalten. Die Prognose läuft auch bei ausgeschaltetem Bildschirm oder mit einer anderen App im Vordergrund weiter.</string>
     <string name="trip_locationdenied">Standortzugriff ist aus.</string>
     <string name="trip_noheights">Die Höhen entlang der Route konnten nicht geladen werden.</string>
     <string name="trip_nolocation">Dein Standort ist nicht verfügbar.</string>
@@ -491,6 +498,7 @@
     <string name="trip_offhint">Ladestand bei Ankunft, mit den Steigungen der Route.</string>
     <string name="trip_other">Anderes Ziel</string>
     <string name="trip_remove">Entfernen</string>
+    <string name="trip_rerouting">Neue Route …</string>
     <string name="trip_routesource">Route: © OpenStreetMap-Mitwirkende, Valhalla</string>
     <string name="trip_routing">Route wird berechnet …</string>
     <string name="trip_search">Ort suchen</string>

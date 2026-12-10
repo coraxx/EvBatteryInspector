@@ -84,7 +84,16 @@ final class AppModel {
     var recordAltitude: Bool = UserDefaults.standard.bool(forKey: "recordAltitude") {
         didSet {
             UserDefaults.standard.set(recordAltitude, forKey: "recordAltitude")
-            updateAltimeter()
+            updateSensors()
+        }
+    }
+    /// Opt-in: recordings keep the phone's position while connected to a real car, for a map of
+    /// the drive. Shared without it unless the user picks otherwise. Asks for location access.
+    var recordLocation: Bool = UserDefaults.standard.bool(forKey: "recordLocation") {
+        didSet {
+            UserDefaults.standard.set(recordLocation, forKey: "recordLocation")
+            if recordLocation { trip.requestAccess() }
+            updateSensors()
         }
     }
     /// Barometer access as iOS reports it; refreshed after the user answers and when the app comes back.
@@ -215,8 +224,10 @@ final class AppModel {
     }
 
     /// Runs the barometer while a real car session records with "Record altitude" on, and once
-    /// to let iOS ask for access when the user has just turned it on.
-    private func updateAltimeter() {
+    /// to let iOS ask for access when the user has just turned it on; and the location while it
+    /// records with "Record position" on.
+    private func updateSensors() {
+        trip.keepPosition(recordLocation && sessionActive && !isDemo)
         let recording = recordAltitude && sessionActive && !isDemo
         if recording || (recordAltitude && altitudeAccess == .notAsked) {
             altimeter.onAccessChange = { [weak self] in self?.refreshAltitudeAccess() }
@@ -230,7 +241,7 @@ final class AppModel {
         let access = Altimeter.access
         guard access != altitudeAccess else { return }
         altitudeAccess = access
-        updateAltimeter()
+        updateSensors()
     }
 
     /// Metres above the start of the session, nil while "Record altitude" is off. The demo has
@@ -308,7 +319,7 @@ final class AppModel {
         sessionProfile = info
         sessionActive = true
         demoAltitudeStart = Date()
-        updateAltimeter()
+        updateSensors()
         updateIdleTimer()
 
         pollTask = Task { [weak self] in
@@ -330,7 +341,7 @@ final class AppModel {
         scanRunning = false
         sessionActive = false
         trip.clear()
-        updateAltimeter()
+        updateSensors()
         updateIdleTimer()
         try? logHandle?.close()
         logHandle = nil
@@ -368,6 +379,10 @@ final class AppModel {
                     }
                     var next = try await profile.poll(client, previous: snapshot ?? BatterySnapshot(), cycle: cycle)
                     next.altitudeM = currentAltitude()
+                    if recordLocation, !isDemo, let fix = trip.lastFix, -fix.timestamp.timeIntervalSinceNow < 30 {
+                        next.latitude = fix.coordinate.latitude
+                        next.longitude = fix.coordinate.longitude
+                    }
                     snapshot = next
                     recorder?.append(next)
                     summary.add(next)
@@ -421,7 +436,7 @@ final class AppModel {
             client.transport.close()
             sessionActive = false
             trip.clear()
-            updateAltimeter()
+            updateSensors()
             updateIdleTimer()
             phase = .failed(error.localizedDescription)
         }

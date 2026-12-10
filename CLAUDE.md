@@ -25,7 +25,9 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
   identifying requests; keep that, and never add device data to a report. And the arrival
   forecast (`TripPlanner.swift` / `.kt`, opt-in): search, position and destination to Apple
   (iOS) or valhalla1.openstreetmap.de (Android), route points to api.open-meteo.com, once per
-  destination; the location only while a destination is set.
+  destination and again after leaving the route; the location only while a destination is set
+  (also in the background) or "Record position" (opt-in) records a drive. Recordings with positions
+  are shared without them unless the user picks otherwise (`exportURL` / `exportFile`).
 - **No personal data in the repository.** Logs under `Logs/` must go through
   `Tools/anonymize-logs.py` first (masks the last 6 characters of every VIN). Never commit full
   VINs, names, locations, Bluetooth addresses or Bluetooth captures (`.pklg`). Raw logs live outside
@@ -53,6 +55,8 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
   and their distance, acceleration and climb with `drive-expected.txt` (`Recording.swift` / `.kt`).
   The arrival forecast for the made-up route `Tools/replay/forecast/route-fixture.json`, with every
   vehicle file's `massKg`, is compared with `forecast-expected.txt` (`ArrivalForecast.swift` / `.kt`).
+  The positions in the made-up recording `Tools/replay/location/positions.jsonl`, and sharing it
+  without them, are compared with `location-expected.txt` (`Recording.swift` / `.kt`).
 - The vehicle badges at the top of `README.md` count the vehicle files by status; after adding a
   file or changing a status run `python3 Tools/readme-badges.py` (the replay check fails otherwise).
 - `cd Android && ./gradlew testDebugUnitTest` checks that Android reads the same logs exactly like

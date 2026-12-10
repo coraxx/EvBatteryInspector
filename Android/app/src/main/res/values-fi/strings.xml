@@ -145,6 +145,8 @@
     <string name="connection_disconnect">Katkaise yhteys</string>
     <string name="connection_keepawake">Pidä näyttö päällä</string>
     <string name="connection_keepawake_info">Estää näytön lukittumisen, kun sovellus on yhdistetty. Skannauksen aikana näyttö pysyy aina päällä.</string>
+    <string name="connection_location">Tallenna sijainti</string>
+    <string name="connection_locationinfo">Tallentaa tallenteisiisi, missä ajoit, noin kahden sekunnin välein, jotta ajon voi myöhemmin näyttää kartalla ja verrata ennusteeseen. Sijainnit pysyvät puhelimessa. Kun jaat tallenteen, sovellus kysyy, otetaanko ne mukaan; oletuksena ilman. Käyttää sijaintiasi vain, kun auto on yhdistetty.</string>
     <string name="connection_nominalcapacity">Käytettävä kapasiteetti</string>
     <string name="connection_nominalcapacity_info">Tämä auto ei ilmoita akun kuntoa suoraan. Valitse akun käytettävä (netto) kapasiteetti uutena; sovellus arvioi akun kunnon sen perusteella.</string>
     <string name="connection_port">Portti</string>
@@ -205,6 +207,7 @@
     <string name="cp_stopreading">Lopeta luku</string>
     <string name="cp_tempspread">Ero akussa</string>
     <string name="cp_temperatures">Lämpötilat</string>
+    <string name="cp_trip">Perillä %1$s · %2$s jäljellä</string>
     <string name="cp_warmest">Lämpimin anturi</string>
     <string name="cp_warmestsensor">Lämpimin anturi · nro %1$s</string>
     <string name="cp_wifiadapter">Wi-Fi-adapteri</string>
@@ -345,6 +348,10 @@
     <string name="rec_saved">Tallennetut</string>
     <string name="rec_saved_info">Tallenteet pysyvät tässä laitteessa. Kun jaat tallenteen, tiedosto menee vain valitsemaasi paikkaan. Se sisältää auton valmistenumeron (VIN).</string>
     <string name="rec_selected">%1$s valittu</string>
+    <string name="rec_sharelocationinfo">Tämä tallenne näyttää, missä ajoit. Ilman sijaintia tiedosto sisältää vain auton arvot.</string>
+    <string name="rec_sharelocationtitle">Jaetaanko sijainnin kanssa?</string>
+    <string name="rec_sharewith">Sijainnin kanssa</string>
+    <string name="rec_sharewithout">Ilman sijaintia</string>
     <string name="rec_sincestart">Historia yhdistämisestä lähtien</string>
     <string name="rec_socoverdistance">SoC matkan mukaan</string>
     <string name="rec_socovertime">SoC ajan mukaan</string>
@@ -481,7 +488,7 @@
     <string name="trip_arrival">Perillä</string>
     <string name="trip_choose">Valitse määränpää</string>
     <string name="trip_heightssource">Korkeudet: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Valitse määränpää, niin sovellus arvioi varauksen perillä reitin nousujen ja laskujen sekä autosi viimeisten ajojen kulutuksen perusteella. Vaihteluväli kapenee ajon aikana, kun mitattu kulutus ottaa vallan. Kun määränpää on asetettu, sovellus käyttää sijaintiasi. Reittiä varten sijaintisi ja määränpää lähetetään Apple Karttoihin (iPhone) tai OpenStreetMapin reitityspalvelimelle valhalla1.openstreetmap.de (Android), ja reitin pisteitä osoitteeseen api.open-meteo.com niiden korkeutta varten. Sovellus ei lähetä mitään muuta. Voit poistaa tämän käytöstä milloin tahansa.</string>
+    <string name="trip_info">Valitse määränpää, niin sovellus arvioi varauksen perillä reitin nousujen ja laskujen sekä autosi viimeisten ajojen kulutuksen perusteella. Vaihteluväli kapenee ajon aikana, kun mitattu kulutus ottaa vallan. Kun määränpää on asetettu, sovellus käyttää sijaintiasi. Reittiä varten sijaintisi ja määränpää lähetetään Apple Karttoihin (iPhone) tai OpenStreetMapin reitityspalvelimelle valhalla1.openstreetmap.de (Android), ja reitin pisteitä osoitteeseen api.open-meteo.com niiden korkeutta varten. Sovellus ei lähetä mitään muuta. Voit poistaa tämän käytöstä milloin tahansa. Ennuste jatkuu myös näytön ollessa pois päältä tai toisen sovelluksen ollessa edessä.</string>
     <string name="trip_locationdenied">Sijainnin käyttö on pois päältä.</string>
     <string name="trip_noheights">Reitin korkeuksia ei voitu ladata.</string>
     <string name="trip_nolocation">Sijaintisi ei ole käytettävissä.</string>
@@ -491,6 +498,7 @@
     <string name="trip_offhint">Varaus perillä reitin nousujen mukaan.</string>
     <string name="trip_other">Toinen määränpää</string>
     <string name="trip_remove">Poista</string>
+    <string name="trip_rerouting">Uusi reitti …</string>
     <string name="trip_routesource">Reitti: © OpenStreetMap-tekijät, Valhalla</string>
     <string name="trip_routing">Lasketaan reittiä …</string>
     <string name="trip_search">Hae paikkaa</string>
