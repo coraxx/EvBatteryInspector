@@ -234,6 +234,10 @@ final class AppModel {
     private func currentAltitude() -> Double? {
         guard recordAltitude else { return nil }
         if isDemo {
+            // The pretend car's hills follow the distance it drove, so it stays level while charging.
+            if let d = (client?.transport as? SimulatedTransport)?.metres {
+                return 25 * sin(d / 300) + 5 * sin(d / 80)
+            }
             let t = Date().timeIntervalSince(demoAltitudeStart)
             return 25 * sin(t / 40) + 5 * sin(t / 11)
         }
@@ -836,6 +840,7 @@ final class AppModel {
         guard isConnected, chargeModeSince == nil, !profileInfo.adapterOnly else { return }
         let now = Date()
         chargeModeSince = now
+        (client?.transport as? SimulatedTransport)?.plugged = true
         targetNotified = false
         alarmNotified = false
         belowAlarmSince = nil
@@ -851,6 +856,7 @@ final class AppModel {
         guard chargeModeSince != nil else { return }
         let now = Date()
         chargeModeSince = nil
+        (client?.transport as? SimulatedTransport)?.plugged = false
         if !chargeMarks.isEmpty { chargeMarks[chargeMarks.count - 1].end = now.timeIntervalSince1970 }
         recorder?.endChargeMark(now)
         log("# Charge mode \(reason)")

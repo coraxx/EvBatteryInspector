@@ -125,8 +125,70 @@ final class SimulatedTransport: OBDTransport {
     // MARK: - Pretend battery
 
     private var elapsed: Double { Date().timeIntervalSince(started) }
-    private var soc: Double { min(99, 61.5 + elapsed * 0.01) }
-    private var amps: Double { -62 + sin(elapsed / 4) * 3 }      // negative = charging
+    private var soc: Double { socNow }
+    /// Battery current in A, negative = charging.
+    private var amps: Double { powerKW * 1000 / Self.packVolts }
+
+    // MARK: - Pretend drive and charge
+
+    /// The pretend car drives for 3 minutes, then charges for 4, and so on, so that recordings
+    /// show both. While the app is in charge mode it stays plugged in. Charging runs six times
+    /// faster than real, so that the charge target and the power alert can be tried in minutes.
+    static let driveSeconds = 180.0
+    static let chargeSeconds = 240.0
+    static let chargeSpeedup = 6.0
+    static let capacityKWh = 35.4
+    static let packVolts = 340.0
+
+    /// Set by the app while it is in charge mode; unplugging starts a drive.
+    var plugged = false {
+        didSet { if oldValue, !plugged { cycleStart = Date() } }
+    }
+    /// Metres driven so far; the demo's altitude profile follows it.
+    private(set) var metres = 0.0
+    private var cycleStart = Date()
+    private var lastStep = Date()
+    private var socNow = 61.5
+
+    private var phase: Double {
+        Date().timeIntervalSince(cycleStart).truncatingRemainder(dividingBy: Self.driveSeconds + Self.chargeSeconds)
+    }
+    private var charging: Bool { plugged || phase >= Self.driveSeconds }
+
+    /// Speed in km/h: town driving, a stop every minute.
+    private var speed: Double {
+        guard !charging else { return 0 }
+        let s = sin(.pi * phase.truncatingRemainder(dividingBy: 60) / 60)
+        return 50 * s * s
+    }
+
+    /// Acceleration in m/s², the change of `speed`.
+    private var acceleration: Double {
+        guard !charging else { return 0 }
+        return 50 * sin(2 * .pi * phase.truncatingRemainder(dividingBy: 60) / 60) * .pi / 60 / 3.6
+    }
+
+    /// Power in kW, positive = drawn from the battery. Charging follows a DC curve that falls
+    /// above 50 % and stops at 100 %.
+    private var powerKW: Double {
+        if charging {
+            let soc = socNow
+            let kw: Double = soc < 50 ? 55 : soc < 80 ? 55 - (soc - 50) : soc < 95 ? 25 - (soc - 80) * 1.2
+                : soc < 100 ? 7 - (soc - 95) * 1.2 : 0
+            return kw > 0 ? -(kw + sin(elapsed / 4) * 0.4) : 0
+        }
+        return 1.0 + speed * 0.08 + 1.5 * acceleration * speed / 3.6
+    }
+
+    /// Moves the pretend car on to now: charge level and distance.
+    private func step() {
+        let now = Date()
+        let dt = min(10, now.timeIntervalSince(lastStep))
+        lastStep = now
+        let kwh = powerKW * dt / 3600 * (charging ? Self.chargeSpeedup : 1)
+        socNow = min(100, max(5, socNow - kwh / Self.capacityKWh * 100))
+        metres += speed / 3.6 * dt
+    }
 
     private func cellVolts(_ index: Int, lfp: Bool) -> Double {
         let base = lfp ? 3.325 + (soc - 50) * 0.0006 : 3.47 + soc * 0.0068
@@ -148,6 +210,7 @@ final class SimulatedTransport: OBDTransport {
     }
 
     private func data(for did: UInt16) -> [UInt8]? {
+        step()
         switch car {
         case .stellantis(let cells, let temps, let lfp):
             let volts = (0..<cells).map { cellVolts($0, lfp: lfp) }
@@ -170,8 +233,10 @@ final class SimulatedTransport: OBDTransport {
                 case 0xDA81: return be16(96)
                 case 0xDA76: return be16(247)
                 case 0xD4F0: return be16(1107)
-                case 0xD423: return [0x00, 0x53, 0xE8]
-                case 0xD422: return be16(max(0, min(130, amps * 1.2)) * 100)
+                case 0xD423:
+                    let km = 21_480 + Int(metres / 1000)
+                    return [UInt8(km >> 16 & 0xFF), UInt8(km >> 8 & 0xFF), UInt8(km & 0xFF)]
+                case 0xD422: return be16(speed * 100)
                 case 0xD410: return be16(1513)
                 case 0xD4D8: return be16(3691)
                 case 0xD44C: return be16(display * 81.92)

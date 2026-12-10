@@ -28,6 +28,17 @@ sealed class SimulatedCar {
  */
 class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
     companion object {
+        /**
+         * The pretend car drives for 3 minutes, then charges for 4, and so on, so that recordings
+         * show both. While the app is in charge mode it stays plugged in. Charging runs six times
+         * faster than real, so that the charge target and the power alert can be tried in minutes.
+         */
+        const val DRIVE_SECONDS = 180.0
+        const val CHARGE_SECONDS = 240.0
+        const val CHARGE_SPEEDUP = 6.0
+        const val CAPACITY_KWH = 35.4
+        const val PACK_VOLTS = 340.0
+
         /** The pretend car's control units: request address → answer address, name, part number, supplier. */
         private val UNITS = mapOf(
             "7E0" to listOf("7E8", "VCU", "DEMO000001", "DEMO"),
@@ -136,8 +147,66 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
     // Pretend battery
 
     private val elapsed: Double get() = (System.currentTimeMillis() - started) / 1000.0
-    private val soc: Double get() = min(99.0, 61.5 + elapsed * 0.01)
-    private val amps: Double get() = -62 + sin(elapsed / 4) * 3      // negative = charging
+    private val soc: Double get() = socNow
+    /** Battery current in A, negative = charging. */
+    private val amps: Double get() = powerKW * 1000 / PACK_VOLTS
+
+    // Pretend drive and charge
+
+    /** Set by the app while it is in charge mode; unplugging starts a drive. */
+    var plugged = false
+        set(value) {
+            if (field && !value) cycleStart = System.currentTimeMillis()
+            field = value
+        }
+    /** Metres driven so far; the demo's altitude profile follows it. */
+    var metres = 0.0
+        private set
+    private var cycleStart = System.currentTimeMillis()
+    private var lastStep = System.currentTimeMillis()
+    private var socNow = 61.5
+
+    private val phase: Double get() = ((System.currentTimeMillis() - cycleStart) / 1000.0) % (DRIVE_SECONDS + CHARGE_SECONDS)
+    private val charging: Boolean get() = plugged || phase >= DRIVE_SECONDS
+
+    /** Speed in km/h: town driving, a stop every minute. */
+    private val speed: Double
+        get() {
+            if (charging) return 0.0
+            val s = sin(PI * (phase % 60) / 60)
+            return 50 * s * s
+        }
+
+    /** Acceleration in m/s², the change of [speed]. */
+    private val acceleration: Double
+        get() = if (charging) 0.0 else 50 * sin(2 * PI * (phase % 60) / 60) * PI / 60 / 3.6
+
+    /** Power in kW, positive = drawn from the battery. Charging follows a DC curve that falls above 50 % and stops at 100 %. */
+    private val powerKW: Double
+        get() {
+            if (charging) {
+                val soc = socNow
+                val kw = when {
+                    soc < 50 -> 55.0
+                    soc < 80 -> 55 - (soc - 50)
+                    soc < 95 -> 25 - (soc - 80) * 1.2
+                    soc < 100 -> 7 - (soc - 95) * 1.2
+                    else -> 0.0
+                }
+                return if (kw > 0) -(kw + sin(elapsed / 4) * 0.4) else 0.0
+            }
+            return 1.0 + speed * 0.08 + 1.5 * acceleration * speed / 3.6
+        }
+
+    /** Moves the pretend car on to now: charge level and distance. */
+    private fun step() {
+        val now = System.currentTimeMillis()
+        val dt = min(10.0, (now - lastStep) / 1000.0)
+        lastStep = now
+        val kwh = powerKW * dt / 3600 * (if (charging) CHARGE_SPEEDUP else 1.0)
+        socNow = min(100.0, max(5.0, socNow - kwh / CAPACITY_KWH * 100))
+        metres += speed / 3.6 * dt
+    }
 
     private fun cellVolts(index: Int, lfp: Boolean): Double {
         val base = if (lfp) 3.325 + (soc - 50) * 0.0006 else 3.47 + soc * 0.0068
@@ -159,7 +228,12 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
 
     private fun ascii(text: String) = text.map { it.code }.toIntArray()
 
-    private fun data(did: Int): IntArray? = when (val c = car) {
+    private fun data(did: Int): IntArray? {
+        step()
+        return carData(did)
+    }
+
+    private fun carData(did: Int): IntArray? = when (val c = car) {
         is SimulatedCar.Stellantis -> {
             val volts = (0 until c.cells).map { cellVolts(it, c.lfp) }
             if (c.lfp) {
@@ -181,8 +255,8 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
                     0xDA81 -> be16(96.0)
                     0xDA76 -> be16(247.0)
                     0xD4F0 -> be16(1107.0)
-                    0xD423 -> intArrayOf(0x00, 0x53, 0xE8)
-                    0xD422 -> be16(max(0.0, min(130.0, amps * 1.2)) * 100)
+                    0xD423 -> (21_480 + (metres / 1000).toInt()).let { km -> intArrayOf(km shr 16 and 0xFF, km shr 8 and 0xFF, km and 0xFF) }
+                    0xD422 -> be16(speed * 100)
                     0xD410 -> be16(1513.0)
                     0xD4D8 -> be16(3691.0)
                     0xD44C -> be16(display * 81.92)

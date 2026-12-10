@@ -497,6 +497,7 @@ object AppModel {
         if (phase != Phase.Live || chargeModeSince != null || profileInfo.adapterOnly) return
         val now = System.currentTimeMillis()
         chargeModeSince = now
+        (client?.transport as? SimulatedTransport)?.plugged = true
         targetNotified = false
         alarmNotified = false
         belowAlarmSince = null
@@ -510,6 +511,7 @@ object AppModel {
         if (chargeModeSince == null) return
         val now = System.currentTimeMillis()
         chargeModeSince = null
+        (client?.transport as? SimulatedTransport)?.plugged = false
         if (chargeMarks.isNotEmpty()) chargeMarks[chargeMarks.size - 1] = chargeMarks.last().copy(end = now / 1000.0)
         serviceText = null
         if (sessionActive) SessionService.update(context, null)
@@ -537,6 +539,10 @@ object AppModel {
     private fun currentAltitude(): Double? {
         if (!recordAltitude) return null
         if (isDemo) {
+            // The pretend car's hills follow the distance it drove, so it stays level while charging.
+            (client?.transport as? SimulatedTransport)?.metres?.let { d ->
+                return 25 * kotlin.math.sin(d / 300) + 5 * kotlin.math.sin(d / 80)
+            }
             val t = (System.currentTimeMillis() - demoAltitudeStart) / 1000.0
             return 25 * kotlin.math.sin(t / 40) + 5 * kotlin.math.sin(t / 11)
         }
