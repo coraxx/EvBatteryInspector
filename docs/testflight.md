@@ -18,7 +18,7 @@ entered there only, never here.
 >
 > Free and open source (MIT licence), no account, no ads, no tracking.
 >
-> Please tell us which car and which adapter you used and what worked or didn't: with "Report car"
+> Please tell us which car and which adapter you used and what worked or didn't: with "Report my car"
 > in the app, as a TestFlight screenshot, or on GitHub: https://github.com/coraxx/EvBatteryInspector/issues
 
 **Feedback Email:** the developer's address.
