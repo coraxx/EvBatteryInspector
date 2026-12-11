@@ -140,8 +140,10 @@ struct TripCard: View {
     /// The suggested routes side by side: duration, length and the planned charge on arrival.
     private var routeChoice: some View {
         HStack(spacing: 8) {
-            ForEach(trip.routes.indices, id: \.self) { i in
-                let r = trip.routes[i], on = i == trip.chosen
+            // The routes themselves, not their indices: after "Remove" SwiftUI updates the old
+            // tiles once more while `routes` is already empty.
+            ForEach(Array(trip.routes.enumerated()), id: \.offset) { i, r in
+                let on = i == trip.chosen
                 Button { model.trip.choose(i) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: minutesText(r.minutes)).font(.subheadline.weight(.semibold))
