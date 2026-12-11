@@ -285,11 +285,8 @@
     <string name="flow_idle">Spoczynek</string>
     <string name="flow_regen">Rekuperacja</string>
     <string name="heatmap_anomaly_count">%1$s z %2$s pomiarów</string>
-    <string name="heatmap_anomaly_few">Porównanie ogniw: za mało danych</string>
     <string name="heatmap_anomaly_few_detail">%1$s z %2$s potrzebnych pomiarów</string>
     <string name="heatmap_anomaly_info">Aplikacja zapisuje przy każdej sesji odległość każdego ogniwa od mediany, w miarę możliwości w spoczynku i tylko przy naładowaniu od 15 do 90 %%: blisko pełnego lub pustego rozchodzą się też zdrowe ogniwa. Ogniwo pojawia się tu, gdy w co najmniej 3 i co najmniej 60 %% ostatnich 10 sesji było co najmniej %1$s mV poniżej lub powyżej mediany. Wartość to jego średnia odległość w tych sesjach.\n\nGranica zależy od typu ogniw: ogniwa LFP przez większość ładowania leżą bardzo blisko siebie, więc już 10 mV się wyróżnia; inne ogniwa (NMC) rozchodzą się bardziej, stąd 20 mV. Żółty oznacza: warto obserwować. Czerwony, od dwukrotności granicy średnio, oznacza: wyraźne i trwałe odchylenie.\n\nPojedynczy odczyt mówi niewiele: obciążenie, temperatura i balansowanie przesuwają ogniwa. Ogniwo niskie za każdym razem starzeje się szybciej lub mieści mniej. To nie jest diagnoza; warsztat może sprawdzić ogniwo.</string>
-    <string name="heatmap_anomaly_ok">Ogniwa w normie</string>
-    <string name="heatmap_anomaly_ok_detail">Żadne ogniwo nie odstaje w ostatnich %1$s pomiarach.</string>
     <string name="heatmap_anomaly_strong">Wyraźne i trwałe odchylenie. Warsztat może sprawdzić ogniwo.</string>
     <string name="heatmap_anomaly_title">Odstaje w kilku pomiarach</string>
     <string name="heatmap_anomaly_watch">Warto obserwować, zwykle na razie nieszkodliwe.</string>

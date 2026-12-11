@@ -285,11 +285,8 @@
     <string name="flow_idle">Repos</string>
     <string name="flow_regen">Récupération</string>
     <string name="heatmap_anomaly_count">%1$s sur %2$s mesures</string>
-    <string name="heatmap_anomaly_few">Comparaison des cellules : pas assez de données</string>
     <string name="heatmap_anomaly_few_detail">%1$s sur %2$s mesures nécessaires</string>
     <string name="heatmap_anomaly_info">L\'app retient à chaque session l\'écart de chaque cellule à la médiane, au repos si possible et seulement entre 15 et 90 %% de charge : près du plein ou du vide, même des cellules saines s\'écartent. Une cellule apparaît ici si elle était au moins %1$s mV au-dessous ou au-dessus de la médiane dans au moins 3 et au moins 60 %% des 10 dernières sessions. La valeur est son écart moyen sur ces sessions.\n\nLa limite dépend du type de cellule : les cellules LFP restent très proches sur presque toute la charge, 10 mV s\'y remarquent déjà ; les autres (NMC) varient davantage, d\'où 20 mV. Jaune : à surveiller. Rouge, à partir du double de la limite en moyenne : écart net et durable.\n\nUne mesure isolée dit peu : charge, température et équilibrage déplacent les cellules. Une cellule basse à chaque fois vieillit plus vite ou stocke moins. Ce n\'est pas un diagnostic ; un atelier peut contrôler la cellule.</string>
-    <string name="heatmap_anomaly_ok">Cellules normales</string>
-    <string name="heatmap_anomaly_ok_detail">Aucune cellule ne se démarque sur les %1$s dernières mesures.</string>
     <string name="heatmap_anomaly_strong">Écart net et durable. Un atelier peut contrôler la cellule.</string>
     <string name="heatmap_anomaly_title">Se distingue sur plusieurs mesures</string>
     <string name="heatmap_anomaly_watch">À surveiller, en général sans gravité pour l\'instant.</string>

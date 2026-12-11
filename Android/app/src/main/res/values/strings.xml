@@ -286,11 +286,8 @@
     <string name="flow_idle">Idle</string>
     <string name="flow_regen">Regenerating</string>
     <string name="heatmap_anomaly_count">%1$s of %2$s readings</string>
-    <string name="heatmap_anomaly_few">Cell comparison: not enough data</string>
     <string name="heatmap_anomaly_few_detail">%1$s of %2$s readings needed</string>
     <string name="heatmap_anomaly_info">The app keeps each cell\'s distance from the median for every session, at rest where possible and only between 15 and 90 %% charge: near full or empty, healthy cells part too. A cell is listed when it was at least %1$s mV below or above the median in at least 3 and at least 60 %% of the last 10 sessions. The value is its average distance over those sessions.\n\nThe limit depends on the cell type: LFP cells sit very close together over most of the charge, so 10 mV already stands out; other cells (NMC) drift more, so 20 mV. Yellow means worth watching. Red, from twice the limit on average, means clearly and lastingly off.\n\nOne odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less. This is not a diagnosis; a workshop can check the cell.</string>
-    <string name="heatmap_anomaly_ok">Cells look normal</string>
-    <string name="heatmap_anomaly_ok_detail">No cell stands out in the last %1$s readings.</string>
     <string name="heatmap_anomaly_strong">Clearly and lastingly off. A workshop can check the cell.</string>
     <string name="heatmap_anomaly_title">Stands out in several readings</string>
     <string name="heatmap_anomaly_watch">Worth watching, usually harmless for now.</string>

@@ -285,11 +285,8 @@
     <string name="flow_idle">A riposo</string>
     <string name="flow_regen">Recupero</string>
     <string name="heatmap_anomaly_count">%1$s su %2$s misurazioni</string>
-    <string name="heatmap_anomaly_few">Confronto celle: dati insufficienti</string>
     <string name="heatmap_anomaly_few_detail">%1$s di %2$s misurazioni necessarie</string>
     <string name="heatmap_anomaly_info">L\'app memorizza a ogni sessione la distanza di ogni cella dalla mediana, a riposo se possibile e solo tra il 15 e il 90 %% di carica: vicino al pieno o al vuoto anche le celle sane si allontanano. Una cella compare qui se è stata almeno %1$s mV sotto o sopra la mediana in almeno 3 e almeno il 60 %% delle ultime 10 sessioni. Il valore è la sua distanza media in quelle sessioni.\n\nIl limite dipende dal tipo di cella: le celle LFP restano molto vicine per quasi tutta la carica, quindi già 10 mV si notano; le altre (NMC) variano di più, quindi 20 mV. Giallo: da tenere d\'occhio. Rosso, dal doppio del limite in media: scarto netto e duraturo.\n\nUna lettura isolata dice poco: carico, temperatura e bilanciamento spostano le celle. Una cella bassa ogni volta invecchia prima o immagazzina meno. Non è una diagnosi; un\'officina può controllare la cella.</string>
-    <string name="heatmap_anomaly_ok">Celle nella norma</string>
-    <string name="heatmap_anomaly_ok_detail">Nessuna cella si discosta nelle ultime %1$s misurazioni.</string>
     <string name="heatmap_anomaly_strong">Scarto netto e duraturo. Un\'officina può controllare la cella.</string>
     <string name="heatmap_anomaly_title">Si distingue in più misurazioni</string>
     <string name="heatmap_anomaly_watch">Da tenere d\'occhio, per ora di solito innocuo.</string>
