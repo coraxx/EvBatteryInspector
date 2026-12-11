@@ -387,6 +387,7 @@ final class AppModel {
                         try await profile.setup(client)
                         needsSetup = false
                     }
+                    let asked = Date()
                     var next = try await profile.poll(client, previous: snapshot ?? BatterySnapshot(), cycle: cycle)
                     next.altitudeM = currentAltitude()
                     if recordLocation, !isDemo, let fix = trip.lastFix, -fix.timestamp.timeIntervalSinceNow < 30 {
@@ -402,7 +403,7 @@ final class AppModel {
                     if summary.samples == 3 || summary.samples % 30 == 0 { saveLogPoint() }
                     history.append(Sample(next))
                     if history.count > 3000 { history.removeFirst(history.count - 3000) }
-                    trackCharge(next)
+                    trackCharge(next, asked: asked)
                     trip.update(next, usableKWh: next.capacityKWh ?? nominalKWh)
                     phase = .live
                     notice = nil
@@ -854,9 +855,13 @@ final class AppModel {
     /// Keeps the charge of this session up to date; driving or drawing power starts afresh.
     /// In charge mode drawing power (e.g. warming the battery before the plug goes in) does not,
     /// driving ends the charge mode.
-    private func trackCharge(_ s: BatterySnapshot) {
+    private func trackCharge(_ s: BatterySnapshot, asked: Date) {
         let input = ChargeInput(s)
-        if (input.speedKmh ?? 0) > ChargeAnalysis.movingKmh {
+        let moving = (input.speedKmh ?? 0) > ChargeAnalysis.movingKmh
+        // A reading asked for before the charge mode began can still show the last metres of the
+        // drive; it must not end the charge mode the user has just started. The next one counts.
+        if moving, let since = chargeModeSince, asked < since { return }
+        if moving {
             endChargeMode(reason: "ended: the car is moving")
             chargeInputs = []
             chargeMarks = []

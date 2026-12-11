@@ -439,9 +439,14 @@ object AppModel {
      * In charge mode drawing power (e.g. warming the battery before the plug goes in) does not,
      * driving ends the charge mode.
      */
-    private fun trackCharge(s: BatterySnapshot) {
+    private fun trackCharge(s: BatterySnapshot, asked: Long) {
         val input = ChargeInput(s)
-        if ((input.speedKmh ?: 0.0) > ChargeAnalysis.MOVING_KMH) {
+        val moving = (input.speedKmh ?: 0.0) > ChargeAnalysis.MOVING_KMH
+        // A reading asked for before the charge mode began can still show the last metres of the
+        // drive; it must not end the charge mode the user has just started. The next one counts.
+        val since = chargeModeSince
+        if (moving && since != null && asked < since) return
+        if (moving) {
             endChargeMode("ended: the car is moving")
             chargeInputs.clear()
             chargeMarks.clear()
@@ -665,6 +670,7 @@ object AppModel {
                     }
                     val fix = trip.lastFix?.takeIf { recordLocation && !isDemo && System.currentTimeMillis() - it.time < 30_000 }
                     val demoFix = if (recordLocation && isDemo) demoPosition() else null
+                    val asked = System.currentTimeMillis()
                     val next = profile.poll(client, snapshot ?: BatterySnapshot(), cycle)
                         .copy(altitudeM = currentAltitude(), latitude = fix?.latitude ?: demoFix?.first,
                             longitude = fix?.longitude ?: demoFix?.second)
@@ -674,7 +680,7 @@ object AppModel {
                     if (summary.samples == 3 || summary.samples % 30 == 0) saveLogPoint()
                     history.add(Sample(next))
                     if (history.size > 3000) history.removeRange(0, history.size - 3000)
-                    trackCharge(next)
+                    trackCharge(next, asked)
                     trip.update(next, next.capacityKWh ?: nominalKWh)
                     phase = Phase.Live
                     notice = null
