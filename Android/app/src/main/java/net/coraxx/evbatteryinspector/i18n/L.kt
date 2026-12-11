@@ -1019,9 +1019,11 @@ object L {
     val tripArrival: String get() = tr(R.string.trip_arrival, "trip.arrival")
     /** Choose destination */
     val tripChoose: String get() = tr(R.string.trip_choose, "trip.choose")
+    /** Too many height requests. Try again in a minute. */
+    val tripHeightsBusy: String get() = tr(R.string.trip_heightsbusy, "trip.heightsBusy")
     /** Heights: Open-Meteo (CC BY 4.0) */
     val tripHeightsSource: String get() = tr(R.string.trip_heightssource, "trip.heightsSource")
-    /** Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. The forecast keeps going with the screen off or another app in front. */
+    /** Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. Other suggested routes appear lighter; tap one to use it. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the suggested routes go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. The forecast keeps going with the screen off or another app in front. */
     val tripInfo: String get() = tr(R.string.trip_info, "trip.info")
     /** Location access is off. */
     val tripLocationDenied: String get() = tr(R.string.trip_locationdenied, "trip.locationDenied")
@@ -1043,6 +1045,8 @@ object L {
     val tripRemove: String get() = tr(R.string.trip_remove, "trip.remove")
     /** New route … */
     val tripRerouting: String get() = tr(R.string.trip_rerouting, "trip.rerouting")
+    /** Try again */
+    val tripRetry: String get() = tr(R.string.trip_retry, "trip.retry")
     /** Route: © OpenStreetMap contributors, Valhalla */
     val tripRouteSource: String get() = tr(R.string.trip_routesource, "trip.routeSource")
     /** Working out the route … */

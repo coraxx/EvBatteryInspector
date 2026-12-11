@@ -49,10 +49,29 @@ class ValhallaTest {
         val answer = JSONObject().put("trip", JSONObject()
             .put("legs", JSONArray().put(JSONObject().put("shape", encode(line, 6)).put("maneuvers", maneuvers)))
             .put("summary", JSONObject().put("length", 3.0).put("time", 120.0)))
-        val route = Valhalla.parse(answer)
+        val route = Valhalla.parse(answer).single()
         assertEquals(line, route.line)
         assertEquals(listOf(60.0, 120.0, 0.0), route.speeds)
         assertEquals(90.0, route.speedKmh, 1e-9)
         assertEquals(120.0, route.seconds, 1e-9)
+    }
+
+    private fun trip(line: List<RoutePoint>, km: Double, seconds: Double): JSONObject = JSONObject()
+        .put("legs", JSONArray().put(JSONObject().put("shape", encode(line, 6)).put("maneuvers", JSONArray())))
+        .put("summary", JSONObject().put("length", km).put("time", seconds))
+
+    @Test
+    fun readsAlternativesBestFirstAndSkipsBrokenOnes() {
+        val main = listOf(RoutePoint(46.5, 11.3), RoutePoint(46.6, 11.3))
+        val other = listOf(RoutePoint(46.5, 11.3), RoutePoint(46.55, 11.4), RoutePoint(46.6, 11.3))
+        val alternates = JSONArray()
+            .put(JSONObject().put("trip", trip(other, 15.0, 900.0)))
+            .put(JSONObject().put("trip", trip(listOf(RoutePoint(46.5, 11.3)), 0.0, 0.0)))
+            .put(JSONObject().put("trip", trip(other, 16.0, 960.0)))
+            .put(JSONObject().put("trip", trip(other, 17.0, 1020.0)))
+        val routes = Valhalla.parse(JSONObject().put("trip", trip(main, 11.0, 600.0)).put("alternates", alternates))
+        assertEquals(listOf(600.0, 900.0, 960.0), routes.map { it.seconds })
+        assertEquals(main, routes[0].line)
+        assertEquals(other, routes[1].line)
     }
 }

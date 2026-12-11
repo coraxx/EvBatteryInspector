@@ -1013,9 +1013,11 @@ enum L {
     static var tripArrival: String { tr("trip.arrival") }
     /// Choose destination
     static var tripChoose: String { tr("trip.choose") }
+    /// Too many height requests. Try again in a minute.
+    static var tripHeightsBusy: String { tr("trip.heightsBusy") }
     /// Heights: Open-Meteo (CC BY 4.0)
     static var tripHeightsSource: String { tr("trip.heightsSource") }
-    /// Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. The forecast keeps going with the screen off or another app in front.
+    /// Pick a destination and the app estimates the charge you will have on arrival, from the route's climbs and descents and your car's consumption on its last drives. The range narrows as you drive and the measured consumption takes over. Other suggested routes appear lighter; tap one to use it. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the suggested routes go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. The forecast keeps going with the screen off or another app in front.
     static var tripInfo: String { tr("trip.info") }
     /// Location access is off.
     static var tripLocationDenied: String { tr("trip.locationDenied") }
@@ -1037,6 +1039,8 @@ enum L {
     static var tripRemove: String { tr("trip.remove") }
     /// New route …
     static var tripRerouting: String { tr("trip.rerouting") }
+    /// Try again
+    static var tripRetry: String { tr("trip.retry") }
     /// Route: © OpenStreetMap contributors, Valhalla
     static var tripRouteSource: String { tr("trip.routeSource") }
     /// Working out the route …

@@ -233,6 +233,114 @@ enum RouteProfile {
         return (up, down)
     }
 
+    /// The points whose heights are asked for when several routes are planned at once.
+    struct HeightRequest {
+        var asked: [RoutePoint]
+        /// For each route and point: its place in `asked`, or nil.
+        var index: [[Int?]]
+        /// For each route and point: where it lies on the first route (km), if it does.
+        var onFirst: [[Double?]]
+    }
+
+    /// The elevation service counts every point, so few are asked for: a point of another route
+    /// that lies on the first one (within 30 m) takes the first route's height there, and when more
+    /// than `limit` points are left, only every n-th of each stretch is asked for, plus its end.
+    static func heightRequest(points: [[RoutePoint]], km: [[Double]], limit: Int) -> HeightRequest {
+        let onFirst: [[Double?]] = points.indices.map { r in
+            guard r > 0 else { return Array(repeating: nil, count: points[r].count) }
+            return points[r].map { p in
+                let at = progress(p, points: points[0], km: km[0])
+                return at.offM <= 30 ? at.km : nil
+            }
+        }
+        // Stretches of neighbouring points that need their own height.
+        var runs: [(route: Int, from: Int, to: Int)] = []
+        for r in points.indices {
+            var start: Int?
+            for i in points[r].indices {
+                if onFirst[r][i] == nil {
+                    if start == nil { start = i }
+                } else if let s = start {
+                    runs.append((r, s, i - 1))
+                    start = nil
+                }
+            }
+            if let s = start { runs.append((r, s, points[r].count - 1)) }
+        }
+        func pick(_ step: Int) -> [(Int, Int)] {
+            runs.flatMap { run -> [(Int, Int)] in
+                var out = Array(stride(from: run.from, through: run.to, by: step)).map { (run.route, $0) }
+                if out.last?.1 != run.to { out.append((run.route, run.to)) }
+                return out
+            }
+        }
+        var step = 1, chosen = pick(1)
+        while chosen.count > limit, step < 1000 {
+            step += 1
+            chosen = pick(step)
+        }
+        var index = points.map { [Int?](repeating: nil, count: $0.count) }
+        var asked: [RoutePoint] = []
+        for (r, i) in chosen {
+            index[r][i] = asked.count
+            asked.append(points[r][i])
+        }
+        return HeightRequest(asked: asked, index: index, onFirst: onFirst)
+    }
+
+    /// The heights of every route from the answers to a height request: asked points have theirs,
+    /// points on the first route take its height there, the others follow linearly along the route.
+    static func heights(_ request: HeightRequest, km: [[Double]], answers: [Double]) -> [[Double]] {
+        var out: [[Double]] = []
+        for r in km.indices {
+            let known: [Double?] = km[r].indices.map { i in
+                if let a = request.index[r][i], a < answers.count { return answers[a] }
+                if r > 0, let at = request.onFirst[r][i], let first = out.first { return value(at, km: km[0], values: first) }
+                return nil
+            }
+            out.append(filled(known, km: km[r]))
+        }
+        return out
+    }
+
+    /// The value at `at` km, linear between the neighbouring points.
+    static func value(_ at: Double, km: [Double], values: [Double]) -> Double {
+        guard let first = km.first, let last = km.last, !values.isEmpty else { return 0 }
+        if at <= first { return values[0] }
+        if at >= last { return values[values.count - 1] }
+        var lo = 0, hi = km.count - 1
+        while hi - lo > 1 {
+            let mid = (lo + hi) / 2
+            if km[mid] <= at { lo = mid } else { hi = mid }
+        }
+        let t = km[hi] > km[lo] ? (at - km[lo]) / (km[hi] - km[lo]) : 0
+        return values[lo] + t * (values[hi] - values[lo])
+    }
+
+    /// Missing values linear between the known neighbours along the route; before the first and
+    /// after the last known one the nearest known value.
+    static func filled(_ known: [Double?], km: [Double]) -> [Double] {
+        let have = known.indices.filter { known[$0] != nil }
+        guard let firstKnown = have.first, let lastKnown = have.last else { return Array(repeating: 0, count: known.count) }
+        var out = [Double](repeating: 0, count: known.count)
+        var prev = firstKnown
+        for i in known.indices {
+            if let v = known[i] {
+                out[i] = v
+                prev = i
+            } else if i < firstKnown {
+                out[i] = known[firstKnown]!
+            } else if i > lastKnown {
+                out[i] = known[lastKnown]!
+            } else {
+                let next = have.first { $0 > i }!
+                let t = km[next] > km[prev] ? (km[i] - km[prev]) / (km[next] - km[prev]) : 0
+                out[i] = known[prev]! + t * (known[next]! - known[prev]!)
+            }
+        }
+        return out
+    }
+
     /// How far along the route `position` is (km) and how far it is from the route (m).
     static func progress(_ position: RoutePoint, points: [RoutePoint], km: [Double]) -> (km: Double, offM: Double) {
         guard !points.isEmpty, points.count == km.count else { return (0, .infinity) }

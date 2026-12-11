@@ -3,12 +3,14 @@ import Foundation
 import MapKit
 import Observation
 
-/// "Arrival forecast" (opt-in): the user picks a destination, Apple's route and the heights along
-/// it from Open-Meteo give a plan, and the charge on arrival is worked out from it while driving.
-/// The location is only used while a destination is set (also in the background, with iOS's blue
-/// indicator) or while "Record position" records a drive. When the car leaves the route, a new one
-/// is worked out from where it is. What is sent where is listed in PRIVACY.md: the search text and
-/// the route request go to Apple, the route's points to api.open-meteo.com for their heights.
+/// "Arrival forecast" (opt-in): the user picks a destination, Apple's routes and the heights along
+/// them from Open-Meteo give a plan for each, and the charge on arrival is worked out while driving.
+/// Up to three suggested routes: the first is used, the others can be picked instead. The location
+/// is only used while a destination is set (also in the background, with iOS's blue indicator) or
+/// while "Record position" records a drive. When the car leaves the route, it changes to another
+/// suggested route it is on, or a new one is worked out from where it is (without alternatives).
+/// What is sent where is listed in PRIVACY.md: the search text and the route request go to Apple,
+/// the routes' points to api.open-meteo.com for their heights.
 @MainActor
 @Observable
 final class TripPlanner {
@@ -17,6 +19,17 @@ final class TripPlanner {
         case routing
         case failed(String)
         case ready
+    }
+
+    /// One suggested route: evenly spaced points with their distance from the start and height,
+    /// the duration and the energy plan.
+    struct Route {
+        var points: [RoutePoint]
+        var km: [Double]
+        var heights: [Double]
+        var minutes: Double
+        var plan: ArrivalForecast.Plan
+        var totalKm: Double { km.last ?? 0 }
     }
 
     /// The opt-in. Turning it off drops the destination and stops the location.
@@ -29,28 +42,39 @@ final class TripPlanner {
     private(set) var access = LocationReader.access
     private(set) var state: State = .none
     private(set) var destination: String?
-    /// The route as evenly spaced points with their distance from the start and height.
-    private(set) var points: [RoutePoint] = []
-    private(set) var km: [Double] = []
-    private(set) var heights: [Double] = []
-    private(set) var minutes: Double = 0
+    /// The suggested routes; `chosen` is the one the forecast follows.
+    private(set) var routes: [Route] = []
+    private(set) var chosen = 0
     private(set) var drivenKm: Double = 0
     private(set) var result: ArrivalForecast.Result?
     /// A new route is being worked out after the car left the old one.
     private(set) var rerouting = false
+    /// The charge when the route was planned, and the battery's usable energy: the planned
+    /// arrival of every suggested route is worked out from them.
+    private(set) var startSoc: Double?
+    private(set) var usableKWh: Double?
+
+    private var route: Route? { routes.indices.contains(chosen) ? routes[chosen] : nil }
+    var points: [RoutePoint] { route?.points ?? [] }
+    var km: [Double] { route?.km ?? [] }
+    var heights: [Double] { route?.heights ?? [] }
+    var minutes: Double { route?.minutes ?? 0 }
     var climb: (up: Double, down: Double) { RouteProfile.climb(heights) }
     var totalKm: Double { km.last ?? 0 }
     var remainingKm: Double { max(totalKm - drivenKm, 0) }
     /// The last position, for recordings with "Record position" on.
     var lastFix: CLLocation? { location.last }
+    /// A failed route can be tried again without searching for the destination again.
+    var canRetry: Bool { target != nil }
 
     @ObservationIgnored private let location = LocationReader()
-    @ObservationIgnored private var plan: ArrivalForecast.Plan?
-    @ObservationIgnored private var startSoc: Double?
     @ObservationIgnored private var startEnergy: Double?
-    @ObservationIgnored private var lastPosition: CLLocation?
+    @ObservationIgnored private var lastReading: BatterySnapshot?
     @ObservationIgnored private var routeTask: Task<Void, Never>?
     @ObservationIgnored private var target: (item: MKMapItem, history: [ArrivalForecast.PastDrive], massKg: Double)?
+    /// Apple's routes of the last try, kept for a few minutes: when only the heights failed, trying
+    /// again does not ask Apple again.
+    @ObservationIgnored private var found: (routes: [AppleRoute.Route], at: Date)?
     @ObservationIgnored private var offRoute = 0
     @ObservationIgnored private var lastReroute = Date.distantPast
     /// Positions wanted for a recording, with or without a destination.
@@ -82,18 +106,38 @@ final class TripPlanner {
         if state == .ready || keep { location.start() } else { location.stop() }
     }
 
-    /// Works out the route to a place found by the search, from where the phone is now.
+    /// Works out the routes to a place found by the search, from where the phone is now.
     func go(to item: MKMapItem, name: String, history: [ArrivalForecast.PastDrive], massKg: Double) {
         routeTask?.cancel()
         clear()
         destination = name
         target = (item, history, massKg)
+        plan()
+    }
+
+    /// Tries a failed route again: only the heights when Apple's routes are still fresh.
+    func retry() {
+        guard canRetry, state != .routing else { return }
+        routeTask?.cancel()
+        plan()
+    }
+
+    private func plan() {
         state = .routing
         routeTask = Task { [weak self] in
-            guard let self else { return }
+            guard let self, let target else { return }
             do {
-                let here = try await location.current()
-                try await route(from: here.coordinate)
+                if let f = found, Date().timeIntervalSince(f.at) > 300 { found = nil }
+                let suggested: [AppleRoute.Route]
+                if let f = found {
+                    suggested = f.routes
+                } else {
+                    let here = try await location.current()
+                    suggested = try await AppleRoute.find(from: here.coordinate, to: target.item, alternatives: true)
+                    found = (suggested, Date())
+                }
+                try await use(suggested)
+                found = nil
                 updateLocation()
             } catch is CancellationError {
                 return
@@ -103,42 +147,80 @@ final class TripPlanner {
         }
     }
 
-    /// Apple's route from a point to the destination, its heights and the plan; the forecast starts
-    /// again from the charge at the next reading.
-    private func route(from start: CLLocationCoordinate2D) async throws {
+    /// The heights and plans of Apple's routes; the forecast starts again from the charge at the
+    /// next reading. One height request for all of them (`RouteProfile.heightRequest`).
+    private func use(_ suggested: [AppleRoute.Route]) async throws {
         guard let target else { throw CancellationError() }
-        let route = try await AppleRoute.find(from: start, to: target.item)
-        var total = 0.0
-        for (a, b) in zip(route.line, route.line.dropFirst()) { total += RouteProfile.distanceM(a, b) }
-        let r = RouteProfile.resample(route.line, speeds: nil, defaultSpeedKmh: route.speedKmh,
-                                      spacingM: RouteProfile.spacingM(totalM: total))
-        let raw = try await Elevation.heights(r.points)
-        try Task.checkCancellation()
-        let heights = RouteProfile.smooth(raw)
         let extra = ArrivalForecast.calibration(target.history, massKg: target.massKg)
-        plan = ArrivalForecast.plan(RouteProfile.segments(km: r.km, heights: heights, speeds: r.speeds),
-                                    massKg: target.massKg, extra: extra)
-        points = r.points
-        km = r.km
-        self.heights = heights
-        minutes = route.seconds / 60
+        let lines = suggested.map { route in
+            var total = 0.0
+            for (a, b) in zip(route.line, route.line.dropFirst()) { total += RouteProfile.distanceM(a, b) }
+            return RouteProfile.resample(route.line, speeds: nil, defaultSpeedKmh: route.speedKmh,
+                                         spacingM: RouteProfile.spacingM(totalM: total))
+        }
+        let request = RouteProfile.heightRequest(points: lines.map(\.points), km: lines.map(\.km), limit: Elevation.limit)
+        let answers: [Double]
+        do {
+            answers = try await Elevation.heights(request.asked)
+        } catch is Elevation.Busy {
+            throw Elevation.Busy()
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            // A passing hiccup of the service: once more after a moment.
+            try await Task.sleep(for: .seconds(2))
+            answers = try await Elevation.heights(request.asked)
+        }
+        try Task.checkCancellation()
+        let all = RouteProfile.heights(request, km: lines.map(\.km), answers: answers)
+        routes = lines.indices.map { i in
+            let heights = RouteProfile.smooth(all[i])
+            let plan = ArrivalForecast.plan(RouteProfile.segments(km: lines[i].km, heights: heights, speeds: lines[i].speeds),
+                                            massKg: target.massKg, extra: extra)
+            return Route(points: lines[i].points, km: lines[i].km, heights: heights, minutes: suggested[i].seconds / 60, plan: plan)
+        }
+        chosen = 0
         drivenKm = 0
         startSoc = nil
         startEnergy = nil
         result = nil
         offRoute = 0
         state = .ready
+        if let s = lastReading, let usableKWh { update(s, usableKWh: usableKWh) }
     }
 
-    /// The car left the route: a new one from here, at most once a minute. The old one stays on
-    /// screen until the new one is there, and stays if there is none.
+    /// Follows another of the suggested routes. All start at the same place, so the energy used
+    /// since then still counts; the distance driven is taken from where the car is on it.
+    func choose(_ index: Int) {
+        guard routes.indices.contains(index), index != chosen else { return }
+        chosen = index
+        offRoute = 0
+        drivenKm = 0
+        if let p = location.last {
+            let at = RouteProfile.progress(RoutePoint(lat: p.coordinate.latitude, lon: p.coordinate.longitude),
+                                           points: points, km: km)
+            if at.offM < 300 { drivenKm = at.km }
+        }
+        if let s = lastReading, let usableKWh { update(s, usableKWh: usableKWh) } else { result = nil }
+    }
+
+    /// The charge on arrival planned for a suggested route, from the charge when it was planned.
+    func plannedSoc(_ index: Int) -> Double? {
+        guard routes.indices.contains(index), let startSoc, let usableKWh else { return nil }
+        return ArrivalForecast.forecast(routes[index].plan, drivenKm: 0, usedKWh: nil, socNow: startSoc, usableKWh: usableKWh).soc
+    }
+
+    /// The car left the route: a new one from here, at most once a minute, without alternatives.
+    /// The old one stays on screen until the new one is there, and stays if there is none.
     private func reroute(from position: CLLocation) {
-        guard !rerouting, Date().timeIntervalSince(lastReroute) > 60 else { return }
+        guard !rerouting, Date().timeIntervalSince(lastReroute) > 60, let target else { return }
         rerouting = true
         lastReroute = Date()
         routeTask = Task { [weak self] in
             guard let self else { return }
-            try? await route(from: position.coordinate)
+            if let r = try? await AppleRoute.find(from: position.coordinate, to: target.item, alternatives: false) {
+                try? await use(r)
+            }
             rerouting = false
         }
     }
@@ -149,15 +231,14 @@ final class TripPlanner {
         routeTask = nil
         location.cancelWaiting()
         target = nil
+        found = nil
         rerouting = false
         offRoute = 0
         lastReroute = .distantPast
         state = .none
         destination = nil
-        points = []
-        km = []
-        heights = []
-        plan = nil
+        routes = []
+        chosen = 0
         result = nil
         startSoc = nil
         startEnergy = nil
@@ -168,7 +249,9 @@ final class TripPlanner {
     /// A new reading from the car: the forecast follows the charge and the energy used since the
     /// route was planned.
     func update(_ s: BatterySnapshot, usableKWh: Double) {
-        guard let plan, let soc = s.socDisplay ?? s.soc else { return }
+        lastReading = s
+        if self.usableKWh != usableKWh { self.usableKWh = usableKWh }
+        guard let plan = route?.plan, let soc = s.socDisplay ?? s.soc else { return }
         if startSoc == nil {
             startSoc = soc
             startEnergy = s.energyRemainingKWh
@@ -184,13 +267,21 @@ final class TripPlanner {
 
     private func moved(to position: CLLocation) {
         guard state == .ready, position.horizontalAccuracy >= 0, position.horizontalAccuracy < 100 else { return }
-        let at = RouteProfile.progress(RoutePoint(lat: position.coordinate.latitude, lon: position.coordinate.longitude),
-                                       points: points, km: km)
+        let here = RoutePoint(lat: position.coordinate.latitude, lon: position.coordinate.longitude)
+        let at = RouteProfile.progress(here, points: points, km: km)
         // Never backwards by more than a little: a wrong fix near a hairpin must not undo the drive.
         if at.offM < 300, at.km > drivenKm - 0.3 { drivenKm = max(drivenKm, at.km) }
         // Three fixes in a row more than 150 m away: the car took another way.
         offRoute = at.offM > ArrivalForecast.offRouteM ? offRoute + 1 : 0
-        if offRoute >= 3, remainingKm > 0.5 { reroute(from: position) }
+        guard offRoute >= 3, remainingKm > 0.5 else { return }
+        // On one of the other suggested routes: follow that one instead of asking for a new route.
+        if let other = routes.indices.first(where: {
+            $0 != chosen && RouteProfile.progress(here, points: routes[$0].points, km: routes[$0].km).offM <= ArrivalForecast.offRouteM
+        }) {
+            choose(other)
+        } else {
+            reroute(from: position)
+        }
     }
 }
 
@@ -302,7 +393,8 @@ final class LocationReader: NSObject, CLLocationManagerDelegate {
     }
 }
 
-/// Apple's route between two places: its line, average speed and duration.
+/// Apple's routes between two places: their line, average speed and duration. With alternatives,
+/// up to three, the best first.
 enum AppleRoute {
     struct Route {
         var line: [RoutePoint]
@@ -314,7 +406,7 @@ enum AppleRoute {
         var errorDescription: String? { L.tripNoRoute }
     }
 
-    static func find(from start: CLLocationCoordinate2D, to item: MKMapItem) async throws -> Route {
+    static func find(from start: CLLocationCoordinate2D, to item: MKMapItem, alternatives: Bool) async throws -> [Route] {
         let request = MKDirections.Request()
         if #available(iOS 26, *) {
             request.source = MKMapItem(location: CLLocation(latitude: start.latitude, longitude: start.longitude), address: nil)
@@ -323,23 +415,38 @@ enum AppleRoute {
         }
         request.destination = item
         request.transportType = .automobile
-        guard let route = try await MKDirections(request: request).calculate().routes.first,
-              route.expectedTravelTime > 0 else { throw NoRoute() }
-        let polyline = route.polyline
-        var coordinates = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: polyline.pointCount)
-        polyline.getCoordinates(&coordinates, range: NSRange(location: 0, length: polyline.pointCount))
-        return Route(line: coordinates.map { RoutePoint(lat: $0.latitude, lon: $0.longitude) },
-                     speedKmh: route.distance / route.expectedTravelTime * 3.6, seconds: route.expectedTravelTime)
+        request.requestsAlternateRoutes = alternatives
+        let routes = try await MKDirections(request: request).calculate().routes
+            .filter { $0.expectedTravelTime > 0 && $0.polyline.pointCount > 1 }
+            .prefix(alternatives ? 3 : 1)
+            .map { route in
+                let polyline = route.polyline
+                var coordinates = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: polyline.pointCount)
+                polyline.getCoordinates(&coordinates, range: NSRange(location: 0, length: polyline.pointCount))
+                return Route(line: coordinates.map { RoutePoint(lat: $0.latitude, lon: $0.longitude) },
+                             speedKmh: route.distance / route.expectedTravelTime * 3.6, seconds: route.expectedTravelTime)
+            }
+        guard !routes.isEmpty else { throw NoRoute() }
+        return Array(routes)
     }
 }
 
 /// Heights along the route from Open-Meteo's elevation service (Copernicus DEM, CC BY 4.0).
-/// 100 points per request; nothing but the points is sent, with a fixed user agent.
+/// 100 points per request; nothing but the points is sent, with a fixed user agent. Every point
+/// counts as one call against the free limit (about 600 a minute, 10,000 a day).
 enum Elevation {
     static let endpoint = "https://api.open-meteo.com/v1/elevation"
 
+    /// Points asked for at most per route plan: the service allows about 600 a minute.
+    static let limit = 500
+
     struct Failure: LocalizedError {
         var errorDescription: String? { L.tripNoHeights }
+    }
+
+    /// Too many points in the last minute: trying again right away does not help.
+    struct Busy: LocalizedError {
+        var errorDescription: String? { L.tripHeightsBusy }
     }
 
     static func heights(_ points: [RoutePoint]) async throws -> [Double] {
@@ -356,6 +463,7 @@ enum Elevation {
             var request = URLRequest(url: parts.url!, timeoutInterval: 20)
             request.setValue("EVBatteryInspector/\(ReportRunner.appVersion) (iOS)", forHTTPHeaderField: "User-Agent")
             let (data, response) = try await session.data(for: request)
+            if (response as? HTTPURLResponse)?.statusCode == 429 { throw Busy() }
             guard (response as? HTTPURLResponse)?.statusCode == 200,
                   let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let values = json["elevation"] as? [Double], values.count == chunk.count else { throw Failure() }

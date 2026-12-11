@@ -24,8 +24,9 @@ apps that read EV high-voltage battery data through an ELM327/STN OBD adapter.
   when the user taps Send after seeing the complete text. `ReportText` masks the VIN and drops
   identifying requests; keep that, and never add device data to a report. And the arrival
   forecast (`TripPlanner.swift` / `.kt`, opt-in): search, position and destination to Apple
-  (iOS) or valhalla1.openstreetmap.de (Android), route points to api.open-meteo.com, once per
-  destination and again after leaving the route; the location only while a destination is set
+  (iOS) or valhalla1.openstreetmap.de (Android), the points of up to three suggested routes to
+  api.open-meteo.com, once per destination (and on "Try again") and again after leaving the route
+  (then one route only); the location only while a destination is set
   (also in the background) or "Record position" (opt-in) records a drive. Recordings with positions
   are shared without them unless the user picks otherwise (`exportURL` / `exportFile`).
 - **No personal data in the repository.** Logs under `Logs/` must go through

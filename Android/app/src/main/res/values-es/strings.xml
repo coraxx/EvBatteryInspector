@@ -506,8 +506,9 @@
     <string name="trend_vehicle">Vehículo</string>
     <string name="trip_arrival">Al llegar</string>
     <string name="trip_choose">Elegir destino</string>
+    <string name="trip_heightsbusy">Demasiadas consultas de altura. Reintenta en un minuto.</string>
     <string name="trip_heightssource">Alturas: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Elige un destino y la app estima la carga al llegar, a partir de las subidas y bajadas de la ruta y del consumo de tu coche en los últimos trayectos. El margen se estrecha mientras conduces, porque el consumo medido toma el relevo. Mientras haya un destino, la app usa tu ubicación. Para la ruta, tu posición y el destino se envían a Apple Mapas (iPhone) o al servidor de rutas de OpenStreetMap valhalla1.openstreetmap.de (Android), y puntos de la ruta a api.open-meteo.com para sus alturas. La app no envía nada más. Puedes desactivarlo en cualquier momento. La previsión sigue con la pantalla apagada o con otra app en primer plano.</string>
+    <string name="trip_info">Elige un destino y la app estima la carga al llegar, a partir de las subidas y bajadas de la ruta y del consumo de tu coche en los últimos trayectos. El margen se estrecha mientras conduces, porque el consumo medido toma el relevo. Las demás rutas propuestas aparecen más claras; toca una para usarla. Mientras haya un destino, la app usa tu ubicación. Para la ruta, tu posición y el destino se envían a Apple Mapas (iPhone) o al servidor de rutas de OpenStreetMap valhalla1.openstreetmap.de (Android), y puntos de las rutas propuestas a api.open-meteo.com para sus alturas. La app no envía nada más. Puedes desactivarlo en cualquier momento. La previsión sigue con la pantalla apagada o con otra app en primer plano.</string>
     <string name="trip_locationdenied">El acceso a la ubicación está desactivado.</string>
     <string name="trip_noheights">No se pudieron cargar las alturas de la ruta.</string>
     <string name="trip_nolocation">Tu ubicación no está disponible.</string>
@@ -518,6 +519,7 @@
     <string name="trip_other">Otro destino</string>
     <string name="trip_remove">Quitar</string>
     <string name="trip_rerouting">Nueva ruta …</string>
+    <string name="trip_retry">Reintentar</string>
     <string name="trip_routesource">Ruta: © colaboradores de OpenStreetMap, Valhalla</string>
     <string name="trip_routing">Calculando la ruta …</string>
     <string name="trip_search">Buscar un lugar</string>

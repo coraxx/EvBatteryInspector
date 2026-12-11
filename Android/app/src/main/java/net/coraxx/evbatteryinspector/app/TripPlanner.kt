@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -37,13 +38,14 @@ import java.util.Locale
 import kotlin.coroutines.resume
 
 /**
- * "Arrival forecast" (opt-in): the user picks a destination, the route from the OpenStreetMap
- * routing server (Valhalla) and the heights along it from Open-Meteo give a plan, and the charge on
- * arrival is worked out from it while driving. The location is only used while a destination is
- * set (also in the background: the session's foreground service then has the location type) or
- * while "Record position" records a drive. When the car leaves the route, a new one is worked out
- * from where it is. What is sent where is listed in PRIVACY.md. iOS has the same in
- * TripPlanner.swift, with Apple's route.
+ * "Arrival forecast" (opt-in): the user picks a destination, the routes from the OpenStreetMap
+ * routing server (Valhalla) and the heights along them from Open-Meteo give a plan for each, and
+ * the charge on arrival is worked out while driving. Up to three suggested routes: the first is
+ * used, the others can be picked instead. The location is only used while a destination is set
+ * (also in the background: the session's foreground service then has the location type) or while
+ * "Record position" records a drive. When the car leaves the route, it changes to another suggested
+ * route it is on, or a new one is worked out from where it is (without alternatives). What is sent
+ * where is listed in PRIVACY.md. iOS has the same in TripPlanner.swift, with Apple's routes.
  */
 @SuppressLint("StaticFieldLeak")    // holds the application context only
 class TripPlanner(private val context: Context, private val prefs: SharedPreferences, private val scope: CoroutineScope) {
@@ -58,6 +60,11 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
     class Place(val title: String, val subtitle: String, val point: RoutePoint)
 
     class Failure(message: String) : Exception(message)
+
+    /** One suggested route: evenly spaced points with their distance from the start and height, the duration and the energy plan. */
+    class Route(val points: List<RoutePoint>, val km: List<Double>, val heights: List<Double>, val minutes: Double, val plan: ArrivalForecast.Plan) {
+        val totalKm: Double get() = km.lastOrNull() ?: 0.0
+    }
 
     /** The opt-in. Turning it off drops the destination and stops the location. */
     var enabled: Boolean
@@ -74,15 +81,23 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         private set
     var destination by mutableStateOf<String?>(null)
         private set
-    /** The route as evenly spaced points with their distance from the start and height. */
-    var points by mutableStateOf(listOf<RoutePoint>())
+    /** The suggested routes; [chosen] is the one the forecast follows. */
+    var routes by mutableStateOf(listOf<Route>())
         private set
-    var km by mutableStateOf(listOf<Double>())
+    var chosen by mutableStateOf(0)
         private set
-    var heights by mutableStateOf(listOf<Double>())
+    /** The charge when the route was planned, and the battery's usable energy: the planned arrival of every suggested route is worked out from them. */
+    var startSoc by mutableStateOf<Double?>(null)
         private set
-    var minutes by mutableStateOf(0.0)
+    var usableKWh by mutableStateOf<Double?>(null)
         private set
+    private val route: Route? get() = routes.getOrNull(chosen)
+    val points: List<RoutePoint> get() = route?.points ?: emptyList()
+    val km: List<Double> get() = route?.km ?: emptyList()
+    val heights: List<Double> get() = route?.heights ?: emptyList()
+    val minutes: Double get() = route?.minutes ?: 0.0
+    /** A failed route can be tried again without searching for the destination again. */
+    val canRetry: Boolean get() = target != null
     var drivenKm by mutableStateOf(0.0)
         private set
     var result by mutableStateOf<ArrivalForecast.Result?>(null)
@@ -98,11 +113,13 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
     /** The location runs now: the session's service adds the location type for it. */
     val tracking: Boolean get() = trackingNow
 
-    private var plan: ArrivalForecast.Plan? = null
-    private var startSoc: Double? = null
     private var startEnergy: Double? = null
+    private var lastReading: BatterySnapshot? = null
     private var routeJob: Job? = null
     private var target: Target? = null
+    /** Valhalla's routes of the last try, kept for a few minutes: when only the heights failed, trying again does not ask for the route again. */
+    private var found: List<Valhalla.Route>? = null
+    private var foundAt = 0L
     private var offRoute = 0
     private var lastReroute = 0L
     /** Positions wanted for a recording, with or without a destination. */
@@ -154,17 +171,37 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         }
     }
 
-    /** Works out the route to a place from where the phone is now. */
+    /** Works out the routes to a place from where the phone is now. */
     fun go(place: Place, history: List<ArrivalForecast.PastDrive>, massKg: Double, appVersion: String) {
         routeJob?.cancel()
         clear()
         destination = place.title
         target = Target(place, history, massKg, appVersion)
+        plan()
+    }
+
+    /** Tries a failed route again: only the heights when the routes are still fresh. */
+    fun retry() {
+        if (!canRetry || state == State.Routing) return
+        routeJob?.cancel()
+        plan()
+    }
+
+    private fun plan() {
+        val t = target ?: return
         state = State.Routing
         routeJob = scope.launch {
             try {
-                val here = current()
-                route(RoutePoint(here.latitude, here.longitude))
+                if (found != null && System.currentTimeMillis() - foundAt > 300_000) found = null
+                val suggested = found ?: run {
+                    val here = current()
+                    Valhalla.route(RoutePoint(here.latitude, here.longitude), t.place.point, t.appVersion, alternatives = true).also {
+                        found = it
+                        foundAt = System.currentTimeMillis()
+                    }
+                }
+                use(suggested)
+                found = null
                 updateLocation()
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -174,36 +211,75 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         }
     }
 
-    /** The route from a point to the destination, its heights and the plan; the forecast starts again from the charge at the next reading. */
-    private suspend fun route(start: RoutePoint) {
+    /** The heights and plans of the routes; the forecast starts again from the charge at the next reading. One height request for all of them ([RouteProfile.heightRequest]). */
+    private suspend fun use(suggested: List<Valhalla.Route>) {
         val t = target ?: throw kotlinx.coroutines.CancellationException()
-        val route = Valhalla.route(start, t.place.point, t.appVersion)
-        var total = 0.0
-        for (i in 1 until route.line.size) total += RouteProfile.distanceM(route.line[i - 1], route.line[i])
-        val r = RouteProfile.resample(route.line, route.speeds, route.speedKmh, RouteProfile.spacingM(total))
-        val smooth = RouteProfile.smooth(Elevation.heights(r.points, t.appVersion))
         val extra = ArrivalForecast.calibration(t.history, t.massKg)
-        plan = ArrivalForecast.plan(RouteProfile.segments(r.km, smooth, r.speeds), t.massKg, extra)
-        points = r.points
-        km = r.km
-        heights = smooth
-        minutes = route.seconds / 60
+        val lines = suggested.map { route ->
+            var total = 0.0
+            for (i in 1 until route.line.size) total += RouteProfile.distanceM(route.line[i - 1], route.line[i])
+            RouteProfile.resample(route.line, route.speeds, route.speedKmh, RouteProfile.spacingM(total))
+        }
+        val request = RouteProfile.heightRequest(lines.map { it.points }, lines.map { it.km }, Elevation.LIMIT)
+        val answers = try {
+            Elevation.heights(request.asked, t.appVersion)
+        } catch (e: Elevation.Busy) {
+            throw e
+        } catch (e: TripPlanner.Failure) {
+            // A passing hiccup of the service: once more after a moment.
+            delay(2_000)
+            Elevation.heights(request.asked, t.appVersion)
+        }
+        val all = RouteProfile.heights(request, lines.map { it.km }, answers)
+        routes = lines.indices.map { i ->
+            val heights = RouteProfile.smooth(all[i])
+            val plan = ArrivalForecast.plan(RouteProfile.segments(lines[i].km, heights, lines[i].speeds), t.massKg, extra)
+            Route(lines[i].points, lines[i].km, heights, suggested[i].seconds / 60, plan)
+        }
+        chosen = 0
         drivenKm = 0.0
         startSoc = null
         startEnergy = null
         result = null
         offRoute = 0
         state = State.Ready
+        val s = lastReading
+        val u = usableKWh
+        if (s != null && u != null) update(s, u)
     }
 
-    /** The car left the route: a new one from here, at most once a minute. The old one stays until the new one is there, and stays if there is none. */
+    /** Follows another of the suggested routes. All start at the same place, so the energy used since then still counts; the distance driven is taken from where the car is on it. */
+    fun choose(index: Int) {
+        if (index !in routes.indices || index == chosen) return
+        chosen = index
+        offRoute = 0
+        drivenKm = 0.0
+        lastFix?.let { p ->
+            val (at, off) = RouteProfile.progress(RoutePoint(p.latitude, p.longitude), points, km)
+            if (off < 300) drivenKm = at
+        }
+        val s = lastReading
+        val u = usableKWh
+        if (s != null && u != null) update(s, u) else result = null
+    }
+
+    /** The charge on arrival planned for a suggested route, from the charge when it was planned. */
+    fun plannedSoc(index: Int): Double? {
+        val r = routes.getOrNull(index) ?: return null
+        val soc = startSoc ?: return null
+        val u = usableKWh ?: return null
+        return ArrivalForecast.forecast(r.plan, 0.0, null, soc, u).soc
+    }
+
+    /** The car left the route: a new one from here, at most once a minute, without alternatives. The old one stays until the new one is there, and stays if there is none. */
     private fun reroute(position: Location) {
+        val t = target ?: return
         if (rerouting || System.currentTimeMillis() - lastReroute < 60_000) return
         rerouting = true
         lastReroute = System.currentTimeMillis()
         routeJob = scope.launch {
             try {
-                route(RoutePoint(position.latitude, position.longitude))
+                use(Valhalla.route(RoutePoint(position.latitude, position.longitude), t.place.point, t.appVersion, alternatives = false))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -219,15 +295,14 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         routeJob?.cancel()
         routeJob = null
         target = null
+        found = null
         rerouting = false
         offRoute = 0
         lastReroute = 0L
         state = State.None
         destination = null
-        points = emptyList()
-        km = emptyList()
-        heights = emptyList()
-        plan = null
+        routes = emptyList()
+        chosen = 0
         result = null
         startSoc = null
         startEnergy = null
@@ -237,7 +312,9 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
 
     /** A new reading from the car: the forecast follows the charge and the energy used since the route was planned. */
     fun update(s: BatterySnapshot, usableKWh: Double) {
-        val plan = plan ?: return
+        lastReading = s
+        this.usableKWh = usableKWh
+        val plan = route?.plan ?: return
         val soc = s.socDisplay ?: s.soc ?: return
         if (startSoc == null) {
             startSoc = soc
@@ -256,12 +333,18 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
         if (!position.hasAccuracy() || position.accuracy >= 100) return
         lastFix = position
         if (state != State.Ready) return
-        val (at, off) = RouteProfile.progress(RoutePoint(position.latitude, position.longitude), points, km)
+        val here = RoutePoint(position.latitude, position.longitude)
+        val (at, off) = RouteProfile.progress(here, points, km)
         // Never backwards by more than a little: a wrong fix near a hairpin must not undo the drive.
         if (off < 300 && at > drivenKm - 0.3) drivenKm = maxOf(drivenKm, at)
         // Three fixes in a row more than 150 m away: the car took another way.
         offRoute = if (off > ArrivalForecast.OFF_ROUTE_M) offRoute + 1 else 0
-        if (offRoute >= 3 && remainingKm > 0.5) reroute(position)
+        if (offRoute < 3 || remainingKm <= 0.5) return
+        // On one of the other suggested routes: follow that one instead of asking for a new route.
+        val other = routes.indices.firstOrNull { i ->
+            i != chosen && RouteProfile.progress(here, routes[i].points, routes[i].km).second <= ArrivalForecast.OFF_ROUTE_M
+        }
+        if (other != null) choose(other) else reroute(position)
     }
 
     private fun provider(): String? = when {
@@ -318,19 +401,20 @@ class TripPlanner(private val context: Context, private val prefs: SharedPrefere
     }
 }
 
-/** A route from the OpenStreetMap routing server run by FOSSGIS (Valhalla): its line, the speed of each stretch and the duration. */
+/** Routes from the OpenStreetMap routing server run by FOSSGIS (Valhalla): their line, the speed of each stretch and the duration. With alternatives, up to three, the best first. */
 object Valhalla {
     const val ENDPOINT = "https://valhalla1.openstreetmap.de/route"
 
     class Route(val line: List<RoutePoint>, val speeds: List<Double>, val speedKmh: Double, val seconds: Double)
 
-    suspend fun route(from: RoutePoint, to: RoutePoint, appVersion: String): Route = withContext(Dispatchers.IO) {
+    suspend fun route(from: RoutePoint, to: RoutePoint, appVersion: String, alternatives: Boolean): List<Route> = withContext(Dispatchers.IO) {
         val body = JSONObject()
             .put("locations", JSONArray()
                 .put(JSONObject().put("lat", from.lat).put("lon", from.lon))
                 .put(JSONObject().put("lat", to.lat).put("lon", to.lon)))
             .put("costing", "auto")
             .put("directions_options", JSONObject().put("units", "kilometers").put("narrative", false))
+            .apply { if (alternatives) put("alternates", 2) }
             .toString().toByteArray()
         val connection = URL(ENDPOINT).openConnection() as HttpURLConnection
         try {
@@ -354,9 +438,19 @@ object Valhalla {
         }
     }
 
+    /** The main route and its alternatives; an alternative that cannot be read is left out. */
+    fun parse(answer: JSONObject): List<Route> {
+        val routes = mutableListOf(parseTrip(answer.getJSONObject("trip")))
+        val alternates = answer.optJSONArray("alternates") ?: JSONArray()
+        for (i in 0 until alternates.length()) {
+            if (routes.size >= 3) break
+            runCatching { parseTrip(alternates.getJSONObject(i).getJSONObject("trip")) }.getOrNull()?.let { routes += it }
+        }
+        return routes
+    }
+
     /** The line of all legs, with the speed of each stretch from the maneuvers' length and time. */
-    fun parse(answer: JSONObject): Route {
-        val trip = answer.getJSONObject("trip")
+    fun parseTrip(trip: JSONObject): Route {
         val legs = trip.getJSONArray("legs")
         val line = mutableListOf<RoutePoint>()
         val speeds = mutableListOf<Double>()
@@ -418,10 +512,16 @@ object Polyline {
 
 /**
  * Heights along the route from Open-Meteo's elevation service (Copernicus DEM, CC BY 4.0).
- * 100 points per request; nothing but the points is sent, with a fixed user agent.
+ * 100 points per request; nothing but the points is sent, with a fixed user agent. Every point
+ * counts as one call against the free limit (about 600 a minute, 10,000 a day).
  */
 object Elevation {
     const val ENDPOINT = "https://api.open-meteo.com/v1/elevation"
+    /** Points asked for at most per route plan: the service allows about 600 a minute. */
+    const val LIMIT = 500
+
+    /** Too many points in the last minute: trying again right away does not help. */
+    class Busy : Exception(L.tripHeightsBusy)
 
     suspend fun heights(points: List<RoutePoint>, appVersion: String): List<Double> = withContext(Dispatchers.IO) {
         val out = mutableListOf<Double>()
@@ -435,11 +535,14 @@ object Elevation {
                 connection.readTimeout = 20_000
                 connection.useCaches = false
                 connection.setRequestProperty("User-Agent", "EVBatteryInspector/$appVersion (Android)")
+                if (connection.responseCode == 429) throw Busy()
                 if (connection.responseCode != 200) throw TripPlanner.Failure(L.tripNoHeights)
                 val values = JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).getJSONArray("elevation")
                 if (values.length() != chunk.size) throw TripPlanner.Failure(L.tripNoHeights)
                 for (i in 0 until values.length()) out += values.getDouble(i)
             } catch (e: TripPlanner.Failure) {
+                throw e
+            } catch (e: Busy) {
                 throw e
             } catch (e: Exception) {
                 throw TripPlanner.Failure(L.tripNoHeights)

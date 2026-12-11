@@ -196,7 +196,11 @@ struct GeometryFixture: Decodable {
     var line: [RoutePoint]
     var speeds: [Double]
     var positions: [RoutePoint]
+    var alternative: [RoutePoint]
 }
+
+/// Heights of the geometry fixture's points for the height request.
+func fixturePointHeight(_ p: RoutePoint) -> Double { 300 + 5000 * (p.lat - 46.5) + 2000 * abs(p.lon - 11.38) }
 
 /// Heights of the geometry fixture: 40 m per km up to km 10, then 25 m per km down.
 func fixtureHeight(_ km: Double) -> Double { km < 10 ? 300 + 40 * km : 700 - 25 * (km - 10) }
@@ -216,6 +220,23 @@ func printRoute(_ g: GeometryFixture) {
         out += "\tat \(f(at.km, 2)) km off \(f(at.offM, 0)) m"
     }
     print(out)
+    // The line and its alternative in one height request, with plenty of points and with few.
+    let lines = [g.line, g.alternative].map { line -> (points: [RoutePoint], km: [Double], speeds: [Double]) in
+        var total = 0.0
+        for (a, b) in zip(line, line.dropFirst()) { total += RouteProfile.distanceM(a, b) }
+        return RouteProfile.resample(line, speeds: nil, defaultSpeedKmh: 60, spacingM: RouteProfile.spacingM(totalM: total))
+    }
+    for limit in [500, 40] {
+        let request = RouteProfile.heightRequest(points: lines.map(\.points), km: lines.map(\.km), limit: limit)
+        let all = RouteProfile.heights(request, km: lines.map(\.km), answers: request.asked.map(fixturePointHeight))
+        var out = "heights\tlimit \(limit)\tasked \(request.asked.count)"
+        for (i, l) in lines.enumerated() {
+            let shared = request.onFirst[i].compactMap { $0 }.count
+            let c = RouteProfile.climb(RouteProfile.smooth(all[i]))
+            out += "\troute \(i) points \(l.points.count) on first \(shared) up \(f(c.up, 1)) down \(f(c.down, 1))"
+        }
+        print(out)
+    }
 }
 
 /// Each sample's position, then the same after leaving them out for sharing.

@@ -1,18 +1,77 @@
 {
-  "comment": "Made-up route line for RouteProfile (ArrivalForecast.swift / .kt): not a real drive. Heights come from a formula in the test: 40 m per km up to km 10, then 25 m per km down.",
+  "comment": "Made-up route line for RouteProfile (ArrivalForecast.swift / .kt): not a real drive. Heights come from a formula in the test: 40 m per km up to km 10, then 25 m per km down. The alternative leaves the line after its third point and meets it again at its last; for the height request (RouteProfile.heightRequest) the heights of asked points come from another formula: 300 m + 5000 m per degree north + 2000 m per degree east or west of 11.38.",
   "massKg": 1500,
   "line": [
-    { "lat": 46.5000, "lon": 11.3000 },
-    { "lat": 46.5200, "lon": 11.3300 },
-    { "lat": 46.5250, "lon": 11.3300 },
-    { "lat": 46.5600, "lon": 11.3900 },
-    { "lat": 46.5900, "lon": 11.4000 },
-    { "lat": 46.6100, "lon": 11.4600 }
+    {
+      "lat": 46.5,
+      "lon": 11.3
+    },
+    {
+      "lat": 46.52,
+      "lon": 11.33
+    },
+    {
+      "lat": 46.525,
+      "lon": 11.33
+    },
+    {
+      "lat": 46.56,
+      "lon": 11.39
+    },
+    {
+      "lat": 46.59,
+      "lon": 11.4
+    },
+    {
+      "lat": 46.61,
+      "lon": 11.46
+    }
   ],
-  "speeds": [50, 30, 90, 100, 70],
+  "speeds": [
+    50,
+    30,
+    90,
+    100,
+    70
+  ],
   "positions": [
-    { "lat": 46.5100, "lon": 11.3150 },
-    { "lat": 46.5700, "lon": 11.3800 },
-    { "lat": 46.6100, "lon": 11.4600 }
+    {
+      "lat": 46.51,
+      "lon": 11.315
+    },
+    {
+      "lat": 46.57,
+      "lon": 11.38
+    },
+    {
+      "lat": 46.61,
+      "lon": 11.46
+    }
+  ],
+  "alternative": [
+    {
+      "lat": 46.5,
+      "lon": 11.3
+    },
+    {
+      "lat": 46.52,
+      "lon": 11.33
+    },
+    {
+      "lat": 46.525,
+      "lon": 11.33
+    },
+    {
+      "lat": 46.55,
+      "lon": 11.42
+    },
+    {
+      "lat": 46.59,
+      "lon": 11.43
+    },
+    {
+      "lat": 46.61,
+      "lon": 11.46
+    }
   ]
 }

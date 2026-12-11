@@ -506,8 +506,9 @@
     <string name="trend_vehicle">Bil</string>
     <string name="trip_arrival">Ved ankomst</string>
     <string name="trip_choose">Vælg mål</string>
+    <string name="trip_heightsbusy">For mange højdeforespørgsler. Prøv igen om et minut.</string>
     <string name="trip_heightssource">Højder: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Vælg et mål, så anslår appen opladningen ved ankomst, ud fra rutens stigninger og fald og bilens forbrug på de seneste ture. Spændet bliver smallere undervejs, fordi det målte forbrug tager over. Så længe et mål er valgt, bruger appen din placering. Til ruten sendes din position og målet til Apple Kort (iPhone) eller til OpenStreetMaps ruteserver valhalla1.openstreetmap.de (Android), og punkter langs ruten til api.open-meteo.com for deres højde. Appen sender ikke andet. Du kan slå det fra når som helst. Prognosen fortsætter med skærmen slukket eller en anden app i forgrunden.</string>
+    <string name="trip_info">Vælg et mål, så anslår appen opladningen ved ankomst, ud fra rutens stigninger og fald og bilens forbrug på de seneste ture. Spændet bliver smallere undervejs, fordi det målte forbrug tager over. Andre foreslåede ruter vises lysere; tryk på en for at bruge den. Så længe et mål er valgt, bruger appen din placering. Til ruten sendes din position og målet til Apple Kort (iPhone) eller til OpenStreetMaps ruteserver valhalla1.openstreetmap.de (Android), og punkter langs de foreslåede ruter til api.open-meteo.com for deres højde. Appen sender ikke andet. Du kan slå det fra når som helst. Prognosen fortsætter med skærmen slukket eller en anden app i forgrunden.</string>
     <string name="trip_locationdenied">Adgang til placering er slået fra.</string>
     <string name="trip_noheights">Højderne langs ruten kunne ikke hentes.</string>
     <string name="trip_nolocation">Din position er ikke tilgængelig.</string>
@@ -518,6 +519,7 @@
     <string name="trip_other">Andet mål</string>
     <string name="trip_remove">Fjern</string>
     <string name="trip_rerouting">Ny rute …</string>
+    <string name="trip_retry">Prøv igen</string>
     <string name="trip_routesource">Rute: © OpenStreetMap-bidragydere, Valhalla</string>
     <string name="trip_routing">Beregner ruten …</string>
     <string name="trip_search">Søg efter et sted</string>

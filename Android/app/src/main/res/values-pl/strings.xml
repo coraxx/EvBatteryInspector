@@ -506,8 +506,9 @@
     <string name="trend_vehicle">Pojazd</string>
     <string name="trip_arrival">Na miejscu</string>
     <string name="trip_choose">Wybierz cel</string>
+    <string name="trip_heightsbusy">Za dużo zapytań o wysokość. Spróbuj ponownie za minutę.</string>
     <string name="trip_heightssource">Wysokości: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Wybierz cel, a aplikacja oszacuje naładowanie na miejscu na podstawie podjazdów i zjazdów na trasie oraz zużycia twojego auta na ostatnich trasach. W trakcie jazdy zakres się zawęża, bo przejmuje zmierzone zużycie. Dopóki cel jest ustawiony, aplikacja używa twojej lokalizacji. Do wyznaczenia trasy twoja pozycja i cel trafiają do Map Apple (iPhone) lub do serwera tras OpenStreetMap valhalla1.openstreetmap.de (Android), a punkty trasy do api.open-meteo.com po ich wysokość. Aplikacja nie wysyła nic więcej. Możesz to w każdej chwili wyłączyć. Prognoza działa dalej przy wyłączonym ekranie lub z inną aplikacją na pierwszym planie.</string>
+    <string name="trip_info">Wybierz cel, a aplikacja oszacuje naładowanie na miejscu na podstawie podjazdów i zjazdów na trasie oraz zużycia twojego auta na ostatnich trasach. W trakcie jazdy zakres się zawęża, bo przejmuje zmierzone zużycie. Inne proponowane trasy są jaśniejsze; dotknij jednej, aby jej użyć. Dopóki cel jest ustawiony, aplikacja używa twojej lokalizacji. Do wyznaczenia trasy twoja pozycja i cel trafiają do Map Apple (iPhone) lub do serwera tras OpenStreetMap valhalla1.openstreetmap.de (Android), a punkty proponowanych tras do api.open-meteo.com po ich wysokość. Aplikacja nie wysyła nic więcej. Możesz to w każdej chwili wyłączyć. Prognoza działa dalej przy wyłączonym ekranie lub z inną aplikacją na pierwszym planie.</string>
     <string name="trip_locationdenied">Dostęp do lokalizacji jest wyłączony.</string>
     <string name="trip_noheights">Nie udało się wczytać wysokości na trasie.</string>
     <string name="trip_nolocation">Twoja lokalizacja jest niedostępna.</string>
@@ -518,6 +519,7 @@
     <string name="trip_other">Inny cel</string>
     <string name="trip_remove">Usuń</string>
     <string name="trip_rerouting">Nowa trasa …</string>
+    <string name="trip_retry">Spróbuj ponownie</string>
     <string name="trip_routesource">Trasa: © współtwórcy OpenStreetMap, Valhalla</string>
     <string name="trip_routing">Obliczanie trasy …</string>
     <string name="trip_search">Szukaj miejsca</string>

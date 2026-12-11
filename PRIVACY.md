@@ -50,8 +50,10 @@ consumption on its last drives.
   search, the geocoder (Android).
 - To plan the route, your position and the destination go to Apple Maps (iPhone) or to the
   OpenStreetMap routing server `valhalla1.openstreetmap.de`, run by the FOSSGIS association
-  (Android).
-- For the heights, points along the route (about every 200 m) go to `api.open-meteo.com`.
+  (Android). Up to three suggested routes come back, so you can pick another one.
+- For the heights, points along the suggested routes (about every 200 m, at most about 500 per
+  destination; where routes overlap only once) go to `api.open-meteo.com`. If that fails,
+  "Try again" asks for the heights once more.
 - These requests carry only the places and a fixed user agent with the app version and platform.
   They are made once per destination, and again from where you are when you leave the route
   (at most once a minute). Nothing about you or your car goes with them.

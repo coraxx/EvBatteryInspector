@@ -253,6 +253,119 @@ object RouteProfile {
         return Pair(up, down)
     }
 
+    /** The points whose heights are asked for when several routes are planned at once. */
+    class HeightRequest(
+        val asked: List<RoutePoint>,
+        /** For each route and point: its place in [asked], or null. */
+        val index: List<List<Int?>>,
+        /** For each route and point: where it lies on the first route (km), if it does. */
+        val onFirst: List<List<Double?>>,
+    )
+
+    /**
+     * The elevation service counts every point, so few are asked for: a point of another route
+     * that lies on the first one (within 30 m) takes the first route's height there, and when more
+     * than [limit] points are left, only every n-th of each stretch is asked for, plus its end.
+     */
+    fun heightRequest(points: List<List<RoutePoint>>, km: List<List<Double>>, limit: Int): HeightRequest {
+        val onFirst: List<List<Double?>> = points.indices.map { r ->
+            if (r == 0) List(points[r].size) { null }
+            else points[r].map { p ->
+                val (at, off) = progress(p, points[0], km[0])
+                if (off <= 30) at else null
+            }
+        }
+        // Stretches of neighbouring points that need their own height.
+        val runs = mutableListOf<Triple<Int, Int, Int>>()
+        for (r in points.indices) {
+            var start: Int? = null
+            for (i in points[r].indices) {
+                if (onFirst[r][i] == null) {
+                    if (start == null) start = i
+                } else if (start != null) {
+                    runs += Triple(r, start, i - 1)
+                    start = null
+                }
+            }
+            if (start != null) runs += Triple(r, start, points[r].size - 1)
+        }
+        fun pick(step: Int): List<Pair<Int, Int>> = runs.flatMap { (route, from, to) ->
+            val out = (from..to step step).map { Pair(route, it) }.toMutableList()
+            if (out.lastOrNull()?.second != to) out += Pair(route, to)
+            out
+        }
+        var step = 1
+        var chosen = pick(1)
+        while (chosen.size > limit && step < 1000) {
+            step += 1
+            chosen = pick(step)
+        }
+        val index = points.map { MutableList<Int?>(it.size) { null } }
+        val asked = mutableListOf<RoutePoint>()
+        for ((r, i) in chosen) {
+            index[r][i] = asked.size
+            asked += points[r][i]
+        }
+        return HeightRequest(asked, index, onFirst)
+    }
+
+    /** The heights of every route from the answers to a height request: asked points have theirs, points on the first route take its height there, the others follow linearly along the route. */
+    fun heights(request: HeightRequest, km: List<List<Double>>, answers: List<Double>): List<List<Double>> {
+        val out = mutableListOf<List<Double>>()
+        for (r in km.indices) {
+            val known: List<Double?> = km[r].indices.map { i ->
+                val a = request.index[r][i]
+                val at = request.onFirst[r][i]
+                when {
+                    a != null && a < answers.size -> answers[a]
+                    r > 0 && at != null && out.isNotEmpty() -> value(at, km[0], out[0])
+                    else -> null
+                }
+            }
+            out += filled(known, km[r])
+        }
+        return out
+    }
+
+    /** The value at [at] km, linear between the neighbouring points. */
+    fun value(at: Double, km: List<Double>, values: List<Double>): Double {
+        if (km.isEmpty() || values.isEmpty()) return 0.0
+        if (at <= km.first()) return values.first()
+        if (at >= km.last()) return values.last()
+        var lo = 0
+        var hi = km.size - 1
+        while (hi - lo > 1) {
+            val mid = (lo + hi) / 2
+            if (km[mid] <= at) lo = mid else hi = mid
+        }
+        val t = if (km[hi] > km[lo]) (at - km[lo]) / (km[hi] - km[lo]) else 0.0
+        return values[lo] + t * (values[hi] - values[lo])
+    }
+
+    /** Missing values linear between the known neighbours along the route; before the first and after the last known one the nearest known value. */
+    fun filled(known: List<Double?>, km: List<Double>): List<Double> {
+        val have = known.indices.filter { known[it] != null }
+        if (have.isEmpty()) return List(known.size) { 0.0 }
+        val firstKnown = have.first()
+        val lastKnown = have.last()
+        val out = MutableList(known.size) { 0.0 }
+        var prev = firstKnown
+        for (i in known.indices) {
+            val v = known[i]
+            when {
+                v != null -> { out[i] = v; prev = i }
+                i < firstKnown -> out[i] = known[firstKnown]!!
+                i > lastKnown -> out[i] = known[lastKnown]!!
+                else -> {
+                    val next = have.first { it > i }
+                    val t = if (km[next] > km[prev]) (km[i] - km[prev]) / (km[next] - km[prev]) else 0.0
+                    out[i] = known[prev]!! + t * (known[next]!! - known[prev]!!)
+                }
+            }
+        }
+        return out
+    }
+
     /** How far along the route [position] is (km) and how far it is from the route (m). */
     fun progress(position: RoutePoint, points: List<RoutePoint>, km: List<Double>): Pair<Double, Double> {
         if (points.isEmpty() || points.size != km.size) return Pair(0.0, Double.POSITIVE_INFINITY)

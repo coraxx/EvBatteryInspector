@@ -506,8 +506,9 @@
     <string name="trend_vehicle">Vozidlo</string>
     <string name="trip_arrival">V cíli</string>
     <string name="trip_choose">Zvolit cíl</string>
+    <string name="trip_heightsbusy">Příliš mnoho dotazů na výšky. Zkus to znovu za minutu.</string>
     <string name="trip_heightssource">Výšky: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Zvol cíl a aplikace odhadne nabití v cíli podle stoupání a klesání trasy a spotřeby tvého auta na posledních jízdách. Během jízdy se rozpětí zužuje, protože přebírá naměřená spotřeba. Dokud je nastaven cíl, aplikace používá tvou polohu. Pro trasu se tvoje poloha a cíl posílají do Apple Map (iPhone) nebo na směrovací server OpenStreetMap valhalla1.openstreetmap.de (Android) a body trasy na api.open-meteo.com kvůli výškám. Nic jiného aplikace neposílá. Můžeš to kdykoli vypnout. Prognóza běží dál i se zhasnutým displejem nebo s jinou aplikací v popředí.</string>
+    <string name="trip_info">Zvol cíl a aplikace odhadne nabití v cíli podle stoupání a klesání trasy a spotřeby tvého auta na posledních jízdách. Během jízdy se rozpětí zužuje, protože přebírá naměřená spotřeba. Další navržené trasy jsou světlejší; klepnutím jednu vybereš. Dokud je nastaven cíl, aplikace používá tvou polohu. Pro trasu se tvoje poloha a cíl posílají do Apple Map (iPhone) nebo na směrovací server OpenStreetMap valhalla1.openstreetmap.de (Android) a body navržených tras na api.open-meteo.com kvůli výškám. Nic jiného aplikace neposílá. Můžeš to kdykoli vypnout. Prognóza běží dál i se zhasnutým displejem nebo s jinou aplikací v popředí.</string>
     <string name="trip_locationdenied">Přístup k poloze je vypnutý.</string>
     <string name="trip_noheights">Výšky podél trasy se nepodařilo načíst.</string>
     <string name="trip_nolocation">Tvoje poloha není k dispozici.</string>
@@ -518,6 +519,7 @@
     <string name="trip_other">Jiný cíl</string>
     <string name="trip_remove">Odebrat</string>
     <string name="trip_rerouting">Nová trasa …</string>
+    <string name="trip_retry">Zkusit znovu</string>
     <string name="trip_routesource">Trasa: © přispěvatelé OpenStreetMap, Valhalla</string>
     <string name="trip_routing">Počítá se trasa …</string>
     <string name="trip_search">Hledat místo</string>

@@ -48,7 +48,7 @@ class ArrivalForecastTest {
             .map { VehicleDefinition.parse(it.readText()) }.sortedBy { it.id }
         val got = defs.map { line(it.id, it.massKg ?: ArrivalForecast.DEFAULT_MASS_KG, history) } +
             line("no-history", ArrivalForecast.DEFAULT_MASS_KG, emptyList())
-        val expected = File(root, "Tools/replay/forecast-expected.txt").readLines().filter { !it.startsWith("route\t") }
+        val expected = File(root, "Tools/replay/forecast-expected.txt").readLines().filter { !it.startsWith("route\t") && !it.startsWith("heights\t") }
         assertEquals(expected.joinToString("\n").trimEnd(), got.joinToString("\n"))
     }
 
@@ -76,5 +76,34 @@ class ArrivalForecastTest {
         }
         val expected = File(root, "Tools/replay/forecast-expected.txt").readLines().first { it.startsWith("route\t") }
         assertEquals(expected, out.toString())
+    }
+
+    /** Heights of the geometry fixture's points for the height request. */
+    private fun fixturePointHeight(p: RoutePoint) = 300 + 5000 * (p.lat - 46.5) + 2000 * Math.abs(p.lon - 11.38)
+
+    @Test
+    fun heightRequestLikeIos() {
+        val o = JSONObject(File(root, "Tools/replay/forecast/route-geometry.json").readText())
+        fun points(name: String) = o.getJSONArray(name).let { a ->
+            (0 until a.length()).map { a.getJSONObject(it).let { p -> RoutePoint(p.getDouble("lat"), p.getDouble("lon")) } }
+        }
+        val lines = listOf(points("line"), points("alternative")).map { line ->
+            var total = 0.0
+            for (i in 1 until line.size) total += RouteProfile.distanceM(line[i - 1], line[i])
+            RouteProfile.resample(line, null, 60.0, RouteProfile.spacingM(total))
+        }
+        val got = listOf(500, 40).map { limit ->
+            val request = RouteProfile.heightRequest(lines.map { it.points }, lines.map { it.km }, limit)
+            val all = RouteProfile.heights(request, lines.map { it.km }, request.asked.map(::fixturePointHeight))
+            val out = StringBuilder("heights\tlimit $limit\tasked ${request.asked.size}")
+            lines.forEachIndexed { i, l ->
+                val shared = request.onFirst[i].count { it != null }
+                val (up, down) = RouteProfile.climb(RouteProfile.smooth(all[i]))
+                out.append("\troute $i points ${l.points.size} on first $shared up ${f(up, 1)} down ${f(down, 1)}")
+            }
+            out.toString()
+        }
+        val expected = File(root, "Tools/replay/forecast-expected.txt").readLines().filter { it.startsWith("heights\t") }
+        assertEquals(expected, got)
     }
 }

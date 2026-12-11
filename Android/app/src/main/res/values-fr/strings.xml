@@ -506,8 +506,9 @@
     <string name="trend_vehicle">Véhicule</string>
     <string name="trip_arrival">À l’arrivée</string>
     <string name="trip_choose">Choisir la destination</string>
+    <string name="trip_heightsbusy">Trop de demandes d’altitude. Réessayez dans une minute.</string>
     <string name="trip_heightssource">Altitudes : Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Choisissez une destination et l’app estime la charge à l’arrivée, à partir des montées et descentes du trajet et de la consommation de votre voiture lors des derniers trajets. La fourchette se resserre en roulant, car la consommation mesurée prend le relais. Tant qu’une destination est définie, l’app utilise votre position. Pour l’itinéraire, votre position et la destination sont envoyées à Apple Plans (iPhone) ou au serveur d’itinéraires OpenStreetMap valhalla1.openstreetmap.de (Android), et des points du trajet à api.open-meteo.com pour leur altitude. L’app n’envoie rien d’autre. Vous pouvez désactiver cela à tout moment. La prévision continue écran éteint ou avec une autre app au premier plan.</string>
+    <string name="trip_info">Choisissez une destination et l’app estime la charge à l’arrivée, à partir des montées et descentes du trajet et de la consommation de votre voiture lors des derniers trajets. La fourchette se resserre en roulant, car la consommation mesurée prend le relais. Les autres itinéraires proposés apparaissent plus clairs ; touchez-en un pour l’utiliser. Tant qu’une destination est définie, l’app utilise votre position. Pour l’itinéraire, votre position et la destination sont envoyées à Apple Plans (iPhone) ou au serveur d’itinéraires OpenStreetMap valhalla1.openstreetmap.de (Android), et des points des itinéraires proposés à api.open-meteo.com pour leur altitude. L’app n’envoie rien d’autre. Vous pouvez désactiver cela à tout moment. La prévision continue écran éteint ou avec une autre app au premier plan.</string>
     <string name="trip_locationdenied">L’accès à la position est désactivé.</string>
     <string name="trip_noheights">Les altitudes du trajet n’ont pas pu être chargées.</string>
     <string name="trip_nolocation">Votre position n’est pas disponible.</string>
@@ -518,6 +519,7 @@
     <string name="trip_other">Autre destination</string>
     <string name="trip_remove">Retirer</string>
     <string name="trip_rerouting">Nouvel itinéraire …</string>
+    <string name="trip_retry">Réessayer</string>
     <string name="trip_routesource">Itinéraire : © contributeurs OpenStreetMap, Valhalla</string>
     <string name="trip_routing">Calcul de l’itinéraire …</string>
     <string name="trip_search">Rechercher un lieu</string>

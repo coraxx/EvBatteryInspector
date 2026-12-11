@@ -506,8 +506,9 @@
     <string name="trend_vehicle">Veículo</string>
     <string name="trip_arrival">À chegada</string>
     <string name="trip_choose">Escolher destino</string>
+    <string name="trip_heightsbusy">Demasiados pedidos de altitude. Tenta novamente daqui a um minuto.</string>
     <string name="trip_heightssource">Altitudes: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Escolhe um destino e a app estima a carga à chegada, a partir das subidas e descidas do percurso e do consumo do teu carro nas últimas viagens. A margem estreita durante a condução, porque o consumo medido passa a contar. Enquanto houver um destino, a app usa a tua localização. Para o percurso, a tua posição e o destino vão para o Apple Mapas (iPhone) ou para o servidor de rotas do OpenStreetMap valhalla1.openstreetmap.de (Android), e pontos do percurso para api.open-meteo.com para as altitudes. A app não envia mais nada. Podes desligar isto a qualquer momento. A previsão continua com o ecrã desligado ou com outra app em primeiro plano.</string>
+    <string name="trip_info">Escolhe um destino e a app estima a carga à chegada, a partir das subidas e descidas do percurso e do consumo do teu carro nas últimas viagens. A margem estreita durante a condução, porque o consumo medido passa a contar. Os outros percursos sugeridos aparecem mais claros; toca num para o usar. Enquanto houver um destino, a app usa a tua localização. Para o percurso, a tua posição e o destino vão para o Apple Mapas (iPhone) ou para o servidor de rotas do OpenStreetMap valhalla1.openstreetmap.de (Android), e pontos dos percursos sugeridos para api.open-meteo.com para as altitudes. A app não envia mais nada. Podes desligar isto a qualquer momento. A previsão continua com o ecrã desligado ou com outra app em primeiro plano.</string>
     <string name="trip_locationdenied">O acesso à localização está desligado.</string>
     <string name="trip_noheights">Não foi possível carregar as altitudes do percurso.</string>
     <string name="trip_nolocation">A tua localização não está disponível.</string>
@@ -518,6 +519,7 @@
     <string name="trip_other">Outro destino</string>
     <string name="trip_remove">Remover</string>
     <string name="trip_rerouting">Nova rota …</string>
+    <string name="trip_retry">Tentar novamente</string>
     <string name="trip_routesource">Percurso: © contribuidores do OpenStreetMap, Valhalla</string>
     <string name="trip_routing">A calcular o percurso …</string>
     <string name="trip_search">Procurar um local</string>

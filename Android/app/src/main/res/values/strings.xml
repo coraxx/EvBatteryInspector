@@ -507,8 +507,9 @@
     <string name="trend_vehicle">Vehicle</string>
     <string name="trip_arrival">On arrival</string>
     <string name="trip_choose">Choose destination</string>
+    <string name="trip_heightsbusy">Too many height requests. Try again in a minute.</string>
     <string name="trip_heightssource">Heights: Open-Meteo (CC BY 4.0)</string>
-    <string name="trip_info">Pick a destination and the app estimates the charge you will have on arrival, from the route\'s climbs and descents and your car\'s consumption on its last drives. The range narrows as you drive and the measured consumption takes over. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the route go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. The forecast keeps going with the screen off or another app in front.</string>
+    <string name="trip_info">Pick a destination and the app estimates the charge you will have on arrival, from the route\'s climbs and descents and your car\'s consumption on its last drives. The range narrows as you drive and the measured consumption takes over. Other suggested routes appear lighter; tap one to use it. While a destination is set, the app uses your location. To plan the route, your position and the destination go to Apple Maps (iPhone) or to the OpenStreetMap routing server valhalla1.openstreetmap.de (Android), and points along the suggested routes go to api.open-meteo.com for their heights. The app sends nothing else. You can turn this off at any time. The forecast keeps going with the screen off or another app in front.</string>
     <string name="trip_locationdenied">Location access is off.</string>
     <string name="trip_noheights">The heights along the route could not be loaded.</string>
     <string name="trip_nolocation">Your location is not available.</string>
@@ -519,6 +520,7 @@
     <string name="trip_other">Other destination</string>
     <string name="trip_remove">Remove</string>
     <string name="trip_rerouting">New route …</string>
+    <string name="trip_retry">Try again</string>
     <string name="trip_routesource">Route: © OpenStreetMap contributors, Valhalla</string>
     <string name="trip_routing">Working out the route …</string>
     <string name="trip_search">Search for a place</string>
