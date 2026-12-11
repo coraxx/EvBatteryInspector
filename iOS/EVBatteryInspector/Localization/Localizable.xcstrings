@@ -8882,6 +8882,1417 @@
         }
       }
     },
+    "check.aux" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12V baterie"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 V-batteri"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12-V-Batterie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 V battery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batería de 12 V"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 V:n akku"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie 12 V"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteria 12 V"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 V-batteri"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12V-accu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akumulator 12 V"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bateria de 12 V"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 V-batteri"
+          }
+        }
+      }
+    },
+    "check.aux.low" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nízké, sledovat"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lav, hold øje"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedrig, beobachten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low, worth watching"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja, conviene vigilar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matala, seuraa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basse, à surveiller"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bassa, da tenere d'occhio"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lav, følg med"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laag, in de gaten houden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niskie, warto obserwować"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixa, a vigiar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låg, håll koll"
+          }
+        }
+      }
+    },
+    "check.aux.ok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá v pořádku"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ser fint ud"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unauffällig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looks fine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece correcta"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Näyttää hyvältä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semble correcte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sembra a posto"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ser bra ut"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziet er goed uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wygląda dobrze"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece em ordem"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ser bra ut"
+          }
+        }
+      }
+    },
+    "check.capacity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapacita (SOH)"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapacitet (SOH)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapazität (SOH)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacity (SOH)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacidad (SOH)"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapasiteetti (SOH)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacité (SOH)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacità (SOH)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapasitet (SOH)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capaciteit (SOH)"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pojemność (SOH)"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacidade (SOH)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapacitet (SOH)"
+          }
+        }
+      }
+    },
+    "check.capacity.fast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klesá rychleji než obvykle"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falder hurtigere end normalt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinkt schneller als üblich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falling faster than usual"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja más rápido de lo habitual"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laskee tavallista nopeammin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baisse plus vite que d'habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cala più rapidamente del solito"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synker raskere enn vanlig"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daalt sneller dan gebruikelijk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spada szybciej niż zwykle"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desce mais depressa do que o habitual"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjunker snabbare än vanligt"
+          }
+        }
+      }
+    },
+    "check.capacity.stable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabilní"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabil"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estable"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vakaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabile"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabil"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabiel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabilna"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estável"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabil"
+          }
+        }
+      }
+    },
+    "check.capacity.usual" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klesá pomalu, jak je obvyklé"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falder langsomt, som normalt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinkt langsam, wie üblich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falling slowly, as usual"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja despacio, lo habitual"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laskee hitaasti, kuten tavallista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baisse lentement, comme d'habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cala lentamente, come di consueto"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synker sakte, som vanlig"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daalt langzaam, zoals gebruikelijk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spada powoli, jak zwykle"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desce devagar, como é habitual"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjunker långsamt, som vanligt"
+          }
+        }
+      }
+    },
+    "check.cells" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Články"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celler"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cells"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celdas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kennot"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cellules"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celle"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celler"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogniwa"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Células"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celler"
+          }
+        }
+      }
+    },
+    "check.cells.ok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádný článek nevybočuje"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen celle skiller sig ud"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Zelle auffällig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cell stands out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna celda destaca"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikään kenno ei erotu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune cellule ne se démarque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna cella si discosta"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen celle skiller seg ut"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen cel valt op"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żadne ogniwo nie odstaje"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma célula se destaca"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen cell sticker ut"
+          }
+        }
+      }
+    },
+    "check.cells.strong" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výrazně vybočuje: %1$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tydeligt afvigende: %1$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutlich abweichend: %1$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clearly off: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación clara: %1$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selvästi poikkeava: %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écart net : %1$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarto netto: %1$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klart avvikende: %1$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duidelijk afwijkend: %1$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyraźnie odstaje: %1$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desvio claro: %1$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tydligt avvikande: %1$@"
+          }
+        }
+      }
+    },
+    "check.cells.watch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybočuje: %1$@, sledovat"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skiller sig ud: %1$@, hold øje"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auffällig: %1$@, beobachten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stands out: %1$@, worth watching"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destacan: %1$@, conviene vigilar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erottuu: %1$@, seuraa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se démarquent : %1$@, à surveiller"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si discostano: %1$@, da tenere d'occhio"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skiller seg ut: %1$@, følg med"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vallen op: %1$@, in de gaten houden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstają: %1$@, warto obserwować"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destacam-se: %1$@, a vigiar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sticker ut: %1$@, håll koll"
+          }
+        }
+      }
+    },
+    "check.delta.ok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustálený"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uændret"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleichbleibend"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steady"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constante"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasainen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costante"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jevn"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelijkblijvend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez zmian"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constante"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jämn"
+          }
+        }
+      }
+    },
+    "check.delta.rising" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roste, sledovat"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stiger, hold øje"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steigt, beobachten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rising, worth watching"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sube, conviene vigilar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kasvaa, seuraa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En hausse, à surveiller"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In aumento, da tenere d'occhio"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Øker, følg med"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stijgt, in de gaten houden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rośnie, warto obserwować"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A subir, a vigiar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ökar, håll koll"
+          }
+        }
+      }
+    },
+    "check.info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hrubý odhad z uložených relací tohoto auta, ne diagnóza. Baterii pořádně otestuje jen servis.\n\nČlánky: porovnání článků níže.\n\nKapacita: SOH auta, nebo bez něj jeho odhad kapacity; porovnává se medián prvních a posledních relací (až %1$@). Pokles pod %2$@ %% (SOH) nebo %3$@ %% (odhad kapacity, který kolísá i s teplotou) se počítá jako stabilní. Označí se ztráta přes %4$@ %% za rok: tímto tempem by baterie po 8 letech měla 70 %%, obvyklou hranici záruky.\n\nRozdíl článků: rozptyl článků v klidu, jen mezi 15 a 90 %% nabití. Označí se, pokud vzrostl o %5$@ mV nebo více.\n\n12V baterie: poslední měření. Pod %6$@ V se označí; při zapnutém autě se obvykle nabíjí 14 až 15 V.\n\nTrend potřebuje alespoň %7$@ relací za %8$@ dní."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et groft skøn ud fra de gemte sessioner for denne bil, ingen diagnose. Kun et værksted kan teste batteriet ordentligt.\n\nCeller: cellesammenligningen længere nede.\n\nKapacitet: bilens SOH eller, uden den, dens kapacitetsskøn; medianen af de første og de seneste sessioner (op til %1$@) sammenlignes. Fald under %2$@ %% (SOH) eller %3$@ %% (kapacitetsskøn, som også svinger med temperaturen) regnes som stabilt. Et tab på mere end %4$@ %% om året markeres: i det tempo ville batteriet være på 70 %% efter 8 år, den sædvanlige garantigrænse.\n\nCelledelta: spredningen mellem cellerne i hvile, kun mellem 15 og 90 %% opladning. Markeres, når den er steget med %5$@ mV eller mere.\n\n12 V-batteri: seneste måling. Under %6$@ V markeres det; når bilen er tændt, oplades det som regel med 14 til 15 V.\n\nEn tendens kræver mindst %7$@ sessioner over %8$@ dage."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine grobe Schätzung aus den gespeicherten Sitzungen dieses Autos, keine Diagnose. Richtig prüfen kann die Batterie nur eine Werkstatt.\n\nZellen: der Zellvergleich weiter unten.\n\nKapazität: der SOH des Autos oder, ohne ihn, seine Kapazitätsschätzung; verglichen wird der Median der ersten und der letzten bis zu %1$@ Sitzungen. Rückgänge unter %2$@ %% (SOH) bzw. %3$@ %% (Kapazitätsschätzung, die auch mit der Temperatur schwankt) gelten als stabil. Markiert wird ein Verlust von mehr als %4$@ %% pro Jahr: In diesem Tempo wäre die Batterie nach 8 Jahren bei 70 %%, der üblichen Garantiegrenze.\n\nZell-Delta: die Spreizung der Zellen in Ruhe, nur zwischen 15 und 90 %% Ladung. Markiert, wenn sie um %5$@ mV oder mehr gestiegen ist.\n\n12-V-Batterie: die letzte Messung. Unter %6$@ V wird sie markiert; bei eingeschaltetem Auto wird sie meist mit 14 bis 15 V geladen.\n\nFür einen Trend braucht es mindestens %7$@ Sitzungen über %8$@ Tage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rough estimate from the sessions stored for this car, not a diagnosis. Only a workshop can test the battery properly.\n\nCells: the cell comparison below.\n\nCapacity: the car's SOH or, without it, its capacity estimate; the median of the first and of the latest up to %1$@ sessions are compared. Drops under %2$@ %% (SOH) or %3$@ %% (capacity estimate, which also moves with temperature) count as stable. Losing more than %4$@ %% a year is marked: at that pace the battery would reach 70 %% after 8 years, the usual warranty limit.\n\nCell delta: the spread between the cells at rest, only between 15 and 90 %% charge. Marked when it rose by %5$@ mV or more.\n\n12 V battery: the latest reading. Below %6$@ V it is marked; while the car is switched on it is usually charged at 14 to 15 V.\n\nA trend needs at least %7$@ sessions over %8$@ days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación aproximada a partir de las sesiones guardadas de este coche, no un diagnóstico. Solo un taller puede revisar la batería a fondo.\n\nCeldas: la comparación de celdas más abajo.\n\nCapacidad: el SOH del coche o, si no lo da, su estimación de capacidad; se compara la mediana de las primeras y de las últimas sesiones (hasta %1$@). Bajadas de menos del %2$@ %% (SOH) o del %3$@ %% (estimación de capacidad, que también varía con la temperatura) cuentan como estables. Se marca una pérdida de más del %4$@ %% al año: a ese ritmo la batería llegaría al 70 %% tras 8 años, el límite habitual de la garantía.\n\nDelta de celdas: la dispersión de las celdas en reposo, solo entre el 15 y el 90 %% de carga. Se marca si subió %5$@ mV o más.\n\nBatería de 12 V: la última medición. Por debajo de %6$@ V se marca; con el coche encendido suele cargarse a 14-15 V.\n\nUna tendencia necesita al menos %7$@ sesiones a lo largo de %8$@ días."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karkea arvio tämän auton tallennetuista istunnoista, ei diagnoosi. Vain korjaamo voi testata akun kunnolla.\n\nKennot: kennovertailu alempana.\n\nKapasiteetti: auton SOH tai sen puuttuessa kapasiteettiarvio; vertailussa on ensimmäisten ja viimeisimpien istuntojen (enintään %1$@) mediaani. Alle %2$@ %%:n (SOH) tai %3$@ %%:n (kapasiteettiarvio, joka vaihtelee myös lämpötilan mukaan) lasku katsotaan vakaaksi. Yli %4$@ %%:n vuotuinen menetys merkitään: sillä tahdilla akku olisi 8 vuoden jälkeen 70 %%:ssa, tavallisessa takuurajassa.\n\nKennoero: kennojen hajonta levossa, vain 15–90 %%:n varauksella. Merkitään, jos se on kasvanut %5$@ mV tai enemmän.\n\n12 V:n akku: viimeisin mittaus. Alle %6$@ V merkitään; auton ollessa päällä sitä ladataan yleensä 14–15 V:lla.\n\nTrendi vaatii vähintään %7$@ istuntoa %8$@ päivän ajalta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une estimation grossière d'après les sessions enregistrées pour ce véhicule, pas un diagnostic. Seul un atelier peut vraiment contrôler la batterie.\n\nCellules : la comparaison des cellules plus bas.\n\nCapacité : le SOH du véhicule ou, à défaut, son estimation de capacité ; on compare la médiane des premières et des dernières sessions (jusqu'à %1$@). Une baisse de moins de %2$@ %% (SOH) ou %3$@ %% (estimation de capacité, qui varie aussi avec la température) compte comme stable. Une perte de plus de %4$@ %% par an est signalée : à ce rythme, la batterie serait à 70 %% après 8 ans, la limite de garantie habituelle.\n\nÉcart cellules : l'écart entre les cellules au repos, seulement entre 15 et 90 %% de charge. Signalé s'il a augmenté de %5$@ mV ou plus.\n\nBatterie 12 V : la dernière mesure. En dessous de %6$@ V elle est signalée ; véhicule allumé, elle est en général chargée à 14 à 15 V.\n\nUne tendance demande au moins %7$@ sessions sur %8$@ jours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una stima approssimativa dalle sessioni salvate per quest'auto, non una diagnosi. Solo un'officina può controllare davvero la batteria.\n\nCelle: il confronto delle celle più in basso.\n\nCapacità: il SOH dell'auto o, in sua assenza, la stima di capacità; si confronta la mediana delle prime e delle ultime sessioni (fino a %1$@). Cali inferiori al %2$@ %% (SOH) o al %3$@ %% (stima di capacità, che varia anche con la temperatura) contano come stabili. Viene segnalata una perdita superiore al %4$@ %% l'anno: a quel ritmo la batteria arriverebbe al 70 %% dopo 8 anni, il limite di garanzia abituale.\n\nDelta celle: la dispersione delle celle a riposo, solo tra il 15 e il 90 %% di carica. Segnalato se è salito di %5$@ mV o più.\n\nBatteria 12 V: l'ultima misurazione. Sotto %6$@ V viene segnalata; ad auto accesa di solito è caricata a 14-15 V.\n\nPer una tendenza servono almeno %7$@ sessioni in %8$@ giorni."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et grovt anslag ut fra de lagrede øktene for denne bilen, ingen diagnose. Bare et verksted kan teste batteriet skikkelig.\n\nCeller: cellesammenligningen lenger ned.\n\nKapasitet: bilens SOH eller, uten den, kapasitetsanslaget; medianen av de første og de siste øktene (opptil %1$@) sammenlignes. Fall under %2$@ %% (SOH) eller %3$@ %% (kapasitetsanslag, som også varierer med temperaturen) regnes som stabilt. Tap på mer enn %4$@ %% i året markeres: i det tempoet ville batteriet være på 70 %% etter 8 år, den vanlige garantigrensen.\n\nCelledelta: spredningen mellom cellene i ro, bare mellom 15 og 90 %% lading. Markeres når den har økt med %5$@ mV eller mer.\n\n12 V-batteri: siste måling. Under %6$@ V markeres det; med bilen slått på lades det vanligvis med 14 til 15 V.\n\nEn trend krever minst %7$@ økter over %8$@ dager."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een ruwe schatting uit de opgeslagen sessies van deze auto, geen diagnose. Alleen een garage kan de accu goed testen.\n\nCellen: de celvergelijking hieronder.\n\nCapaciteit: de SOH van de auto of, zonder SOH, zijn capaciteitsschatting; vergeleken wordt de mediaan van de eerste en de laatste sessies (tot %1$@). Dalingen onder %2$@ %% (SOH) of %3$@ %% (capaciteitsschatting, die ook met de temperatuur schommelt) gelden als stabiel. Een verlies van meer dan %4$@ %% per jaar wordt gemarkeerd: in dat tempo zou de accu na 8 jaar op 70 %% staan, de gebruikelijke garantiegrens.\n\nCeldelta: de spreiding van de cellen in rust, alleen tussen 15 en 90 %% lading. Gemarkeerd als die met %5$@ mV of meer is gestegen.\n\n12V-accu: de laatste meting. Onder %6$@ V wordt die gemarkeerd; met de auto aan wordt hij meestal met 14 tot 15 V geladen.\n\nEen trend vraagt minstens %7$@ sessies over %8$@ dagen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgrubny szacunek na podstawie zapisanych sesji tego auta, nie diagnoza. Tylko warsztat może porządnie sprawdzić baterię.\n\nOgniwa: porównanie ogniw niżej.\n\nPojemność: SOH auta lub, bez niego, szacunek pojemności; porównywana jest mediana pierwszych i ostatnich sesji (do %1$@). Spadki poniżej %2$@ %% (SOH) lub %3$@ %% (szacunek pojemności, który zmienia się też z temperaturą) uznaje się za stabilne. Oznaczana jest utrata ponad %4$@ %% rocznie: w tym tempie bateria miałaby 70 %% po 8 latach, typowa granica gwarancji.\n\nRóżnica ogniw: rozrzut ogniw w spoczynku, tylko przy naładowaniu 15–90 %%. Oznaczana, gdy wzrosła o %5$@ mV lub więcej.\n\nAkumulator 12 V: ostatni pomiar. Poniżej %6$@ V jest oznaczany; przy włączonym aucie zwykle ładowany jest napięciem 14–15 V.\n\nTrend wymaga co najmniej %7$@ sesji w ciągu %8$@ dni."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma estimativa aproximada a partir das sessões guardadas deste carro, não um diagnóstico. Só uma oficina pode testar a bateria a sério.\n\nCélulas: a comparação de células mais abaixo.\n\nCapacidade: o SOH do carro ou, sem ele, a sua estimativa de capacidade; compara-se a mediana das primeiras e das últimas sessões (até %1$@). Descidas abaixo de %2$@ %% (SOH) ou %3$@ %% (estimativa de capacidade, que também varia com a temperatura) contam como estáveis. Uma perda de mais de %4$@ %% por ano é assinalada: a esse ritmo a bateria chegaria a 70 %% após 8 anos, o limite habitual da garantia.\n\nDelta das células: a dispersão das células em repouso, só entre 15 e 90 %% de carga. Assinalada se subiu %5$@ mV ou mais.\n\nBateria de 12 V: a última medição. Abaixo de %6$@ V é assinalada; com o carro ligado costuma ser carregada a 14-15 V.\n\nUma tendência precisa de pelo menos %7$@ sessões ao longo de %8$@ dias."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En grov uppskattning från de sparade sessionerna för den här bilen, ingen diagnos. Bara en verkstad kan testa batteriet ordentligt.\n\nCeller: celljämförelsen längre ner.\n\nKapacitet: bilens SOH eller, utan den, dess kapacitetsuppskattning; medianen av de första och de senaste sessionerna (upp till %1$@) jämförs. Minskningar under %2$@ %% (SOH) eller %3$@ %% (kapacitetsuppskattning, som också varierar med temperaturen) räknas som stabila. En förlust på mer än %4$@ %% per år markeras: i den takten skulle batteriet vara på 70 %% efter 8 år, den vanliga garantigränsen.\n\nCelldelta: spridningen mellan cellerna i vila, bara mellan 15 och 90 %% laddning. Markeras när den har ökat med %5$@ mV eller mer.\n\n12 V-batteri: senaste mätningen. Under %6$@ V markeras det; när bilen är påslagen laddas det oftast med 14 till 15 V.\n\nEn trend kräver minst %7$@ sessioner under %8$@ dagar."
+          }
+        }
+      }
+    },
+    "check.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odhad z vašich měření, ne diagnóza"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skøn ud fra dine målinger, ingen diagnose"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung aus deinen Messungen, keine Diagnose"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimate from your readings, not a diagnosis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación a partir de tus mediciones, no un diagnóstico"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arvio mittauksistasi, ei diagnoosi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation d'après vos mesures, pas un diagnostic"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stima dalle tue misurazioni, non una diagnosi"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anslag ut fra målingene dine, ingen diagnose"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schatting uit je metingen, geen diagnose"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szacunek z Twoich pomiarów, nie diagnoza"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativa a partir das tuas medições, não um diagnóstico"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppskattning från dina mätningar, ingen diagnos"
+          }
+        }
+      }
+    },
+    "check.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrola baterie"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteritjek"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie-Check"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Battery check"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisión de batería"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun tarkistus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilan batterie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check batteria"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterisjekk"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterijcheck"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrola baterii"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificação da bateria"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterikoll"
+          }
+        }
+      }
+    },
+    "check.wait.days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ z %2$@ potřebných dní"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ af %2$@ nødvendige dage"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@ nötigen Tagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ days needed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@ días necesarios"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/%2$@ tarvittavasta päivästä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sur %2$@ jours nécessaires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ di %2$@ giorni necessari"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ av %2$@ nødvendige dager"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ van %2$@ benodigde dagen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ z %2$@ potrzebnych dni"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@ dias necessários"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ av %2$@ nödvändiga dagar"
+          }
+        }
+      }
+    },
     "common.back" : {
       "extractionState" : "manual",
       "localizations" : {

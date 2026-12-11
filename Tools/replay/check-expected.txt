@@ -1,0 +1,15 @@
+empty
+too-few	cells ok [] readings 3	capacity wait soh steady readings 3 days 20	delta wait 6.0 mV readings 3	aux ok 15.10 V
+too-short	cells ok [] readings 8	capacity wait soh steady readings 8 days 12	delta ok 4.4 mV readings 8	aux ok 15.08 V
+soh-stable	cells ok [] readings 10	capacity ok soh steady readings 12 days 300	delta ok 5.3 mV readings 12	aux ok 15.10 V
+soh-usual	capacity ok soh falling readings 30 days 420	delta ok 15.4 mV readings 30	aux ok 14.60 V
+soh-fast	capacity watch soh falling readings 10 days 200	aux ok 14.40 V
+capacity-scatter	capacity ok kWh steady readings 10 days 90
+capacity-fast	capacity watch kWh falling readings 10 days 180
+capacity-slow-years	capacity ok kWh falling readings 12 days 1460
+delta-rising-lfp	delta watch 20.6 mV readings 10
+delta-rising-nmc	delta ok 20.6 mV readings 10
+delta-full-left-out	delta ok 5.0 mV readings 6
+aux-low	aux watch 12.10 V
+cells-watch	cells watch [3] readings 5
+cells-strong	cells strong [3] readings 5

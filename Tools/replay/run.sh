@@ -10,6 +10,7 @@
 # and altitude climb of each drive (drive-expected.txt), which Android must find identically.
 # The arrival forecast for a made-up route (forecast/route-fixture.json) and the points and segments of
 # a made-up route line (forecast/route-geometry.json) must match forecast-expected.txt.
+# The battery check of made-up cars (check/cases.json) must match check-expected.txt.
 set -e
 cd "$(dirname "$0")/../.."
 MODE=${1:-check}
@@ -21,7 +22,7 @@ swiftc -O -swift-version 5 -o $BIN Tools/replay/main.swift $SRC/OBD/ELMClient.sw
   $SRC/Model/BatterySnapshot.swift $SRC/Vehicles/VehicleProfile.swift $SRC/Vehicles/VehicleDefinition.swift \
   $SRC/Vehicles/TeslaProfile.swift $SRC/OBD/SimulatedTransport.swift $SRC/Localization/L.swift \
   $SRC/Model/ReportText.swift $SRC/Model/Recording.swift $SRC/Model/ChargeAnalysis.swift \
-  $SRC/Model/ArrivalForecast.swift 2>&1 | grep -v "warning" || true
+  $SRC/Model/ArrivalForecast.swift $SRC/Model/Garage.swift $SRC/Model/BatteryCheck.swift 2>&1 | grep -v "warning" || true
 [ -x $BIN ] || exit 1
 LOGS=(Logs/obd-log-*.txt Tools/replay/obd-log-*.txt vehicles/obd-log-*.txt)
 # Recordings for the charge analysis: the real ones and two made-up ones (Tools/replay/charge/).
@@ -29,6 +30,7 @@ RECS=(Logs/Aufnahmen/*.meta.json Tools/replay/charge/*.meta.json)
 FORECAST=Tools/replay/forecast/route-fixture.json
 GEOMETRY=Tools/replay/forecast/route-geometry.json
 POSITIONS=Tools/replay/location/positions.jsonl
+CHECKS=Tools/replay/check/cases.json
 case $MODE in
   expect) $BIN expect vehicles $LOGS -AppleLocale de_DE > Tools/replay/expected.jsonl
           echo "$(wc -l < Tools/replay/expected.jsonl | tr -d ' ') readings written to Tools/replay/expected.jsonl"
@@ -42,6 +44,8 @@ case $MODE in
           echo "$(wc -l < Tools/replay/drive-expected.txt | tr -d ' ') drives written to Tools/replay/drive-expected.txt"
           { $BIN forecast vehicles $FORECAST; $BIN route $GEOMETRY; } > Tools/replay/forecast-expected.txt
           $BIN positions $POSITIONS > Tools/replay/location-expected.txt
+          $BIN check $CHECKS > Tools/replay/check-expected.txt
+          echo "$(wc -l < Tools/replay/check-expected.txt | tr -d ' ') battery checks written to Tools/replay/check-expected.txt"
           echo "$(wc -l < Tools/replay/forecast-expected.txt | tr -d ' ') forecasts written to Tools/replay/forecast-expected.txt" ;;
   check)  if $BIN expect vehicles $LOGS -AppleLocale de_DE | diff Tools/replay/expected.jsonl - > ${TMPDIR:-/tmp}/evbi-replay.diff; then
             echo "OK: the vehicle files reproduce Tools/replay/expected.jsonl."
@@ -82,6 +86,11 @@ case $MODE in
             echo "OK: positions and sharing without them match Tools/replay/location-expected.txt."
           else
             echo "Positions differ from Tools/replay/location-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-location.diff; exit 1
+          fi
+          if $BIN check $CHECKS | diff Tools/replay/check-expected.txt - > ${TMPDIR:-/tmp}/evbi-check.diff; then
+            echo "OK: the battery check matches Tools/replay/check-expected.txt."
+          else
+            echo "Battery check differs from Tools/replay/check-expected.txt:"; head -20 ${TMPDIR:-/tmp}/evbi-check.diff; exit 1
           fi
           python3 Tools/readme-badges.py --check || exit 1 ;;
 esac

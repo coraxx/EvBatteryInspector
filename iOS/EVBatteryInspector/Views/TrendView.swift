@@ -97,6 +97,8 @@ struct TrendView: View {
                 InfoButton(text: L.trendInfo)
             }
         }
+        BatteryCheckCard(rows: BatteryCheck.rows(points, chemistry: ProfileInfo.chemistry(vehicle.profileID)),
+                         limitMV: CellAnomalies.limitMV(chemistry: ProfileInfo.chemistry(vehicle.profileID)))
         tiles(points)
         CellAnomalyCard(points: points, chemistry: ProfileInfo.chemistry(vehicle.profileID))
         if hasKm {
@@ -163,6 +165,100 @@ private struct Tile: View {
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+/// "Is my battery fine?" at a glance: one row per check, with a mark for fine, worth watching or
+/// not enough data yet. An estimate from the stored sessions, never a diagnosis.
+private struct BatteryCheckCard: View {
+    let rows: [BatteryCheck.Row]
+    let limitMV: Double
+
+    var body: some View {
+        if !rows.isEmpty {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L.checkTitle).font(.subheadline.weight(.semibold))
+                            Text(L.checkSubtitle).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        InfoButton(text: L.checkInfo(BatteryCheck.window, fmt(BatteryCheck.sohScatter, 0),
+                                                     fmt(BatteryCheck.capacityScatter, 0), fmt(BatteryCheck.warrantyRate, 2),
+                                                     fmt(limitMV, 0), fmt(BatteryCheck.auxLow, 1),
+                                                     BatteryCheck.minReadings, fmt(BatteryCheck.minDays, 0)))
+                    }
+                    ForEach(rows, id: \.self) { row in
+                        let (title, text, value) = Self.texts(row)
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Image(systemName: Self.icon(row.state)).foregroundStyle(Self.tone(row.state))
+                                .frame(width: 20)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(title).font(.subheadline)
+                                Text(text).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            if let value {
+                                Text(verbatim: value).font(.subheadline.weight(.semibold)).monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    static func icon(_ state: BatteryCheck.State) -> String {
+        switch state {
+        case .ok: "checkmark.circle.fill"
+        case .watch: "exclamationmark.circle.fill"
+        case .strong: "exclamationmark.triangle.fill"
+        case .wait: "hourglass"
+        }
+    }
+
+    static func tone(_ state: BatteryCheck.State) -> Color {
+        switch state {
+        case .ok: Theme.accent
+        case .watch: Theme.watch
+        case .strong: Theme.hot
+        case .wait: .secondary
+        }
+    }
+
+    /// Title, state text and value (if any) of one row.
+    static func texts(_ row: BatteryCheck.Row) -> (String, String, String?) {
+        func few(_ readings: Int, _ needed: Int) -> String { L.heatmapAnomalyFewDetail(readings, needed) }
+        switch row {
+        case let .cells(state, cells, readings):
+            let list = cells.prefix(3).map(String.init).joined(separator: ", ") + (cells.count > 3 ? ", …" : "")
+            let text: String = switch state {
+            case .ok: L.checkCellsOk
+            case .watch: L.checkCellsWatch(list)
+            case .strong: L.checkCellsStrong(list)
+            case .wait: few(readings, CellAnomalies.minReadings)
+            }
+            return (L.checkCells, text, nil)
+        case let .capacity(state, soh, falling, readings, days):
+            let text: String = switch state {
+            case .wait: readings < BatteryCheck.minReadings ? few(readings, BatteryCheck.minReadings)
+                : L.checkWaitDays(days, fmt(BatteryCheck.minDays, 0))
+            case .ok: falling ? L.checkCapacityUsual : L.checkCapacityStable
+            case .watch, .strong: L.checkCapacityFast
+            }
+            return (soh ? L.checkCapacity : L.valueCapacity, text, nil)
+        case let .delta(state, latestMV, readings):
+            let text: String = switch state {
+            case .wait: few(readings, BatteryCheck.minReadings)
+            case .ok: L.checkDeltaOk
+            case .watch, .strong: L.checkDeltaRising
+            }
+            return (L.valueCellDelta, text, fmt(latestMV, 0, "mV"))
+        case let .aux(state, volts):
+            return (L.checkAux, state == .ok ? L.checkAuxOk : L.checkAuxLow, fmt(volts, 1, "V"))
+        }
     }
 }
 

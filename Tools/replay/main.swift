@@ -240,6 +240,54 @@ func printPositions(_ data: Data) {
     print("shared without position\tsamples \(after.count)\tpositions \(after.filter { $0.lat != nil || $0.lon != nil }.count)\tother values \(unchanged ? "unchanged" : "CHANGED")")
 }
 
+/// Garage.swift checks a restored car file's name with the app's Backup, which the replay leaves out.
+enum Backup {
+    static func isSafeName(_ name: String) -> Bool { !name.isEmpty && !name.contains("/") }
+}
+
+/// One made-up car for the battery check (Tools/replay/check/cases.json).
+struct CheckCase: Decodable {
+    struct Point: Decodable {
+        var day: Double
+        var soh: Double?
+        var capacityKWh: Double?
+        var cellDeltaMV: Double?
+        var aux12V: Double?
+        var socStart: Double?
+        var socEnd: Double?
+        var cellOffsetsMV: [Double]?
+    }
+    var name: String
+    var chemistry: String?
+    var points: [Point]
+}
+
+/// The battery check's rows for each made-up car, one line per car.
+func printChecks(_ cases: [CheckCase]) {
+    func n(_ v: Double, _ digits: Int) -> String { String(format: "%.\(digits)f", v) }
+    for c in cases {
+        let points = c.points.enumerated().map { i, p in
+            LogPoint(id: "\(c.name)-\(i)", date: Date(timeIntervalSince1970: p.day * 86400), duration: 600, kind: .parked,
+                     soh: p.soh, capacityKWh: p.capacityKWh, cellDeltaMV: p.cellDeltaMV, aux12V: p.aux12V,
+                     socStart: p.socStart, socEnd: p.socEnd, cellOffsetsMV: p.cellOffsetsMV)
+        }
+        var line = c.name
+        for row in BatteryCheck.rows(points, chemistry: c.chemistry) {
+            switch row {
+            case let .cells(state, cells, readings):
+                line += "\tcells \(state.rawValue) \(cells) readings \(readings)"
+            case let .capacity(state, soh, falling, readings, days):
+                line += "\tcapacity \(state.rawValue) \(soh ? "soh" : "kWh") \(falling ? "falling" : "steady") readings \(readings) days \(days)"
+            case let .delta(state, latestMV, readings):
+                line += "\tdelta \(state.rawValue) \(n(latestMV, 1)) mV readings \(readings)"
+            case let .aux(state, volts):
+                line += "\taux \(state.rawValue) \(n(volts, 2)) V"
+            }
+        }
+        print(line)
+    }
+}
+
 @MainActor
 func main() async {
     let args = CommandLine.arguments
@@ -293,6 +341,16 @@ func main() async {
         printPositions(data)
         exit(0)
     }
+    // "check <cases.json>": the battery check for made-up cars, which Android must work out identically.
+    if args.count == 3, args[1] == "check" {
+        do {
+            printChecks(try JSONDecoder().decode([CheckCase].self, from: Data(contentsOf: URL(fileURLWithPath: args[2]))))
+            exit(0)
+        } catch {
+            print("check: \(error)")
+            exit(1)
+        }
+    }
     // "forecast <vehicles dir> <fixture.json>": the arrival forecast for a made-up route, which
     // Android must work out identically.
     if args.count == 4, args[1] == "forecast" {
@@ -306,7 +364,7 @@ func main() async {
         }
     }
     guard args.count >= 4, args[1] == "expect" else {
-        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>... | replay forecast <vehicles dir> <fixture.json> | replay route <geometry.json> | replay positions <recording.jsonl>")
+        print("usage: replay expect <vehicles dir> <log>... | replay report <fixture.json> [n] | replay charge <meta.json>... | replay drive <meta.json>... | replay forecast <vehicles dir> <fixture.json> | replay route <geometry.json> | replay positions <recording.jsonl> | replay check <cases.json>")
         exit(2)
     }
     let defs: [String: VehicleDefinition]

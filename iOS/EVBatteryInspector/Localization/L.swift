@@ -217,6 +217,40 @@ enum L {
     static var chargeWaiting: String { tr("charge.waiting") }
     /// With a Wi-Fi adapter only while the app is open.
     static var chargeWifiHint: String { tr("charge.wifiHint") }
+    /// 12 V battery
+    static var checkAux: String { tr("check.aux") }
+    /// Low, worth watching
+    static var checkAuxLow: String { tr("check.aux.low") }
+    /// Looks fine
+    static var checkAuxOk: String { tr("check.aux.ok") }
+    /// Capacity (SOH)
+    static var checkCapacity: String { tr("check.capacity") }
+    /// Falling faster than usual
+    static var checkCapacityFast: String { tr("check.capacity.fast") }
+    /// Stable
+    static var checkCapacityStable: String { tr("check.capacity.stable") }
+    /// Falling slowly, as usual
+    static var checkCapacityUsual: String { tr("check.capacity.usual") }
+    /// Cells
+    static var checkCells: String { tr("check.cells") }
+    /// No cell stands out
+    static var checkCellsOk: String { tr("check.cells.ok") }
+    /// Clearly off: {0}
+    static func checkCellsStrong(_ a0: Any) -> String { tr("check.cells.strong", a0) }
+    /// Stands out: {0}, worth watching
+    static func checkCellsWatch(_ a0: Any) -> String { tr("check.cells.watch", a0) }
+    /// Steady
+    static var checkDeltaOk: String { tr("check.delta.ok") }
+    /// Rising, worth watching
+    static var checkDeltaRising: String { tr("check.delta.rising") }
+    /// A rough estimate from the sessions stored for this car, not a diagnosis. Only a workshop can test the battery properly.  Cells: the cell comparison below.  Capacity: the car's SOH or, without it, its capacity estimate; the median of the first and of the latest up to {0} sessions are compared. Drops under {1} % (SOH) or {2} % (capacity estimate, which also moves with temperature) count as stable. Losing more than {3} % a year is marked: at that pace the battery would reach 70 % after 8 years, the usual warranty limit.  Cell delta: the spread between the cells at rest, only between 15 and 90 % charge. Marked when it rose by {4} mV or more.  12 V battery: the latest reading. Below {5} V it is marked; while the car is switched on it is usually charged at 14 to 15 V.  A trend needs at least {6} sessions over {7} days.
+    static func checkInfo(_ a0: Any, _ a1: Any, _ a2: Any, _ a3: Any, _ a4: Any, _ a5: Any, _ a6: Any, _ a7: Any) -> String { tr("check.info", a0, a1, a2, a3, a4, a5, a6, a7) }
+    /// Estimate from your readings, not a diagnosis
+    static var checkSubtitle: String { tr("check.subtitle") }
+    /// Battery check
+    static var checkTitle: String { tr("check.title") }
+    /// {0} of {1} days needed
+    static func checkWaitDays(_ a0: Any, _ a1: Any) -> String { tr("check.wait.days", a0, a1) }
     /// Back
     static var commonBack: String { tr("common.back") }
     /// Cancel

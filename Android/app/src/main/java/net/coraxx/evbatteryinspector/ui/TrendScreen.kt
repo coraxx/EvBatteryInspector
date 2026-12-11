@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -59,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.coraxx.evbatteryinspector.app.AppModel
+import net.coraxx.evbatteryinspector.model.BatteryCheck
 import net.coraxx.evbatteryinspector.model.CellAnomalies
 import net.coraxx.evbatteryinspector.model.LogPoint
 import net.coraxx.evbatteryinspector.model.PointKind
@@ -150,6 +152,10 @@ fun TrendScreen(openPoints: (Vehicle) -> Unit) {
                 }
             }
         }
+        item {
+            val chemistry = ProfileInfo.chemistry(vehicle.profileID)
+            BatteryCheckCard(BatteryCheck.rows(points, chemistry), CellAnomalies.limitMV(chemistry))
+        }
         item { Tiles(points) }
         item { CellAnomalyCard(points, ProfileInfo.chemistry(vehicle.profileID)) }
         if (hasKm) {
@@ -225,6 +231,76 @@ private fun TrendTile(modifier: Modifier, label: String, value: String, note: St
         Text(label, color = Theme.secondary, style = MaterialTheme.typography.bodySmall)
         Text(value, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, maxLines = 1, style = Tabular)
         Text(note, color = Theme.secondary, fontSize = 10.sp, maxLines = 1)
+    }
+}
+
+/**
+ * "Is my battery fine?" at a glance: one row per check, with a mark for fine, worth watching or
+ * not enough data yet. An estimate from the stored sessions, never a diagnosis.
+ */
+@Composable
+private fun BatteryCheckCard(rows: List<BatteryCheck.Row>, limitMV: Double) {
+    if (rows.isEmpty()) return
+    Card {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(L.checkTitle, fontWeight = FontWeight.SemiBold)
+                    Text(L.checkSubtitle, style = MaterialTheme.typography.bodySmall, color = Theme.secondary)
+                }
+                InfoButton(L.checkInfo(BatteryCheck.WINDOW, fmt(BatteryCheck.SOH_SCATTER, 0),
+                    fmt(BatteryCheck.CAPACITY_SCATTER, 0), fmt(BatteryCheck.WARRANTY_RATE, 2),
+                    fmt(limitMV, 0), fmt(BatteryCheck.AUX_LOW, 1),
+                    BatteryCheck.MIN_READINGS, fmt(BatteryCheck.MIN_DAYS, 0)))
+            }
+            for (row in rows) {
+                val (title, text, value) = checkTexts(row)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val (icon, tint) = when (row.state) {
+                        BatteryCheck.State.OK -> Icons.Filled.CheckCircle to Theme.accent
+                        BatteryCheck.State.WATCH -> Icons.Filled.Error to Theme.yellow
+                        BatteryCheck.State.STRONG -> Icons.Filled.Warning to Theme.hot
+                        BatteryCheck.State.WAIT -> Icons.Filled.HourglassEmpty to Theme.secondary
+                    }
+                    Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(title)
+                        Text(text, style = MaterialTheme.typography.bodySmall, color = Theme.secondary)
+                    }
+                    if (value != null) Text(value, fontWeight = FontWeight.SemiBold, style = Tabular, color = Theme.secondary)
+                }
+            }
+        }
+    }
+}
+
+/** Title, state text and value (if any) of one row. */
+private fun checkTexts(row: BatteryCheck.Row): Triple<String, String, String?> {
+    fun few(readings: Int, needed: Int) = L.heatmapAnomalyFewDetail(readings, needed)
+    return when (row) {
+        is BatteryCheck.Row.Cells -> {
+            val list = row.cells.take(3).joinToString(", ") + if (row.cells.size > 3) ", …" else ""
+            Triple(L.checkCells, when (row.state) {
+                BatteryCheck.State.OK -> L.checkCellsOk
+                BatteryCheck.State.WATCH -> L.checkCellsWatch(list)
+                BatteryCheck.State.STRONG -> L.checkCellsStrong(list)
+                BatteryCheck.State.WAIT -> few(row.readings, CellAnomalies.MIN_READINGS)
+            }, null)
+        }
+        is BatteryCheck.Row.Capacity -> Triple(if (row.soh) L.checkCapacity else L.valueCapacity, when (row.state) {
+            BatteryCheck.State.WAIT -> if (row.readings < BatteryCheck.MIN_READINGS) few(row.readings, BatteryCheck.MIN_READINGS)
+                else L.checkWaitDays(row.days, fmt(BatteryCheck.MIN_DAYS, 0))
+            BatteryCheck.State.OK -> if (row.falling) L.checkCapacityUsual else L.checkCapacityStable
+            else -> L.checkCapacityFast
+        }, null)
+        is BatteryCheck.Row.Delta -> Triple(L.valueCellDelta, when (row.state) {
+            BatteryCheck.State.WAIT -> few(row.readings, BatteryCheck.MIN_READINGS)
+            BatteryCheck.State.OK -> L.checkDeltaOk
+            else -> L.checkDeltaRising
+        }, fmt(row.latestMV, 0, "mV"))
+        is BatteryCheck.Row.Aux -> Triple(L.checkAux, if (row.state == BatteryCheck.State.OK) L.checkAuxOk else L.checkAuxLow,
+            fmt(row.volts, 1, "V"))
     }
 }
 

@@ -1,0 +1,1119 @@
+[
+ {
+  "name": "empty",
+  "points": []
+ },
+ {
+  "name": "too-few",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "soh": 95,
+    "cellDeltaMV": 6.0,
+    "aux12V": 15.1,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 10.0,
+    "soh": 95,
+    "cellDeltaMV": 6.0,
+    "aux12V": 15.1,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     1.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 20.0,
+    "soh": 95,
+    "cellDeltaMV": 6.0,
+    "aux12V": 15.1,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.3,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   }
+  ]
+ },
+ {
+  "name": "too-short",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "soh": 95,
+    "cellDeltaMV": 5.0,
+    "aux12V": 15.08,
+    "socStart": 70,
+    "socEnd": 60,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 1.7,
+    "soh": 95,
+    "cellDeltaMV": 6.0,
+    "aux12V": 15.08,
+    "socStart": 70,
+    "socEnd": 60,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     1.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 3.4,
+    "soh": 95,
+    "cellDeltaMV": 4.7,
+    "aux12V": 15.08,
+    "socStart": 70,
+    "socEnd": 60,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.3,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 5.1,
+    "soh": 95,
+    "cellDeltaMV": 4.1,
+    "aux12V": 15.08,
+    "socStart": 70,
+    "socEnd": 60,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.9,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 6.9,
+    "soh": 95,
+    "cellDeltaMV": 5.5,
+    "aux12V": 15.08,
+    "socStart": 70,
+    "socEnd": 60,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.5,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 8.6,
+    "soh": 95,
+    "cellDeltaMV": 5.8,
+    "aux12V": 15.08,
+    "socStart": 70,
+    "socEnd": 60,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.8,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 10.3,
+    "soh": 95,
+    "cellDeltaMV": 4.3,
+    "aux12V": 15.08,
+    "socStart": 70,
+    "socEnd": 60,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.7,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 12.0,
+    "soh": 95,
+    "cellDeltaMV": 4.4,
+    "aux12V": 15.08,
+    "socStart": 70,
+    "socEnd": 60,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.6,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   }
+  ]
+ },
+ {
+  "name": "soh-stable",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "soh": 95,
+    "capacityKWh": 36.0,
+    "cellDeltaMV": 5.5,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 27.3,
+    "soh": 95,
+    "capacityKWh": 36.99,
+    "cellDeltaMV": 7.0,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     1.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 54.5,
+    "soh": 95,
+    "capacityKWh": 35.74,
+    "cellDeltaMV": 5.1,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.3,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 81.8,
+    "soh": 95,
+    "capacityKWh": 35.07,
+    "cellDeltaMV": 4.1,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.9,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 109.1,
+    "soh": 95,
+    "capacityKWh": 36.49,
+    "cellDeltaMV": 6.2,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.5,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 136.4,
+    "soh": 95,
+    "capacityKWh": 36.8,
+    "cellDeltaMV": 6.7,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.8,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 163.6,
+    "soh": 95,
+    "capacityKWh": 35.3,
+    "cellDeltaMV": 4.5,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.7,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 190.9,
+    "soh": 95,
+    "capacityKWh": 35.38,
+    "cellDeltaMV": 4.6,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.6,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 218.2,
+    "soh": 94,
+    "capacityKWh": 36.86,
+    "cellDeltaMV": 6.8,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.9,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 245.5,
+    "soh": 94,
+    "capacityKWh": 36.4,
+    "cellDeltaMV": 6.1,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     0.4,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 272.7,
+    "soh": 94,
+    "capacityKWh": 35.04,
+    "cellDeltaMV": 4.1,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -1.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 300.0,
+    "soh": 94,
+    "capacityKWh": 35.85,
+    "cellDeltaMV": 5.3,
+    "aux12V": 15.1,
+    "socStart": 80,
+    "socEnd": 55,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -0.1,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   }
+  ]
+ },
+ {
+  "name": "soh-usual",
+  "chemistry": "nmc",
+  "points": [
+   {
+    "day": 0.0,
+    "soh": 97,
+    "cellDeltaMV": 12.0,
+    "aux12V": 14.6
+   },
+   {
+    "day": 14.5,
+    "soh": 97,
+    "cellDeltaMV": 13.1,
+    "aux12V": 14.6
+   },
+   {
+    "day": 29.0,
+    "soh": 97,
+    "cellDeltaMV": 12.0,
+    "aux12V": 14.6
+   },
+   {
+    "day": 43.4,
+    "soh": 97,
+    "cellDeltaMV": 11.5,
+    "aux12V": 14.6
+   },
+   {
+    "day": 57.9,
+    "soh": 97,
+    "cellDeltaMV": 13.0,
+    "aux12V": 14.6
+   },
+   {
+    "day": 72.4,
+    "soh": 97,
+    "cellDeltaMV": 13.5,
+    "aux12V": 14.6
+   },
+   {
+    "day": 86.9,
+    "soh": 97,
+    "cellDeltaMV": 12.1,
+    "aux12V": 14.6
+   },
+   {
+    "day": 101.4,
+    "soh": 96,
+    "cellDeltaMV": 12.3,
+    "aux12V": 14.6
+   },
+   {
+    "day": 115.9,
+    "soh": 96,
+    "cellDeltaMV": 14.0,
+    "aux12V": 14.6
+   },
+   {
+    "day": 130.3,
+    "soh": 96,
+    "cellDeltaMV": 13.6,
+    "aux12V": 14.6
+   },
+   {
+    "day": 144.8,
+    "soh": 96,
+    "cellDeltaMV": 12.4,
+    "aux12V": 14.6
+   },
+   {
+    "day": 159.3,
+    "soh": 96,
+    "cellDeltaMV": 13.4,
+    "aux12V": 14.6
+   },
+   {
+    "day": 173.8,
+    "soh": 96,
+    "cellDeltaMV": 14.7,
+    "aux12V": 14.6
+   },
+   {
+    "day": 188.3,
+    "soh": 96,
+    "cellDeltaMV": 13.7,
+    "aux12V": 14.6
+   },
+   {
+    "day": 202.8,
+    "soh": 96,
+    "cellDeltaMV": 13.0,
+    "aux12V": 14.6
+   },
+   {
+    "day": 217.2,
+    "soh": 96,
+    "cellDeltaMV": 14.4,
+    "aux12V": 14.6
+   },
+   {
+    "day": 231.7,
+    "soh": 96,
+    "cellDeltaMV": 15.1,
+    "aux12V": 14.6
+   },
+   {
+    "day": 246.2,
+    "soh": 96,
+    "cellDeltaMV": 13.8,
+    "aux12V": 14.6
+   },
+   {
+    "day": 260.7,
+    "soh": 96,
+    "cellDeltaMV": 13.8,
+    "aux12V": 14.6
+   },
+   {
+    "day": 275.2,
+    "soh": 96,
+    "cellDeltaMV": 15.4,
+    "aux12V": 14.6
+   },
+   {
+    "day": 289.7,
+    "soh": 95,
+    "cellDeltaMV": 15.3,
+    "aux12V": 14.6
+   },
+   {
+    "day": 304.1,
+    "soh": 95,
+    "cellDeltaMV": 14.0,
+    "aux12V": 14.6
+   },
+   {
+    "day": 318.6,
+    "soh": 95,
+    "cellDeltaMV": 14.7,
+    "aux12V": 14.6
+   },
+   {
+    "day": 333.1,
+    "soh": 95,
+    "cellDeltaMV": 16.2,
+    "aux12V": 14.6
+   },
+   {
+    "day": 347.6,
+    "soh": 95,
+    "cellDeltaMV": 15.4,
+    "aux12V": 14.6
+   },
+   {
+    "day": 362.1,
+    "soh": 95,
+    "cellDeltaMV": 14.5,
+    "aux12V": 14.6
+   },
+   {
+    "day": 376.6,
+    "soh": 95,
+    "cellDeltaMV": 15.8,
+    "aux12V": 14.6
+   },
+   {
+    "day": 391.0,
+    "soh": 95,
+    "cellDeltaMV": 16.7,
+    "aux12V": 14.6
+   },
+   {
+    "day": 405.5,
+    "soh": 95,
+    "cellDeltaMV": 15.4,
+    "aux12V": 14.6
+   },
+   {
+    "day": 420.0,
+    "soh": 95,
+    "cellDeltaMV": 15.2,
+    "aux12V": 14.6
+   }
+  ]
+ },
+ {
+  "name": "soh-fast",
+  "chemistry": "nmc",
+  "points": [
+   {
+    "day": 0.0,
+    "soh": 97,
+    "aux12V": 14.4
+   },
+   {
+    "day": 22.2,
+    "soh": 96,
+    "aux12V": 14.4
+   },
+   {
+    "day": 44.4,
+    "soh": 96,
+    "aux12V": 14.4
+   },
+   {
+    "day": 66.7,
+    "soh": 95,
+    "aux12V": 14.4
+   },
+   {
+    "day": 88.9,
+    "soh": 95,
+    "aux12V": 14.4
+   },
+   {
+    "day": 111.1,
+    "soh": 94,
+    "aux12V": 14.4
+   },
+   {
+    "day": 133.3,
+    "soh": 94,
+    "aux12V": 14.4
+   },
+   {
+    "day": 155.6,
+    "soh": 93,
+    "aux12V": 14.4
+   },
+   {
+    "day": 177.8,
+    "soh": 93,
+    "aux12V": 14.4
+   },
+   {
+    "day": 200.0,
+    "soh": 92,
+    "aux12V": 14.4
+   }
+  ]
+ },
+ {
+  "name": "capacity-scatter",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "capacityKWh": 36.0
+   },
+   {
+    "day": 10.0,
+    "capacityKWh": 37.0
+   },
+   {
+    "day": 20.0,
+    "capacityKWh": 35.54
+   },
+   {
+    "day": 30.0,
+    "capacityKWh": 34.71
+   },
+   {
+    "day": 40.0,
+    "capacityKWh": 36.19
+   },
+   {
+    "day": 50.0,
+    "capacityKWh": 36.43
+   },
+   {
+    "day": 60.0,
+    "capacityKWh": 34.7
+   },
+   {
+    "day": 70.0,
+    "capacityKWh": 34.7
+   },
+   {
+    "day": 80.0,
+    "capacityKWh": 36.23
+   },
+   {
+    "day": 90.0,
+    "capacityKWh": 35.64
+   }
+  ]
+ },
+ {
+  "name": "capacity-fast",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "capacityKWh": 36.0
+   },
+   {
+    "day": 20.0,
+    "capacityKWh": 35.56
+   },
+   {
+    "day": 40.0,
+    "capacityKWh": 35.11
+   },
+   {
+    "day": 60.0,
+    "capacityKWh": 34.67
+   },
+   {
+    "day": 80.0,
+    "capacityKWh": 34.22
+   },
+   {
+    "day": 100.0,
+    "capacityKWh": 33.78
+   },
+   {
+    "day": 120.0,
+    "capacityKWh": 33.33
+   },
+   {
+    "day": 140.0,
+    "capacityKWh": 32.89
+   },
+   {
+    "day": 160.0,
+    "capacityKWh": 32.44
+   },
+   {
+    "day": 180.0,
+    "capacityKWh": 32.0
+   }
+  ]
+ },
+ {
+  "name": "capacity-slow-years",
+  "chemistry": "nmc",
+  "points": [
+   {
+    "day": 0.0,
+    "capacityKWh": 76.0
+   },
+   {
+    "day": 132.7,
+    "capacityKWh": 75.09
+   },
+   {
+    "day": 265.5,
+    "capacityKWh": 74.18
+   },
+   {
+    "day": 398.2,
+    "capacityKWh": 73.27
+   },
+   {
+    "day": 530.9,
+    "capacityKWh": 72.36
+   },
+   {
+    "day": 663.6,
+    "capacityKWh": 71.45
+   },
+   {
+    "day": 796.4,
+    "capacityKWh": 70.55
+   },
+   {
+    "day": 929.1,
+    "capacityKWh": 69.64
+   },
+   {
+    "day": 1061.8,
+    "capacityKWh": 68.73
+   },
+   {
+    "day": 1194.5,
+    "capacityKWh": 67.82
+   },
+   {
+    "day": 1327.3,
+    "capacityKWh": 66.91
+   },
+   {
+    "day": 1460.0,
+    "capacityKWh": 66.0
+   }
+  ]
+ },
+ {
+  "name": "delta-rising-lfp",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "cellDeltaMV": 5.0,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 13.3,
+    "cellDeltaMV": 7.2,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 26.7,
+    "cellDeltaMV": 9.4,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 40.0,
+    "cellDeltaMV": 11.7,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 53.3,
+    "cellDeltaMV": 13.9,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 66.7,
+    "cellDeltaMV": 16.1,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 80.0,
+    "cellDeltaMV": 18.3,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 93.3,
+    "cellDeltaMV": 20.6,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 106.7,
+    "cellDeltaMV": 22.8,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 120.0,
+    "cellDeltaMV": 25.0,
+    "socStart": 75,
+    "socEnd": 50
+   }
+  ]
+ },
+ {
+  "name": "delta-rising-nmc",
+  "chemistry": "nmc",
+  "points": [
+   {
+    "day": 0.0,
+    "cellDeltaMV": 5.0,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 13.3,
+    "cellDeltaMV": 7.2,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 26.7,
+    "cellDeltaMV": 9.4,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 40.0,
+    "cellDeltaMV": 11.7,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 53.3,
+    "cellDeltaMV": 13.9,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 66.7,
+    "cellDeltaMV": 16.1,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 80.0,
+    "cellDeltaMV": 18.3,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 93.3,
+    "cellDeltaMV": 20.6,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 106.7,
+    "cellDeltaMV": 22.8,
+    "socStart": 75,
+    "socEnd": 50
+   },
+   {
+    "day": 120.0,
+    "cellDeltaMV": 25.0,
+    "socStart": 75,
+    "socEnd": 50
+   }
+  ]
+ },
+ {
+  "name": "delta-full-left-out",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "cellDeltaMV": 5.0,
+    "socStart": 70,
+    "socEnd": 60
+   },
+   {
+    "day": 6.7,
+    "cellDeltaMV": 5.0,
+    "socStart": 70,
+    "socEnd": 60
+   },
+   {
+    "day": 13.3,
+    "cellDeltaMV": 5.0,
+    "socStart": 70,
+    "socEnd": 60
+   },
+   {
+    "day": 20.0,
+    "cellDeltaMV": 5.0,
+    "socStart": 70,
+    "socEnd": 60
+   },
+   {
+    "day": 26.7,
+    "cellDeltaMV": 5.0,
+    "socStart": 70,
+    "socEnd": 60
+   },
+   {
+    "day": 33.3,
+    "cellDeltaMV": 5.0,
+    "socStart": 70,
+    "socEnd": 60
+   },
+   {
+    "day": 40.0,
+    "cellDeltaMV": 28.0,
+    "socStart": 95,
+    "socEnd": 99.5
+   },
+   {
+    "day": 46.7,
+    "cellDeltaMV": 28.0,
+    "socStart": 95,
+    "socEnd": 99.5
+   },
+   {
+    "day": 53.3,
+    "cellDeltaMV": 28.0,
+    "socStart": 95,
+    "socEnd": 99.5
+   },
+   {
+    "day": 60.0,
+    "cellDeltaMV": 28.0,
+    "socStart": 95,
+    "socEnd": 99.5
+   }
+  ]
+ },
+ {
+  "name": "aux-low",
+  "points": [
+   {
+    "day": 0.0,
+    "aux12V": 14.9
+   },
+   {
+    "day": 1.0,
+    "aux12V": 12.1
+   }
+  ]
+ },
+ {
+  "name": "cells-watch",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -13.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 7.5,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -12.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 15.0,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -13.3,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 22.5,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -13.9,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 30.0,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -12.5,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   }
+  ]
+ },
+ {
+  "name": "cells-strong",
+  "chemistry": "lfp",
+  "points": [
+   {
+    "day": 0.0,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -24.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 7.5,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -23.0,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 15.0,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -24.3,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 22.5,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -24.9,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   },
+   {
+    "day": 30.0,
+    "cellOffsetsMV": [
+     0.0,
+     1.5,
+     -23.5,
+     -0.5,
+     0.8,
+     0.0
+    ]
+   }
+  ]
+ }
+]

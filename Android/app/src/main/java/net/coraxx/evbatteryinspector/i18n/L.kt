@@ -223,6 +223,40 @@ object L {
     val chargeWaiting: String get() = tr(R.string.charge_waiting, "charge.waiting")
     /** With a Wi-Fi adapter only while the app is open. */
     val chargeWifiHint: String get() = tr(R.string.charge_wifihint, "charge.wifiHint")
+    /** 12 V battery */
+    val checkAux: String get() = tr(R.string.check_aux, "check.aux")
+    /** Low, worth watching */
+    val checkAuxLow: String get() = tr(R.string.check_aux_low, "check.aux.low")
+    /** Looks fine */
+    val checkAuxOk: String get() = tr(R.string.check_aux_ok, "check.aux.ok")
+    /** Capacity (SOH) */
+    val checkCapacity: String get() = tr(R.string.check_capacity, "check.capacity")
+    /** Falling faster than usual */
+    val checkCapacityFast: String get() = tr(R.string.check_capacity_fast, "check.capacity.fast")
+    /** Stable */
+    val checkCapacityStable: String get() = tr(R.string.check_capacity_stable, "check.capacity.stable")
+    /** Falling slowly, as usual */
+    val checkCapacityUsual: String get() = tr(R.string.check_capacity_usual, "check.capacity.usual")
+    /** Cells */
+    val checkCells: String get() = tr(R.string.check_cells, "check.cells")
+    /** No cell stands out */
+    val checkCellsOk: String get() = tr(R.string.check_cells_ok, "check.cells.ok")
+    /** Clearly off: {0} */
+    fun checkCellsStrong(a0: Any): String = tr(R.string.check_cells_strong, "check.cells.strong", a0)
+    /** Stands out: {0}, worth watching */
+    fun checkCellsWatch(a0: Any): String = tr(R.string.check_cells_watch, "check.cells.watch", a0)
+    /** Steady */
+    val checkDeltaOk: String get() = tr(R.string.check_delta_ok, "check.delta.ok")
+    /** Rising, worth watching */
+    val checkDeltaRising: String get() = tr(R.string.check_delta_rising, "check.delta.rising")
+    /** A rough estimate from the sessions stored for this car, not a diagnosis. Only a workshop can test the battery properly.  Cells: the cell comparison below.  Capacity: the car's SOH or, without it, its capacity estimate; the median of the first and of the latest up to {0} sessions are compared. Drops under {1} % (SOH) or {2} % (capacity estimate, which also moves with temperature) count as stable. Losing more than {3} % a year is marked: at that pace the battery would reach 70 % after 8 years, the usual warranty limit.  Cell delta: the spread between the cells at rest, only between 15 and 90 % charge. Marked when it rose by {4} mV or more.  12 V battery: the latest reading. Below {5} V it is marked; while the car is switched on it is usually charged at 14 to 15 V.  A trend needs at least {6} sessions over {7} days. */
+    fun checkInfo(a0: Any, a1: Any, a2: Any, a3: Any, a4: Any, a5: Any, a6: Any, a7: Any): String = tr(R.string.check_info, "check.info", a0, a1, a2, a3, a4, a5, a6, a7)
+    /** Estimate from your readings, not a diagnosis */
+    val checkSubtitle: String get() = tr(R.string.check_subtitle, "check.subtitle")
+    /** Battery check */
+    val checkTitle: String get() = tr(R.string.check_title, "check.title")
+    /** {0} of {1} days needed */
+    fun checkWaitDays(a0: Any, a1: Any): String = tr(R.string.check_wait_days, "check.wait.days", a0, a1)
     /** Back */
     val commonBack: String get() = tr(R.string.common_back, "common.back")
     /** Cancel */

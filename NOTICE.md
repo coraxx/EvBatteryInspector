@@ -24,6 +24,17 @@ data from them is part of this repository:
 
 The vehicle masses (`massKg`) are typical published kerb weights, rounded to 50 kg.
 
+The battery check in the history (`BatteryCheck.swift` / `.kt`) is a rough estimate, not a
+diagnosis. Its limits come from these:
+
+| Limit | Basis |
+|---|---|
+| Capacity falling faster than 3.75 % a year | 70 % after 8 years, the usual limit of the car makers' battery warranties |
+| Capacity estimate: drops under 6 % count as stable | Scatter of the BMS capacity estimate (34.8–37.0 kWh) with temperature on a real Citroën ë-C3 within days (`Logs/Aufnahmen/`, November 2026) |
+| SOH: drops under 2 points count as stable | Cars report SOH in whole percent |
+| Cell delta rising by 10 mV (LFP) or 20 mV (other cells) | The same limit as for a single cell standing out (`CellAnomalies`); calm cell delta on the ë-C3 stayed between 2.5 and 9 mV |
+| 12 V battery low below 12.4 V | A resting 12 V lead-acid battery is then less than about three quarters charged (general battery practice); with the car on, the ë-C3 showed 14.6–15.3 V |
+
 The Stellantis "Smart Car" platform (Citroën ë-C3 and relatives) was worked out on a real car
 with this app; see `vehicles/ec3.vehicle.json`.
 
