@@ -33,6 +33,8 @@ users don't see it. The iOS build number is set by Xcode Cloud.
 
 4. Watch the run under Actions on GitHub and in App Store Connect under Xcode Cloud. Internal
    TestFlight testers get the build right away; external testers after Apple's beta review.
+   For the public beta group, the texts for App Store Connect (test information, review notes)
+   are in [docs/testflight.md](docs/testflight.md).
 
 Both builds stop when the tag does not match the version in the app. To fix a wrong tag, delete it
 (and the GitHub release, if one was published) and tag again:

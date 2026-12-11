@@ -14,6 +14,11 @@
   <a href="https://ko-fi.com/coraxx"><img src="https://img.shields.io/badge/Ko--fi-support%20the%20app-8B5E3C?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
+<p align="center">
+  <a href="https://testflight.apple.com/join/HfKWPwHQ"><img src="https://img.shields.io/badge/iPhone-join%20the%20TestFlight%20beta-0D96F6?style=for-the-badge&logo=apple&logoColor=white" alt="Join the iPhone beta on TestFlight"></a>
+  <a href="https://github.com/coraxx/EvBatteryInspector/releases/latest"><img src="https://img.shields.io/github/v/release/coraxx/EvBatteryInspector?style=for-the-badge&logo=android&logoColor=white&label=Android%20APK&color=3DDC84" alt="Download the latest Android APK"></a>
+</p>
+
 A free, open-source app for iPhone and Android that reads the high-voltage battery of an electric
 car through an OBD-II adapter: every cell voltage, temperature sensor, state of health, capacity,
 current and charge level, live and as recordings over time. Charges are found automatically, or
@@ -71,7 +76,10 @@ An adapter with an STN chip (OBDLink) is the safe choice.
 
 ## Installation
 
-- **iPhone:** in beta on TestFlight; the App Store release follows.
+- **iPhone:** join the public beta on TestFlight:
+  [testflight.apple.com/join/HfKWPwHQ](https://testflight.apple.com/join/HfKWPwHQ). Install
+  Apple's TestFlight app first, then open the link on the iPhone. The beta has room for 100 testers;
+  the App Store release follows.
 - **Android:** download `EVBatteryInspector-<version>.apk` from the
   [latest release](https://github.com/coraxx/EvBatteryInspector/releases/latest), open it on the
   phone and allow the installation from that source when Android asks. For an update, install the
