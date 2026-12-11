@@ -13,7 +13,8 @@ enum HeatmapMode: String, CaseIterable, Identifiable {
 }
 
 /// The grid of all cells (or temperature sensors), coloured by how far each one is from the rest.
-struct HeatmapCard: View {
+/// Equatable on what it shows, so a new reading that leaves the cells alone does not redraw it.
+struct HeatmapCard: View, Equatable {
     let snapshot: BatterySnapshot
     /// Fixed colour ranges for playback; the live view leaves this nil and follows each reading.
     var pins: HeatmapPins? = nil
@@ -24,6 +25,11 @@ struct HeatmapCard: View {
     @State private var gridWidth: CGFloat = 0
     /// Voltage cells show their distance from the median in mV instead of their own voltage.
     @AppStorage("heatmapShowsDelta") private var showsDelta = false
+
+    nonisolated static func == (a: HeatmapCard, b: HeatmapCard) -> Bool {
+        a.snapshot.cellVoltages == b.snapshot.cellVoltages && a.snapshot.temperatures == b.snapshot.temperatures
+            && a.snapshot.cellHealth == b.snapshot.cellHealth && a.pins == b.pins && a.anomalies == b.anomalies
+    }
 
     private var modes: [HeatmapMode] {
         var list: [HeatmapMode] = []
@@ -88,31 +94,16 @@ struct HeatmapCard: View {
     private var grid: some View {
         let scale = HeatmapScale(values: values, mode: activeMode, pins: pins)
         let median = median
+        let marked = activeMode == .voltage ? Dictionary(shownAnomalies.map { ($0.cell, $0.tone) }, uniquingKeysWith: { a, _ in a }) : [:]
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: columnCount)
         return LazyVGrid(columns: columns, spacing: 4) {
             ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                Button {
+                let fill = scale.color(value)
+                HeatCell(number: index + 1, text: short(value, median: median), fill: fill,
+                         ink: HeatmapScale.textColor(on: fill), selected: selected == index, mark: marked[index]) {
                     selected = selected == index ? nil : index
-                } label: {
-                    VStack(spacing: 0) {
-                        Text(verbatim: "\(index + 1)").font(.system(size: 8, weight: .medium)).opacity(0.65)
-                        Text(short(value, median: median)).font(.system(size: 10, weight: .semibold, design: .rounded)).monospacedDigit()
-                            .minimumScaleFactor(0.7).lineLimit(1)
-                    }
-                    .foregroundStyle(scale.textColor(value))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 34)
-                    .background(scale.color(value), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                    .overlay {
-                        if selected == index {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white, lineWidth: 2)
-                        } else if activeMode == .voltage, let a = shownAnomalies.first(where: { $0.cell == index }) {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .stroke(a.tone, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                        }
-                    }
                 }
-                .buttonStyle(.plain)
+                .equatable()
                 .accessibilityLabel(Text(verbatim: "\(name(index)), \(long(value))"))
             }
         }
@@ -233,8 +224,49 @@ struct HeatmapCard: View {
     }
 }
 
+/// One cell of the grid. Equatable on what it shows, so that only the cells whose number or
+/// colour changed are drawn again with each reading.
+private struct HeatCell: View, Equatable {
+    let number: Int
+    let text: String
+    let fill: Color
+    let ink: Color
+    let selected: Bool
+    /// The tone of a cell that stood out over time, drawn as a dashed frame.
+    let mark: Color?
+    let action: () -> Void
+
+    nonisolated static func == (a: HeatCell, b: HeatCell) -> Bool {
+        a.number == b.number && a.text == b.text && a.fill == b.fill && a.ink == b.ink
+            && a.selected == b.selected && a.mark == b.mark
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Text(verbatim: "\(number)").font(.system(size: 8, weight: .medium)).opacity(0.65)
+                Text(verbatim: text).font(.system(size: 10, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .minimumScaleFactor(0.7).lineLimit(1)
+            }
+            .foregroundStyle(ink)
+            .frame(maxWidth: .infinity)
+            .frame(height: 34)
+            .background(fill, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay {
+                if selected {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white, lineWidth: 2)
+                } else if let mark {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .stroke(mark, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// Colour ranges taken from a whole recording, so that playback colours do not jump around.
-struct HeatmapPins {
+struct HeatmapPins: Equatable {
     var voltageSpan: Double?                // largest distance of a cell from the median, V
     var temperature: ClosedRange<Double>?
     var health: ClosedRange<Double>?
@@ -313,8 +345,13 @@ struct HeatmapScale {
     }
 
     /// White on dark cells, near-black on light ones (green, yellow), whichever contrasts more.
-    func textColor(_ value: Double) -> Color {
-        let c = color(value).resolve(in: EnvironmentValues())
+    func textColor(_ value: Double) -> Color { Self.textColor(on: color(value)) }
+
+    private static let plainEnvironment = EnvironmentValues()
+
+    /// The text colour for a cell filled with [fill].
+    static func textColor(on fill: Color) -> Color {
+        let c = fill.resolve(in: plainEnvironment)
         // The resolved components are gamma-encoded sRGB; luminance needs them linear.
         func linear(_ v: Float) -> Double {
             let v = Double(v)

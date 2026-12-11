@@ -71,8 +71,6 @@
       { "type": "u16", "div": 10, "extra": ["limits", "dischargeCurrentMax"], "decimals": 0, "unit": "A" } ] },
     { "unit": "battery", "did": "D4D8", "every": 5, "comment": "charge voltage limit in 0.1 V, unconfirmed", "outputs": [
       { "type": "u16", "div": 10, "extra": ["limits", "chargeVoltageMax"], "decimals": 1, "unit": "V" } ] },
-    { "unit": "battery", "did": "DA76", "every": 5, "comment": "capacity loss; raw 247 at 4.7 %, formula unknown", "outputs": [
-      { "type": "u16", "extra": ["raw", "6B4 DA76"], "format": "integer" } ] },
 
     { "unit": "vehicle", "did": "D552", "comment": "battery current in 0.1 A, signed, positive = discharge; confirmed while charging (-26.8 A at 9.4 kW, 343 V)", "outputs": [
       { "type": "s16", "target": "current", "div": 10 } ] },

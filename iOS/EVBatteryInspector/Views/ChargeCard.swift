@@ -160,11 +160,14 @@ struct ChargeCard: View {
 
     // MARK: - Chart
 
-    /// One value per point against the state of charge, at most about 400 of them.
-    private func series(_ s: ChargeSession) -> [(Double, Double)] {
-        let points = s.points
+    /// One value per point against the state of charge, at most about 400 of them. While the
+    /// charge runs, the newest few points wait until there are [liveBatch] of them, so the curve
+    /// is drawn again every few readings instead of with each one.
+    private func series(_ s: ChargeSession, live: Bool = false) -> [CurvePoint] {
+        var points = s.points[...]
+        if live, points.count >= 2 * Self.liveBatch { points = points.prefix(points.count - points.count % Self.liveBatch) }
         let step = max(1, points.count / 400)
-        return stride(from: 0, to: points.count, by: step).compactMap { i in
+        return stride(from: points.startIndex, to: points.endIndex, by: step).compactMap { i in
             let p = points[i]
             guard let soc = p.soc else { return nil }
             let y: Double? = switch curve {
@@ -172,9 +175,11 @@ struct ChargeCard: View {
             case .temperature: p.tempMax
             case .delta: p.deltaMV
             }
-            return y.map { (soc, $0) }
+            return y.map { CurvePoint(soc: soc, value: $0) }
         }
     }
+
+    private static let liveBatch = 6
 
     private var color: Color {
         switch curve {
@@ -187,34 +192,50 @@ struct ChargeCard: View {
     /// Charging power, warmest sensor or cell spread against the state of charge; with a charge
     /// to compare, that one as a dashed grey line behind it.
     private var chart: some View {
-        let values = series(session)
-        let others = other.map { series($0.session) } ?? []
         let unit = switch curve {
         case .power: "kW"
         case .temperature: "°C"
         case .delta: "mV"
         }
-        return Group {
-            if values.count < 2 {
-                Text(L.commonNoValues).font(.subheadline).foregroundStyle(.secondary)
-            } else {
-                Chart {
-                    ForEach(Array(others.enumerated()), id: \.offset) { _, point in
-                        LineMark(x: .value("%", point.0), y: .value(unit, point.1), series: .value("charge", "other"))
-                            .foregroundStyle(Color.secondary)
-                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                    }
-                    ForEach(Array(values.enumerated()), id: \.offset) { _, point in
-                        LineMark(x: .value("%", point.0), y: .value(unit, point.1), series: .value("charge", "this"))
-                            .foregroundStyle(color)
-                    }
+        return CurveChart(values: series(session, live: live && session.ongoing), others: other.map { series($0.session) } ?? [],
+                          unit: unit, color: color, includesZero: curve == .power)
+            .equatable()
+    }
+}
+
+struct CurvePoint: Equatable {
+    let soc: Double
+    let value: Double
+}
+
+/// The curve of a charge. Equatable on its points, so that it is only drawn again when they change.
+private struct CurveChart: View, Equatable {
+    let values: [CurvePoint]
+    let others: [CurvePoint]
+    let unit: String
+    let color: Color
+    let includesZero: Bool
+
+    var body: some View {
+        if values.count < 2 {
+            Text(L.commonNoValues).font(.subheadline).foregroundStyle(.secondary)
+        } else {
+            Chart {
+                ForEach(Array(others.enumerated()), id: \.offset) { _, point in
+                    LineMark(x: .value("%", point.soc), y: .value(unit, point.value), series: .value("charge", "other"))
+                        .foregroundStyle(Color.secondary)
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                 }
-                .chartXScale(domain: .automatic(includesZero: false))
-                .chartYScale(domain: .automatic(includesZero: curve == .power))
-                .chartXAxisLabel(L.valueSoc + " %")
-                .chartYAxisLabel(unit)
-                .frame(height: 150)
+                ForEach(Array(values.enumerated()), id: \.offset) { _, point in
+                    LineMark(x: .value("%", point.soc), y: .value(unit, point.value), series: .value("charge", "this"))
+                        .foregroundStyle(color)
+                }
             }
+            .chartXScale(domain: .automatic(includesZero: false))
+            .chartYScale(domain: .automatic(includesZero: includesZero))
+            .chartXAxisLabel(L.valueSoc + " %")
+            .chartYAxisLabel(unit)
+            .frame(height: 150)
         }
     }
 }

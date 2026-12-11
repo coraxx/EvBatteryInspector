@@ -475,12 +475,25 @@ final class AppModel {
         }.value
     }
 
-    /// Cells of the connected car that stood out in several sessions, the farthest first.
+    /// Cells of the connected car that stood out in several sessions, the farthest first. Worked
+    /// out again only when the car, its cells or its points change, not with every reading.
     var cellAnomalies: [CellAnomaly] {
         guard let s = snapshot, let vin = s.vin, !s.cellVoltages.isEmpty else { return [] }
-        return CellAnomalies.find(garage.points(vin), cells: s.cellVoltages.count,
-                                  limitMV: CellAnomalies.limitMV(chemistry: ProfileInfo.chemistry(profileID)))
+        let key = AnomalyKey(vin: vin, cells: s.cellVoltages.count, profileID: profileID, revision: garage.revision)
+        if let cached = anomalyCache, cached.key == key { return cached.value }
+        let found = CellAnomalies.find(garage.points(vin), cells: key.cells,
+                                       limitMV: CellAnomalies.limitMV(chemistry: ProfileInfo.chemistry(profileID)))
+        anomalyCache = (key, found)
+        return found
     }
+
+    private struct AnomalyKey: Equatable {
+        let vin: String
+        let cells: Int
+        let profileID: String
+        let revision: Int
+    }
+    @ObservationIgnored private var anomalyCache: (key: AnomalyKey, value: [CellAnomaly])?
 
     /// Keeps the long-term view up to date; called now and then so a killed app loses little.
     private func saveLogPoint() {

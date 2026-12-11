@@ -234,6 +234,8 @@ final class GarageStore {
 
     private(set) var vehicles: [Vehicle] = []
     private var files: [String: CarFile] = [:]
+    /// Counts every change of the points, so that results drawn from them can be kept until it moves.
+    private(set) var revision = 0
     @ObservationIgnored let folder: URL
 
     init() {
@@ -254,6 +256,7 @@ final class GarageStore {
     }
 
     private func write(_ vin: String) {
+        revision += 1
         guard let file = files[vin] else { return }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -299,6 +302,7 @@ final class GarageStore {
 
     func delete(_ vehicle: Vehicle) {
         files[vehicle.id] = nil
+        revision += 1
         try? FileManager.default.removeItem(at: folder.appendingPathComponent(vehicle.id + ".json"))
         refresh()
     }

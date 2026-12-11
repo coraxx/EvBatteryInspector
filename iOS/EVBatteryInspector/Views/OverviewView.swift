@@ -16,11 +16,11 @@ struct OverviewView: View {
                             HStack(alignment: .top, spacing: 14) {
                                 VStack(spacing: 14) { cards(s) }
                                     .frame(width: max(340, min(460, (width - 46) * 0.42)))
-                                HeatmapCard(snapshot: s, anomalies: model.cellAnomalies)
+                                HeatmapCard(snapshot: s, anomalies: model.cellAnomalies).equatable()
                             }
                         } else {
                             cards(s)
-                            HeatmapCard(snapshot: s, anomalies: model.cellAnomalies)
+                            HeatmapCard(snapshot: s, anomalies: model.cellAnomalies).equatable()
                         }
                     } else if model.isConnected, model.profileInfo.adapterOnly {
                         OtherCarCard().frame(maxWidth: 560)
