@@ -38,6 +38,24 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
         const val CHARGE_SPEEDUP = 6.0
         const val CAPACITY_KWH = 35.4
         const val PACK_VOLTS = 340.0
+        const val PEAK_KW = 55.0
+
+        /**
+         * A typical DC charge, as a share of the charger's peak against the state of charge: the
+         * power climbs with the voltage, holds, then falls in steps towards full. No particular car.
+         */
+        private val CURVE = listOf(
+            0.0 to 0.78, 10.0 to 0.9, 20.0 to 1.0, 35.0 to 1.0, 45.0 to 0.94, 55.0 to 0.82, 62.0 to 0.73, 63.0 to 0.65,
+            72.0 to 0.57, 73.0 to 0.49, 80.0 to 0.41, 85.0 to 0.3, 90.0 to 0.2, 95.0 to 0.12, 100.0 to 0.0,
+        )
+
+        fun share(soc: Double): Double {
+            if (soc <= CURVE.first().first) return CURVE.first().second
+            for ((a, b) in CURVE.zipWithNext()) {
+                if (soc <= b.first) return a.second + (b.second - a.second) * (soc - a.first) / (b.first - a.first)
+            }
+            return 0.0
+        }
 
         /** The pretend car's control units: request address → answer address, name, part number, supplier. */
         private val UNITS = mapOf(
@@ -167,6 +185,10 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
     private var socNow = 61.5
     /** Each demo session gets a slightly different charger, so that compared charges differ. */
     private val chargerScale = Random.nextDouble(0.75, 1.0)
+    /** When the plug went in (ms); null while driving. */
+    private var chargeSince: Long? = null
+    /** Warmth the charge has added to the pack, °C; it builds up with the power and fades after. */
+    private var heat = 0.0
 
     private val phase: Double get() = ((System.currentTimeMillis() - cycleStart) / 1000.0) % (DRIVE_SECONDS + CHARGE_SECONDS)
     private val charging: Boolean get() = plugged || phase >= DRIVE_SECONDS
@@ -183,19 +205,18 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
     private val acceleration: Double
         get() = if (charging) 0.0 else 50 * sin(2 * PI * (phase % 60) / 60) * PI / 60 / 3.6
 
-    /** Power in kW, positive = drawn from the battery. Charging follows a DC curve that falls above 50 % and stops at 100 %. */
+    /**
+     * Power in kW, positive = drawn from the battery. Charging follows [CURVE]: a few seconds of
+     * handshake without current, a ramp up over half a minute, then the curve with a little
+     * unrest, until it stops at 100 %.
+     */
     private val powerKW: Double
         get() {
             if (charging) {
-                val soc = socNow
-                val kw = when {
-                    soc < 50 -> 55.0
-                    soc < 80 -> 55 - (soc - 50)
-                    soc < 95 -> 25 - (soc - 80) * 1.2
-                    soc < 100 -> 7 - (soc - 95) * 1.2
-                    else -> 0.0
-                }
-                return if (kw > 0) -(kw * chargerScale + sin(elapsed / 4) * 0.4) else 0.0
+                val since = chargeSince?.let { (System.currentTimeMillis() - it) / 1000.0 } ?: 0.0
+                val ramp = min(1.0, max(0.0, (since - 8) / 30))
+                val kw = PEAK_KW * chargerScale * share(socNow) * ramp
+                return if (kw > 0.3) -(kw + (sin(elapsed / 4) * 0.4 + sin(elapsed / 1.7) * 0.25) * ramp) else 0.0
             }
             return 1.0 + speed * 0.08 + 1.5 * acceleration * speed / 3.6
         }
@@ -205,6 +226,11 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
         val now = System.currentTimeMillis()
         val dt = min(10.0, (now - lastStep) / 1000.0)
         lastStep = now
+        if (charging && chargeSince == null) chargeSince = now
+        if (!charging) chargeSince = null
+        // The pack warms with the charging power (about 7 °C at the peak) and cools slowly.
+        val warmth = if (charging) 7 * max(0.0, -powerKW) / PEAK_KW else 0.0
+        heat += (warmth - heat) * min(1.0, dt / 100)
         val kwh = powerKW * dt / 3600 * (if (charging) CHARGE_SPEEDUP else 1.0)
         socNow = min(100.0, max(5.0, socNow - kwh / CAPACITY_KWH * 100))
         metres += speed / 3.6 * dt
@@ -216,7 +242,7 @@ class SimulatedTransport(private val car: SimulatedCar) : ObdTransport {
     }
 
     private fun temp(index: Int, count: Int): Double =
-        26.5 + 4.5 * sin(index.toDouble() / max(count, 1) * PI) + sin(elapsed / 9 + index) * 0.3
+        26.5 + heat + 4.5 * sin(index.toDouble() / max(count, 1) * PI) + sin(elapsed / 9 + index) * 0.3
 
     private fun be16(v: Double): IntArray {
         val n = max(0.0, min(65535.0, v)).roundToLong().toInt()

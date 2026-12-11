@@ -87,6 +87,7 @@ struct Sample: Identifiable {
     let deltaMV: Double?
     let tempMin: Double?
     let tempMax: Double?
+    let altitudeM: Double?
 
     init(_ s: BatterySnapshot) {
         time = s.timestamp
@@ -99,6 +100,7 @@ struct Sample: Identifiable {
         deltaMV = s.cellDeltaMV
         tempMin = s.tempMin
         tempMax = s.tempMax
+        altitudeM = s.altitudeM
     }
 }
 

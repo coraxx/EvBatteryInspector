@@ -697,6 +697,8 @@ object L {
     val recPlay: String get() = tr(R.string.rec_play, "rec.play")
     /** Speed */
     val recPlaybackSpeed: String get() = tr(R.string.rec_playbackspeed, "rec.playbackSpeed")
+    /** Route */
+    val recRoute: String get() = tr(R.string.rec_route, "rec.route")
     /** Saved */
     val recSaved: String get() = tr(R.string.rec_saved, "rec.saved")
     /** Recordings stay on this device. Sharing a recording sends the file only where you choose. It contains the vehicle's VIN. */

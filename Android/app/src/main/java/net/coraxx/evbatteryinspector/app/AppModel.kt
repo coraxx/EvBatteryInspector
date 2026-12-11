@@ -588,6 +588,19 @@ object AppModel {
                 CellAnomalies.limitMV(ProfileInfo.chemistry(profileID)))
         }
 
+    /**
+     * The pretend car's position: a made-up loop of about 6 km that follows the distance it drove,
+     * so that recordings in demo mode show a route. Not the phone's position.
+     */
+    private fun demoPosition(): Pair<Double, Double>? {
+        val d = (client?.transport as? SimulatedTransport)?.metres ?: return null
+        val a = d / 900
+        val x = 900 * kotlin.math.sin(a) + 120 * kotlin.math.sin(3 * a)
+        val y = 600 * (1 - kotlin.math.cos(a)) + 90 * kotlin.math.sin(5 * a)
+        val lat = 46.5 + y / 110_540
+        return lat to 11.3 + x / (kotlin.math.cos(lat * kotlin.math.PI / 180) * 111_320)
+    }
+
     private fun currentAltitude(): Double? {
         if (!recordAltitude) return null
         if (isDemo) {
@@ -651,8 +664,10 @@ object AppModel {
                         needsSetup = false
                     }
                     val fix = trip.lastFix?.takeIf { recordLocation && !isDemo && System.currentTimeMillis() - it.time < 30_000 }
+                    val demoFix = if (recordLocation && isDemo) demoPosition() else null
                     val next = profile.poll(client, snapshot ?: BatterySnapshot(), cycle)
-                        .copy(altitudeM = currentAltitude(), latitude = fix?.latitude, longitude = fix?.longitude)
+                        .copy(altitudeM = currentAltitude(), latitude = fix?.latitude ?: demoFix?.first,
+                            longitude = fix?.longitude ?: demoFix?.second)
                     snapshot = next
                     recorder?.append(next)
                     summary.add(next)

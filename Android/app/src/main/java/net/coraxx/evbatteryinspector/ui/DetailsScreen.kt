@@ -111,6 +111,10 @@ fun HistoryScreen(onBack: () -> Unit) {
         item { SessionChart(history, L.valueSoc, "%", Theme.low) { it.soc } }
         item { SessionChart(history, L.valueCellDelta, "mV", Theme.high) { it.deltaMV } }
         item { SessionChart(history, L.valueTempMax, "°C", Theme.hot) { it.tempMax } }
+        // Only when heights are recorded (Settings: record altitude).
+        if (history.any { it.altitudeM != null }) {
+            item { SessionChart(history, L.recAltitude, "m", Theme.cool) { it.altitudeM } }
+        }
     }
 }
 

@@ -691,6 +691,8 @@ enum L {
     static var recPlay: String { tr("rec.play") }
     /// Speed
     static var recPlaybackSpeed: String { tr("rec.playbackSpeed") }
+    /// Route
+    static var recRoute: String { tr("rec.route") }
     /// Saved
     static var recSaved: String { tr("rec.saved") }
     /// Recordings stay on this device. Sharing a recording sends the file only where you choose. It contains the vehicle's VIN.

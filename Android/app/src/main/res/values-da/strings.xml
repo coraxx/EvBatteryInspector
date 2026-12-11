@@ -345,6 +345,7 @@
     <string name="rec_pause">Pause</string>
     <string name="rec_play">Afspil</string>
     <string name="rec_playbackspeed">Hastighed</string>
+    <string name="rec_route">Rute</string>
     <string name="rec_saved">Gemte</string>
     <string name="rec_saved_info">Optagelser bliver på denne enhed. Når du deler en optagelse, går filen kun derhen, hvor du vælger. Den indeholder bilens stelnummer (VIN).</string>
     <string name="rec_selected">%1$s valgt</string>

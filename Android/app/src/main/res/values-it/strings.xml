@@ -345,6 +345,7 @@
     <string name="rec_pause">Pausa</string>
     <string name="rec_play">Riproduci</string>
     <string name="rec_playbackspeed">Velocità</string>
+    <string name="rec_route">Percorso</string>
     <string name="rec_saved">Salvate</string>
     <string name="rec_saved_info">Le registrazioni restano su questo dispositivo. Condividendone una, il file va solo dove scegli tu. Contiene il VIN del veicolo.</string>
     <string name="rec_selected">%1$s selezionati</string>

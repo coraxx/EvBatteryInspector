@@ -345,6 +345,7 @@
     <string name="rec_pause">Pauze</string>
     <string name="rec_play">Afspelen</string>
     <string name="rec_playbackspeed">Snelheid</string>
+    <string name="rec_route">Route</string>
     <string name="rec_saved">Opgeslagen</string>
     <string name="rec_saved_info">Opnames blijven op dit apparaat. Bij het delen gaat het bestand alleen naar waar jij kiest. Het bevat het VIN van het voertuig.</string>
     <string name="rec_selected">%1$s geselecteerd</string>

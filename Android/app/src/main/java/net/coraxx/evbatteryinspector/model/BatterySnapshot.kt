@@ -94,10 +94,11 @@ data class Sample(
     val deltaMV: Double?,
     val tempMin: Double?,
     val tempMax: Double?,
+    val altitudeM: Double?,
 ) {
     constructor(s: BatterySnapshot) : this(
         s.timestamp, s.soc ?: s.socDisplay, s.powerKW, s.packVoltage, s.current,
-        s.cellMin, s.cellMax, s.cellDeltaMV, s.tempMin, s.tempMax,
+        s.cellMin, s.cellMax, s.cellDeltaMV, s.tempMin, s.tempMax, s.altitudeM,
     )
 }
 

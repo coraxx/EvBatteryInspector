@@ -345,6 +345,7 @@
     <string name="rec_pause">Pozastavit</string>
     <string name="rec_play">Přehrát</string>
     <string name="rec_playbackspeed">Rychlost</string>
+    <string name="rec_route">Trasa</string>
     <string name="rec_saved">Uložené</string>
     <string name="rec_saved_info">Záznamy zůstávají v tomto zařízení. Když záznam sdílíte, soubor jde jen tam, kam vyberete. Obsahuje VIN vozidla.</string>
     <string name="rec_selected">Vybráno: %1$s</string>

@@ -151,6 +151,26 @@ final class SimulatedTransport: OBDTransport {
     private var socNow = 61.5
     /// Each demo session gets a slightly different charger, so that compared charges differ.
     private let chargerScale = Double.random(in: 0.75...1.0)
+    /// When the plug went in; nil while driving.
+    private var chargeSince: Date?
+    /// Warmth the charge has added to the pack, °C; it builds up with the power and fades after.
+    private var heat = 0.0
+
+    /// A typical DC charge, as a share of the charger's peak against the state of charge: the
+    /// power climbs with the voltage, holds, then falls in steps towards full. No particular car.
+    private static let curve: [(soc: Double, share: Double)] = [
+        (0, 0.78), (10, 0.9), (20, 1.0), (35, 1.0), (45, 0.94), (55, 0.82), (62, 0.73), (63, 0.65),
+        (72, 0.57), (73, 0.49), (80, 0.41), (85, 0.3), (90, 0.2), (95, 0.12), (100, 0),
+    ]
+    static let peakKW = 55.0
+
+    static func share(soc: Double) -> Double {
+        guard let first = curve.first, soc > first.soc else { return curve.first?.share ?? 0 }
+        for (a, b) in zip(curve, curve.dropFirst()) where soc <= b.soc {
+            return a.share + (b.share - a.share) * (soc - a.soc) / (b.soc - a.soc)
+        }
+        return 0
+    }
 
     private var phase: Double {
         Date().timeIntervalSince(cycleStart).truncatingRemainder(dividingBy: Self.driveSeconds + Self.chargeSeconds)
@@ -170,14 +190,15 @@ final class SimulatedTransport: OBDTransport {
         return 50 * sin(2 * .pi * phase.truncatingRemainder(dividingBy: 60) / 60) * .pi / 60 / 3.6
     }
 
-    /// Power in kW, positive = drawn from the battery. Charging follows a DC curve that falls
-    /// above 50 % and stops at 100 %.
+    /// Power in kW, positive = drawn from the battery. Charging follows `curve`: a few seconds
+    /// of handshake without current, a ramp up over half a minute, then the curve with a little
+    /// unrest, until it stops at 100 %.
     private var powerKW: Double {
         if charging {
-            let soc = socNow
-            let kw: Double = soc < 50 ? 55 : soc < 80 ? 55 - (soc - 50) : soc < 95 ? 25 - (soc - 80) * 1.2
-                : soc < 100 ? 7 - (soc - 95) * 1.2 : 0
-            return kw > 0 ? -(kw * chargerScale + sin(elapsed / 4) * 0.4) : 0
+            let since = chargeSince.map { Date().timeIntervalSince($0) } ?? 0
+            let ramp = min(1, max(0, (since - 8) / 30))
+            let kw = Self.peakKW * chargerScale * Self.share(soc: socNow) * ramp
+            return kw > 0.3 ? -(kw + (sin(elapsed / 4) * 0.4 + sin(elapsed / 1.7) * 0.25) * ramp) : 0
         }
         return 1.0 + speed * 0.08 + 1.5 * acceleration * speed / 3.6
     }
@@ -187,6 +208,11 @@ final class SimulatedTransport: OBDTransport {
         let now = Date()
         let dt = min(10, now.timeIntervalSince(lastStep))
         lastStep = now
+        if charging, chargeSince == nil { chargeSince = now }
+        if !charging { chargeSince = nil }
+        // The pack warms with the charging power (about 7 °C at the peak) and cools slowly.
+        let warmth = charging ? 7 * max(0, -powerKW) / Self.peakKW : 0
+        heat += (warmth - heat) * min(1, dt / 100)
         let kwh = powerKW * dt / 3600 * (charging ? Self.chargeSpeedup : 1)
         socNow = min(100, max(5, socNow - kwh / Self.capacityKWh * 100))
         metres += speed / 3.6 * dt
@@ -198,7 +224,7 @@ final class SimulatedTransport: OBDTransport {
     }
 
     private func temp(_ index: Int, of count: Int) -> Double {
-        26.5 + 4.5 * sin(Double(index) / Double(max(count, 1)) * .pi) + sin(elapsed / 9 + Double(index)) * 0.3
+        26.5 + heat + 4.5 * sin(Double(index) / Double(max(count, 1)) * .pi) + sin(elapsed / 9 + Double(index)) * 0.3
     }
 
     private func be16(_ v: Double) -> [UInt8] {

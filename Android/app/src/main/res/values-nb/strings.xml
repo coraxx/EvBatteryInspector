@@ -345,6 +345,7 @@
     <string name="rec_pause">Pause</string>
     <string name="rec_play">Spill av</string>
     <string name="rec_playbackspeed">Hastighet</string>
+    <string name="rec_route">Rute</string>
     <string name="rec_saved">Lagret</string>
     <string name="rec_saved_info">Opptak blir på denne enheten. Når du deler et opptak, går filen bare dit du velger. Den inneholder bilens VIN.</string>
     <string name="rec_selected">%1$s valgt</string>

@@ -4561,6 +4561,21 @@
       "pt": "Altitude",
       "cs": "Výška"
     },
+    "rec.route": {
+      "en": "Route",
+      "de": "Strecke",
+      "fr": "Trajet",
+      "es": "Recorrido",
+      "it": "Percorso",
+      "nl": "Route",
+      "nb": "Rute",
+      "sv": "Rutt",
+      "da": "Rute",
+      "fi": "Reitti",
+      "pl": "Trasa",
+      "pt": "Percurso",
+      "cs": "Trasa"
+    },
     "rec.drive.info": {
       "en": "Speed comes from the car. Acceleration is worked out from it: positive when speeding up, negative when braking. Altitude is measured by the phone's air pressure sensor, relative to the start of the recording (“Record altitude” under Connection). Weather can shift it by a few metres over hours.",
       "de": "Die Geschwindigkeit kommt vom Auto. Die Beschleunigung wird daraus berechnet: positiv beim Beschleunigen, negativ beim Bremsen. Die Höhe misst der Luftdrucksensor des Telefons, bezogen auf den Start der Aufnahme („Höhe aufzeichnen“ unter Verbindung). Das Wetter kann sie über Stunden um einige Meter verschieben.",

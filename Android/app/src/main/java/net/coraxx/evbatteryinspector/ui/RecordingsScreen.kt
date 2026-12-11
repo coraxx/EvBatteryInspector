@@ -70,6 +70,11 @@ import net.coraxx.evbatteryinspector.model.accelerations
 import net.coraxx.evbatteryinspector.model.climb
 import net.coraxx.evbatteryinspector.model.drivenDistances
 import net.coraxx.evbatteryinspector.model.fmt
+import androidx.compose.foundation.layout.height
+import net.coraxx.evbatteryinspector.model.RoutePoint
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sqrt
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -271,6 +276,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
     var accel by remember { mutableStateOf<List<Double?>>(emptyList()) }
     var heights by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var driveValue by remember { mutableStateOf(DriveValue.Speed) }
+    var route by remember { mutableStateOf(RecordedRoute(emptyList())) }
 
     LaunchedEffect(meta.id) {
         val loadedSnapshots = withContext(Dispatchers.IO) { AppModel.recordings.load(meta) }
@@ -282,6 +288,7 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
         charges = withContext(Dispatchers.Default) { ChargeAnalysis.sessions(loadedSnapshots.map(::ChargeInput), meta.chargeMarks.orEmpty()) }
         accel = accelerations(loadedSnapshots)
         heights = climb(loadedSnapshots)
+        route = RecordedRoute(loadedSnapshots)
         if (!kmFromSpeed) driveValue = DriveValue.Altitude
         loaded = true
     }
@@ -472,6 +479,13 @@ fun PlaybackScreen(meta: RecordingMeta, onBack: () -> Unit) {
                     }
                 }
             }
+            if (route.shown) item {
+                Card {
+                    Text(L.recRoute, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(8.dp))
+                    RouteSketch(route.points, route.km, route.kmAt(index), height = 180.dp)
+                }
+            }
             item { HeatmapCard(current, pins) }
         } else if (loaded) {
             item { Card { Text(L.recNoData, color = Theme.secondary) } }
@@ -515,4 +529,45 @@ private fun LocationShareDialog(onDismiss: () -> Unit, send: (Boolean) -> Unit) 
         dismissButton = { TextButton(onClick = { send(true) }) { Text(L.recShareWith, color = Theme.secondary) } },
         containerColor = Theme.card,
     )
+}
+
+/**
+ * The positions of a recording, for the same route sketch as the arrival forecast ([RouteSketch]).
+ * iOS has the same in RecordingsView.swift.
+ */
+class RecordedRoute(snapshots: List<BatterySnapshot>) {
+    val points = mutableListOf<RoutePoint>()
+    /** Kilometres along the recorded positions up to each of them. */
+    val km = mutableListOf<Double>()
+    /** For every sample, the last position at or before it; null before the first. */
+    private val latest = mutableListOf<Int?>()
+
+    init {
+        var last: Int? = null
+        for (s in snapshots) {
+            val lat = s.latitude
+            val lon = s.longitude
+            if (lat != null && lon != null) {
+                val p = RoutePoint(lat, lon)
+                val q = points.lastOrNull()
+                if (q != null) {
+                    // Near enough flat between two readings a second or two apart.
+                    val dx = (p.lon - q.lon) * cos(p.lat * PI / 180) * 111.32
+                    val dy = (p.lat - q.lat) * 110.54
+                    km.add(km.last() + sqrt(dx * dx + dy * dy))
+                } else {
+                    km.add(0.0)
+                }
+                points.add(p)
+                last = points.size - 1
+            }
+            latest.add(last)
+        }
+    }
+
+    /** Only worth drawing when the car moved more than a few metres. */
+    val shown: Boolean get() = points.size >= 2 && (km.lastOrNull() ?: 0.0) >= 0.05
+
+    /** Kilometres along the route at sample [index]. */
+    fun kmAt(index: Int): Double = latest.getOrNull(index)?.let { km[it] } ?: -1.0
 }

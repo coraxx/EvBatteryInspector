@@ -345,6 +345,7 @@
     <string name="rec_pause">Pause</string>
     <string name="rec_play">Abspielen</string>
     <string name="rec_playbackspeed">Tempo</string>
+    <string name="rec_route">Strecke</string>
     <string name="rec_saved">Gespeichert</string>
     <string name="rec_saved_info">Aufnahmen bleiben auf diesem Gerät. Beim Teilen geht die Datei nur dorthin, wo du sie hinschickst. Sie enthält die Fahrgestellnummer.</string>
     <string name="rec_selected">%1$s ausgewählt</string>

@@ -345,6 +345,7 @@
     <string name="rec_pause">Pause</string>
     <string name="rec_play">Lecture</string>
     <string name="rec_playbackspeed">Vitesse</string>
+    <string name="rec_route">Trajet</string>
     <string name="rec_saved">Enregistrés</string>
     <string name="rec_saved_info">Les enregistrements restent sur cet appareil. En partager un envoie le fichier uniquement là où vous le choisissez. Il contient le VIN du véhicule.</string>
     <string name="rec_selected">%1$s sélectionné(s)</string>

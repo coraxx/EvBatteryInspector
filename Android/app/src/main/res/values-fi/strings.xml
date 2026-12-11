@@ -345,6 +345,7 @@
     <string name="rec_pause">Tauko</string>
     <string name="rec_play">Toista</string>
     <string name="rec_playbackspeed">Nopeus</string>
+    <string name="rec_route">Reitti</string>
     <string name="rec_saved">Tallennetut</string>
     <string name="rec_saved_info">Tallenteet pysyvät tässä laitteessa. Kun jaat tallenteen, tiedosto menee vain valitsemaasi paikkaan. Se sisältää auton valmistenumeron (VIN).</string>
     <string name="rec_selected">%1$s valittu</string>

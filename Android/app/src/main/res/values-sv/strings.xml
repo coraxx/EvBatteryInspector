@@ -345,6 +345,7 @@
     <string name="rec_pause">Paus</string>
     <string name="rec_play">Spela upp</string>
     <string name="rec_playbackspeed">Hastighet</string>
+    <string name="rec_route">Rutt</string>
     <string name="rec_saved">Sparade</string>
     <string name="rec_saved_info">Inspelningar stannar på den här enheten. När du delar en inspelning går filen bara dit du väljer. Den innehåller fordonets VIN.</string>
     <string name="rec_selected">%1$s valda</string>

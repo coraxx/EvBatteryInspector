@@ -140,6 +140,10 @@ struct HistoryView: View {
                             chart(L.valueSoc, "%", Theme.low) { $0.soc }
                             chart(L.valueCellDelta, "mV", Theme.high) { $0.deltaMV }
                             chart(L.valueTempMax, "°C", Theme.hot) { $0.tempMax }
+                            // Only when heights are recorded (Settings: record altitude).
+                            if model.history.contains(where: { $0.altitudeM != nil }) {
+                                chart(L.recAltitude, "m", Theme.cool) { $0.altitudeM }
+                            }
                         }
                         .padding(.horizontal, 16)
                         .padding(.bottom, 24)

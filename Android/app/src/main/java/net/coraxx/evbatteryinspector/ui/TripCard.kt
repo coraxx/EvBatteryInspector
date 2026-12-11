@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -233,11 +234,14 @@ private fun HeightProfile(km: List<Double>, heights: List<Double>, drivenKm: Dou
     }
 }
 
-/** The route as a line, without a map: north up, the driven part in the accent colour. */
+/**
+ * The route as a line, without a map: north up, the driven part in the accent colour. Also draws
+ * the route of a recording, with the moment being played as the driven part.
+ */
 @Composable
-private fun RouteSketch(points: List<RoutePoint>, km: List<Double>, drivenKm: Double) {
+fun RouteSketch(points: List<RoutePoint>, km: List<Double>, drivenKm: Double, height: Dp = 90.dp) {
     if (points.size < 2) return
-    Canvas(Modifier.fillMaxWidth().height(90.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(height)) {
         val scaleX = cos(points[0].lat * Math.PI / 180)
         val xs = points.map { it.lon * scaleX }
         val ys = points.map { it.lat }

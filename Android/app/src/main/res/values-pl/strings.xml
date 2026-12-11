@@ -345,6 +345,7 @@
     <string name="rec_pause">Pauza</string>
     <string name="rec_play">Odtwórz</string>
     <string name="rec_playbackspeed">Prędkość</string>
+    <string name="rec_route">Trasa</string>
     <string name="rec_saved">Zapisane</string>
     <string name="rec_saved_info">Nagrania zostają na tym urządzeniu. Gdy udostępniasz nagranie, plik trafia tylko tam, gdzie wybierzesz. Zawiera numer VIN pojazdu.</string>
     <string name="rec_selected">Zaznaczono: %1$s</string>

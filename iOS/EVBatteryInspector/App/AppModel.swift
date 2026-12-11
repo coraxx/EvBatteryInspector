@@ -246,6 +246,16 @@ final class AppModel {
 
     /// Metres above the start of the session, nil while "Record altitude" is off. The demo has
     /// no real drive, so it shows a made-up gentle hill instead.
+    /// The pretend car's position: a made-up loop of about 6 km that follows the distance it
+    /// drove, so that recordings in demo mode show a route. Not the phone's position.
+    private func demoPosition() -> (lat: Double, lon: Double)? {
+        guard let d = (client?.transport as? SimulatedTransport)?.metres else { return nil }
+        let a = d / 900
+        let x = 900 * sin(a) + 120 * sin(3 * a), y = 600 * (1 - cos(a)) + 90 * sin(5 * a)
+        let lat = 46.5 + y / 110_540
+        return (lat, 11.3 + x / (cos(lat * .pi / 180) * 111_320))
+    }
+
     private func currentAltitude() -> Double? {
         guard recordAltitude else { return nil }
         if isDemo {
@@ -382,6 +392,9 @@ final class AppModel {
                     if recordLocation, !isDemo, let fix = trip.lastFix, -fix.timestamp.timeIntervalSinceNow < 30 {
                         next.latitude = fix.coordinate.latitude
                         next.longitude = fix.coordinate.longitude
+                    } else if recordLocation, isDemo, let position = demoPosition() {
+                        next.latitude = position.lat
+                        next.longitude = position.lon
                     }
                     snapshot = next
                     recorder?.append(next)

@@ -131,7 +131,8 @@ struct TripCard: View {
     }
 }
 
-/// The route as a line, without a map: north up, the driven part in the accent colour.
+/// The route as a line, without a map: north up, the driven part in the accent colour. Also draws
+/// the route of a recording, with the moment being played as the driven part.
 struct RouteSketch: View {
     let points: [RoutePoint]
     let km: [Double]

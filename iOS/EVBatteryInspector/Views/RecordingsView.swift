@@ -274,6 +274,7 @@ struct PlaybackView: View {
     @State private var accel: [Double?] = []
     @State private var heights: (up: Double, down: Double)?
     @State private var driveValue = DriveValue.speed
+    @State private var route = RecordedRoute()
 
     private enum DriveValue: Hashable { case speed, accel, altitude }
 
@@ -293,6 +294,15 @@ struct PlaybackView: View {
                     StatRow(snapshot: s)
                     trendCard
                     driveCard
+                    if route.shown {
+                        Card {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(L.recRoute).font(.subheadline.weight(.semibold))
+                                RouteSketch(points: route.points, km: route.km, drivenKm: route.kmAt(index))
+                                    .frame(height: 180)
+                            }
+                        }
+                    }
                     HeatmapCard(snapshot: s, pins: pins)
                 } else if loaded {
                     Card { Text(L.recNoData).foregroundStyle(.secondary) }
@@ -326,6 +336,7 @@ struct PlaybackView: View {
             charges = ChargeAnalysis.sessions(snapshots.map(ChargeInput.init), marks: meta.chargeMarks ?? [])
             accel = accelerations(snapshots)
             heights = climb(snapshots)
+            route = RecordedRoute(snapshots)
             if !kmFromSpeed { driveValue = .altitude }
             loaded = true
         }
@@ -539,5 +550,45 @@ struct PlaybackView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(.ultraThinMaterial)
+    }
+}
+
+/// The positions of a recording, for the same route sketch as the arrival forecast (`RouteSketch`).
+/// Android has the same in RecordingsScreen.kt.
+struct RecordedRoute {
+    private(set) var points: [RoutePoint] = []
+    /// Kilometres along the recorded positions up to each of them.
+    private(set) var km: [Double] = []
+    /// For every sample, the last position at or before it; nil before the first.
+    private(set) var latest: [Int?] = []
+
+    /// Only worth drawing when the car moved more than a few metres.
+    var shown: Bool { points.count >= 2 && (km.last ?? 0) >= 0.05 }
+
+    init() {}
+
+    init(_ snapshots: [BatterySnapshot]) {
+        var last: Int?
+        for s in snapshots {
+            if let lat = s.latitude, let lon = s.longitude {
+                let p = RoutePoint(lat: lat, lon: lon)
+                if let q = points.last {
+                    // Near enough flat between two readings a second or two apart.
+                    let dx = (p.lon - q.lon) * cos(p.lat * .pi / 180) * 111.32, dy = (p.lat - q.lat) * 110.54
+                    km.append(km[km.count - 1] + (dx * dx + dy * dy).squareRoot())
+                } else {
+                    km.append(0)
+                }
+                points.append(p)
+                last = points.count - 1
+            }
+            latest.append(last)
+        }
+    }
+
+    /// Kilometres along the route at sample [index].
+    func kmAt(_ index: Int) -> Double {
+        guard index < latest.count, let i = latest[index] else { return -1 }
+        return km[i]
     }
 }
