@@ -268,7 +268,11 @@
     <string name="flow_idle">Lepo</string>
     <string name="flow_regen">Regenerointi</string>
     <string name="heatmap_anomaly_count">%1$s/%2$s mittauksessa</string>
+    <string name="heatmap_anomaly_few">Kennovertailu: liian vähän tietoa</string>
+    <string name="heatmap_anomaly_few_detail">%1$s/%2$s tarvittavasta mittauksesta</string>
     <string name="heatmap_anomaly_info">Sovellus tallentaa joka istunnossa jokaisen kennon etäisyyden mediaaniin, mahdollisuuksien mukaan levossa ja vain 15–90 %%:n varaustasolla: lähes täynnä tai tyhjänä terveetkin kennot erkanevat. Kenno näkyy tässä, kun se oli vähintään %1$s mV mediaanin ala- tai yläpuolella vähintään 3:ssa ja vähintään 60 %%:ssa viimeisistä 10 istunnosta. Arvo on sen keskimääräinen etäisyys näissä istunnoissa.\n\nRaja riippuu kennotyypistä: LFP-kennot pysyvät lähes koko latauksen ajan hyvin lähellä toisiaan, joten jo 10 mV erottuu; muut kennot (NMC) hajoavat enemmän, siksi 20 mV. Keltainen tarkoittaa: seuraa. Punainen, keskimäärin kaksinkertaisesta rajasta alkaen, tarkoittaa: selvä ja pysyvä poikkeama.\n\nYksittäinen poikkeava mittaus kertoo vähän: kuorma, lämpötila ja tasaus siirtävät kennoja. Joka kerta matala kenno vanhenee nopeammin tai varaa vähemmän. Tämä ei ole diagnoosi; korjaamo voi tarkistaa kennon.</string>
+    <string name="heatmap_anomaly_ok">Kennot normaalit</string>
+    <string name="heatmap_anomaly_ok_detail">Mikään kenno ei erotu viimeisissä %1$s mittauksessa.</string>
     <string name="heatmap_anomaly_strong">Selvä ja pysyvä poikkeama. Korjaamo voi tarkistaa kennon.</string>
     <string name="heatmap_anomaly_title">Erottuu useissa mittauksissa</string>
     <string name="heatmap_anomaly_watch">Seuraa, yleensä vielä vaaratonta.</string>

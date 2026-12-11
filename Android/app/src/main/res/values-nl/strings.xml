@@ -268,7 +268,11 @@
     <string name="flow_idle">Rust</string>
     <string name="flow_regen">Regeneratie</string>
     <string name="heatmap_anomaly_count">%1$s van %2$s metingen</string>
+    <string name="heatmap_anomaly_few">Celvergelijking: te weinig gegevens</string>
+    <string name="heatmap_anomaly_few_detail">%1$s van %2$s benodigde metingen</string>
     <string name="heatmap_anomaly_info">De app bewaart bij elke sessie de afstand van elke cel tot de mediaan, zo mogelijk in rust en alleen tussen 15 en 90 %% lading: bijna vol of leeg lopen ook gezonde cellen uiteen. Een cel staat hier als ze in minstens 3 en minstens 60 %% van de laatste 10 sessies minstens %1$s mV onder of boven de mediaan lag. De waarde is haar gemiddelde afstand over die sessies.\n\nDe grens hangt af van het celtype: LFP-cellen liggen over het grootste deel van de lading heel dicht bij elkaar, daar valt 10 mV al op; andere cellen (NMC) wijken meer af, daarom 20 mV. Geel betekent: in de gaten houden. Rood, vanaf het dubbele van de grens gemiddeld, betekent: duidelijk en blijvend afwijkend.\n\nEén afwijkende meting zegt weinig: belasting, temperatuur en balanceren verschuiven cellen. Een cel die elke keer laag is, veroudert sneller of houdt minder vast. Dit is geen diagnose; een garage kan de cel controleren.</string>
+    <string name="heatmap_anomaly_ok">Cellen normaal</string>
+    <string name="heatmap_anomaly_ok_detail">Geen cel wijkt af in de laatste %1$s metingen.</string>
     <string name="heatmap_anomaly_strong">Duidelijk en blijvend afwijkend. Een garage kan de cel controleren.</string>
     <string name="heatmap_anomaly_title">Valt op in meerdere metingen</string>
     <string name="heatmap_anomaly_watch">In de gaten houden, meestal nog onschuldig.</string>

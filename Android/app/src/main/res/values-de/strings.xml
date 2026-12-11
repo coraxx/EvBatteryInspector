@@ -268,7 +268,11 @@
     <string name="flow_idle">Ruhe</string>
     <string name="flow_regen">Rekuperation</string>
     <string name="heatmap_anomaly_count">%1$s von %2$s Messungen</string>
+    <string name="heatmap_anomaly_few">Zellvergleich: noch zu wenig Daten</string>
+    <string name="heatmap_anomaly_few_detail">%1$s von %2$s nötigen Messungen</string>
     <string name="heatmap_anomaly_info">Die App merkt sich bei jeder Sitzung den Abstand jeder Zelle zum Median, wenn möglich im Ruhezustand und nur zwischen 15 und 90 %% Ladestand: Nahe voll oder leer laufen auch gesunde Zellen auseinander. Eine Zelle erscheint hier, wenn sie in mindestens 3 und mindestens 60 %% der letzten 10 Sitzungen mindestens %1$s mV unter oder über dem Median lag. Der Wert ist ihr mittlerer Abstand über diese Sitzungen.\n\nDie Grenze hängt vom Zelltyp ab: LFP-Zellen liegen über den größten Teil der Ladung sehr dicht beieinander, dort fallen schon 10 mV auf; andere Zellen (NMC) streuen mehr, daher 20 mV. Gelb heißt: beobachten. Rot, ab dem Doppelten der Grenze im Mittel, heißt: deutlich und dauerhaft abweichend.\n\nEine einzelne Abweichung sagt wenig: Last, Temperatur und Balancing verschieben Zellen. Eine Zelle, die jedes Mal niedrig ist, altert schneller oder fasst weniger. Das ist keine Diagnose; eine Werkstatt kann die Zelle prüfen.</string>
+    <string name="heatmap_anomaly_ok">Zellen unauffällig</string>
+    <string name="heatmap_anomaly_ok_detail">Keine Zelle weicht in den letzten %1$s Messungen dauerhaft ab.</string>
     <string name="heatmap_anomaly_strong">Deutlich und dauerhaft abweichend. Eine Werkstatt kann die Zelle prüfen.</string>
     <string name="heatmap_anomaly_title">Auffällig in mehreren Messungen</string>
     <string name="heatmap_anomaly_watch">Beobachten, meist noch unbedenklich.</string>

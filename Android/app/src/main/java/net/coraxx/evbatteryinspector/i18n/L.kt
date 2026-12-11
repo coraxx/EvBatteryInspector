@@ -543,8 +543,16 @@ object L {
     val flowRegen: String get() = tr(R.string.flow_regen, "flow.regen")
     /** {0} of {1} readings */
     fun heatmapAnomalyCount(a0: Any, a1: Any): String = tr(R.string.heatmap_anomaly_count, "heatmap.anomaly.count", a0, a1)
+    /** Cell comparison: not enough data */
+    val heatmapAnomalyFew: String get() = tr(R.string.heatmap_anomaly_few, "heatmap.anomaly.few")
+    /** {0} of {1} readings needed */
+    fun heatmapAnomalyFewDetail(a0: Any, a1: Any): String = tr(R.string.heatmap_anomaly_few_detail, "heatmap.anomaly.few.detail", a0, a1)
     /** The app keeps each cell's distance from the median for every session, at rest where possible and only between 15 and 90 % charge: near full or empty, healthy cells part too. A cell is listed when it was at least {0} mV below or above the median in at least 3 and at least 60 % of the last 10 sessions. The value is its average distance over those sessions.  The limit depends on the cell type: LFP cells sit very close together over most of the charge, so 10 mV already stands out; other cells (NMC) drift more, so 20 mV. Yellow means worth watching. Red, from twice the limit on average, means clearly and lastingly off.  One odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less. This is not a diagnosis; a workshop can check the cell. */
     fun heatmapAnomalyInfo(a0: Any): String = tr(R.string.heatmap_anomaly_info, "heatmap.anomaly.info", a0)
+    /** Cells look normal */
+    val heatmapAnomalyOk: String get() = tr(R.string.heatmap_anomaly_ok, "heatmap.anomaly.ok")
+    /** No cell stands out in the last {0} readings. */
+    fun heatmapAnomalyOkDetail(a0: Any): String = tr(R.string.heatmap_anomaly_ok_detail, "heatmap.anomaly.ok.detail", a0)
     /** Clearly and lastingly off. A workshop can check the cell. */
     val heatmapAnomalyStrong: String get() = tr(R.string.heatmap_anomaly_strong, "heatmap.anomaly.strong")
     /** Stands out in several readings */

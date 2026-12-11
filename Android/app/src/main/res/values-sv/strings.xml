@@ -268,7 +268,11 @@
     <string name="flow_idle">Vila</string>
     <string name="flow_regen">Regenerering</string>
     <string name="heatmap_anomaly_count">%1$s av %2$s mätningar</string>
+    <string name="heatmap_anomaly_few">Celljämförelse: för lite data</string>
+    <string name="heatmap_anomaly_few_detail">%1$s av %2$s nödvändiga mätningar</string>
     <string name="heatmap_anomaly_info">Appen sparar vid varje session varje cells avstånd till medianen, i vila om möjligt och bara mellan 15 och 90 %% laddning: nära full eller tom glider även friska celler isär. En cell visas här när den låg minst %1$s mV under eller över medianen i minst 3 och minst 60 %% av de senaste 10 sessionerna. Värdet är dess genomsnittliga avstånd under dessa sessioner.\n\nGränsen beror på celltypen: LFP-celler ligger mycket tätt under större delen av laddningen, så redan 10 mV sticker ut; andra celler (NMC) sprider mer, därför 20 mV. Gult betyder: håll ett öga på den. Rött, från dubbla gränsen i snitt, betyder: tydlig och bestående avvikelse.\n\nEn enstaka avvikande mätning säger lite: last, temperatur och balansering flyttar celler. En cell som är låg varje gång åldras snabbare eller rymmer mindre. Detta är ingen diagnos; en verkstad kan kontrollera cellen.</string>
+    <string name="heatmap_anomaly_ok">Cellerna ser normala ut</string>
+    <string name="heatmap_anomaly_ok_detail">Ingen cell sticker ut i de senaste %1$s mätningarna.</string>
     <string name="heatmap_anomaly_strong">Tydlig och bestående avvikelse. En verkstad kan kontrollera cellen.</string>
     <string name="heatmap_anomaly_title">Sticker ut i flera mätningar</string>
     <string name="heatmap_anomaly_watch">Håll ett öga på den, oftast ofarligt än så länge.</string>

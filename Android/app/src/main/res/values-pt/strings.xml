@@ -268,7 +268,11 @@
     <string name="flow_idle">Em repouso</string>
     <string name="flow_regen">Regeneração</string>
     <string name="heatmap_anomaly_count">%1$s de %2$s medições</string>
+    <string name="heatmap_anomaly_few">Comparação de células: dados insuficientes</string>
+    <string name="heatmap_anomaly_few_detail">%1$s de %2$s medições necessárias</string>
     <string name="heatmap_anomaly_info">A app guarda em cada sessão a distância de cada célula à mediana, em repouso quando possível e só entre 15 e 90 %% de carga: perto de cheia ou vazia, também células saudáveis se afastam. Uma célula aparece aqui quando esteve pelo menos %1$s mV abaixo ou acima da mediana em pelo menos 3 e pelo menos 60 %% das últimas 10 sessões. O valor é a sua distância média nessas sessões.\n\nO limite depende do tipo de célula: as células LFP ficam muito próximas durante quase toda a carga, por isso 10 mV já se destacam; outras células (NMC) variam mais, daí 20 mV. Amarelo significa: vale a pena acompanhar. Vermelho, a partir do dobro do limite em média, significa: desvio claro e duradouro.\n\nUma leitura isolada diz pouco: carga, temperatura e balanceamento deslocam as células. Uma célula baixa todas as vezes envelhece mais depressa ou armazena menos. Não é um diagnóstico; uma oficina pode verificar a célula.</string>
+    <string name="heatmap_anomaly_ok">Células normais</string>
+    <string name="heatmap_anomaly_ok_detail">Nenhuma célula se destaca nas últimas %1$s medições.</string>
     <string name="heatmap_anomaly_strong">Desvio claro e duradouro. Uma oficina pode verificar a célula.</string>
     <string name="heatmap_anomaly_title">Destaca-se em várias medições</string>
     <string name="heatmap_anomaly_watch">Vale a pena acompanhar, por agora costuma ser inofensivo.</string>

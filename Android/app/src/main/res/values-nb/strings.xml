@@ -268,7 +268,11 @@
     <string name="flow_idle">Hvile</string>
     <string name="flow_regen">Regenerering</string>
     <string name="heatmap_anomaly_count">%1$s av %2$s målinger</string>
+    <string name="heatmap_anomaly_few">Cellesammenligning: for lite data</string>
+    <string name="heatmap_anomaly_few_detail">%1$s av %2$s nødvendige målinger</string>
     <string name="heatmap_anomaly_info">Appen lagrer for hver økt hver celles avstand til medianen, i ro når det går og bare mellom 15 og 90 %% lading: nær full eller tom glir også friske celler fra hverandre. En celle vises her når den lå minst %1$s mV under eller over medianen i minst 3 og minst 60 %% av de siste 10 øktene. Verdien er den gjennomsnittlige avstanden over disse øktene.\n\nGrensen avhenger av celletypen: LFP-celler ligger svært tett over det meste av ladingen, så 10 mV skiller seg allerede ut; andre celler (NMC) sprer mer, derfor 20 mV. Gult betyr: følg med. Rødt, fra det dobbelte av grensen i snitt, betyr: tydelig og varig avvik.\n\nEn enkelt avvikende måling sier lite: belastning, temperatur og balansering flytter celler. En celle som er lav hver gang, eldes raskere eller rommer mindre. Dette er ingen diagnose; et verksted kan sjekke cellen.</string>
+    <string name="heatmap_anomaly_ok">Cellene ser normale ut</string>
+    <string name="heatmap_anomaly_ok_detail">Ingen celle skiller seg ut i de siste %1$s målingene.</string>
     <string name="heatmap_anomaly_strong">Tydelig og varig avvik. Et verksted kan sjekke cellen.</string>
     <string name="heatmap_anomaly_title">Skiller seg ut i flere målinger</string>
     <string name="heatmap_anomaly_watch">Følg med, som regel ufarlig foreløpig.</string>

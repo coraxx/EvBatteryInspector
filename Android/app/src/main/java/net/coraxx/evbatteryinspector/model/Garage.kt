@@ -14,6 +14,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToLong
 import kotlin.math.sin
 
@@ -139,6 +140,10 @@ object CellAnomalies {
         }
         return found.sortedByDescending { abs(it.offsetMV) }
     }
+
+    /** How many of the latest readings with this number of cells [find] looks at, at most [LATEST]. */
+    fun readingCount(points: List<LogPoint>, cells: Int): Int =
+        min(LATEST, points.mapNotNull { it.cellOffsetsMV }.count { it.size == cells })
 
     /** The number of cells in the latest reading that kept the cells' distances, 0 without one. */
     fun cellCount(points: List<LogPoint>): Int =

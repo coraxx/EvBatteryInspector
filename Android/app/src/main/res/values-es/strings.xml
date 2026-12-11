@@ -268,7 +268,11 @@
     <string name="flow_idle">En reposo</string>
     <string name="flow_regen">Regenerando</string>
     <string name="heatmap_anomaly_count">%1$s de %2$s mediciones</string>
+    <string name="heatmap_anomaly_few">Comparación de celdas: faltan datos</string>
+    <string name="heatmap_anomaly_few_detail">%1$s de %2$s mediciones necesarias</string>
     <string name="heatmap_anomaly_info">La app guarda en cada sesión la distancia de cada celda a la mediana, en reposo si es posible y solo entre el 15 y el 90 %% de carga: cerca de lleno o vacío, también las celdas sanas se separan. Una celda aparece aquí si estuvo al menos %1$s mV por debajo o por encima de la mediana en al menos 3 y al menos el 60 %% de las últimas 10 sesiones. El valor es su distancia media en esas sesiones.\n\nEl límite depende del tipo de celda: las celdas LFP están muy juntas durante casi toda la carga, así que 10 mV ya destacan; otras (NMC) varían más, por eso 20 mV. Amarillo: conviene vigilarla. Rojo, desde el doble del límite de media: desviación clara y duradera.\n\nUna lectura aislada dice poco: la carga, la temperatura y el equilibrado mueven las celdas. Una celda baja cada vez envejece antes o almacena menos. No es un diagnóstico; un taller puede revisar la celda.</string>
+    <string name="heatmap_anomaly_ok">Celdas normales</string>
+    <string name="heatmap_anomaly_ok_detail">Ninguna celda destaca en las últimas %1$s mediciones.</string>
     <string name="heatmap_anomaly_strong">Desviación clara y duradera. Un taller puede revisar la celda.</string>
     <string name="heatmap_anomaly_title">Destaca en varias mediciones</string>
     <string name="heatmap_anomaly_watch">Conviene vigilarla; por ahora suele ser inofensivo.</string>

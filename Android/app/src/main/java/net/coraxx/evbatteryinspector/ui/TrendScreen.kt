@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -228,14 +230,15 @@ private fun TrendTile(modifier: Modifier, label: String, value: String, note: St
 
 /**
  * Cells that stood out in several sessions of this car, and one cell's distance from the median
- * session by session: was it always a little off, or is it getting worse? Hidden when no cell stands out.
+ * session by session: was it always a little off, or is it getting worse? When none stands out, a
+ * short line says so, or that there are not enough readings yet. Hidden for cars without cell values.
  */
 @Composable
 private fun CellAnomalyCard(points: List<LogPoint>, chemistry: String?) {
     val cells = CellAnomalies.cellCount(points)
     val limit = CellAnomalies.limitMV(chemistry)
     val anomalies = CellAnomalies.find(points, cells, limit)
-    val first = anomalies.firstOrNull() ?: return
+    val first = anomalies.firstOrNull() ?: return CellsQuiet(points, cells, limit)
     var selected by remember { mutableStateOf<Int?>(null) }
     val cell = selected?.takeIf { s -> anomalies.any { it.cell == s } } ?: first.cell
     val history = CellAnomalies.history(points, cell, cells)
@@ -269,6 +272,27 @@ private fun CellAnomalyCard(points: List<LogPoint>, chemistry: String?) {
                 xLabel = { x -> shortDate((x * 86_400_000).toLong()) }, zeroLine = true, guides = listOf(-limit, limit),
                 dotColor = { if (abs(it) >= limit * 2) Theme.hot else if (abs(it) >= limit) Theme.yellow else Theme.accent },
             )
+        }
+    }
+}
+
+/** No cell stands out: says that all is well, or that there are not enough readings yet. */
+@Composable
+private fun CellsQuiet(points: List<LogPoint>, cells: Int, limit: Double) {
+    if (cells <= 0) return
+    val readings = CellAnomalies.readingCount(points, cells)
+    val enough = readings >= CellAnomalies.MIN_READINGS
+    Card {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (enough) Icons.Filled.CheckCircle else Icons.Filled.HourglassEmpty, null,
+                tint = if (enough) Theme.accent else Theme.secondary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(if (enough) L.heatmapAnomalyOk else L.heatmapAnomalyFew, fontWeight = FontWeight.SemiBold)
+                Text(if (enough) L.heatmapAnomalyOkDetail(readings) else L.heatmapAnomalyFewDetail(readings, CellAnomalies.MIN_READINGS),
+                    style = MaterialTheme.typography.bodySmall, color = Theme.secondary)
+            }
+            InfoButton(L.heatmapAnomalyInfo(fmt(limit, 0)))
         }
     }
 }

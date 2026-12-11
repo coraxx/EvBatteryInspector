@@ -94,6 +94,11 @@ enum CellAnomalies {
         return found.sorted { abs($0.offsetMV) > abs($1.offsetMV) }
     }
 
+    /// How many of the latest readings with this number of cells `find` looks at, at most `latest`.
+    static func readingCount(_ points: [LogPoint], cells: Int) -> Int {
+        min(latest, points.compactMap(\.cellOffsetsMV).filter { $0.count == cells }.count)
+    }
+
     /// The number of cells in the latest reading that kept the cells' distances, 0 without one.
     static func cellCount(_ points: [LogPoint]) -> Int {
         points.filter { $0.cellOffsetsMV != nil }.max { $0.date < $1.date }?.cellOffsetsMV?.count ?? 0

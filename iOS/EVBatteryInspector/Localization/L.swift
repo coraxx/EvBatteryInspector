@@ -537,8 +537,16 @@ enum L {
     static var flowRegen: String { tr("flow.regen") }
     /// {0} of {1} readings
     static func heatmapAnomalyCount(_ a0: Any, _ a1: Any) -> String { tr("heatmap.anomaly.count", a0, a1) }
+    /// Cell comparison: not enough data
+    static var heatmapAnomalyFew: String { tr("heatmap.anomaly.few") }
+    /// {0} of {1} readings needed
+    static func heatmapAnomalyFewDetail(_ a0: Any, _ a1: Any) -> String { tr("heatmap.anomaly.few.detail", a0, a1) }
     /// The app keeps each cell's distance from the median for every session, at rest where possible and only between 15 and 90 % charge: near full or empty, healthy cells part too. A cell is listed when it was at least {0} mV below or above the median in at least 3 and at least 60 % of the last 10 sessions. The value is its average distance over those sessions.  The limit depends on the cell type: LFP cells sit very close together over most of the charge, so 10 mV already stands out; other cells (NMC) drift more, so 20 mV. Yellow means worth watching. Red, from twice the limit on average, means clearly and lastingly off.  One odd reading means little: load, temperature and balancing move cells. A cell that is low every time ages faster or holds less. This is not a diagnosis; a workshop can check the cell.
     static func heatmapAnomalyInfo(_ a0: Any) -> String { tr("heatmap.anomaly.info", a0) }
+    /// Cells look normal
+    static var heatmapAnomalyOk: String { tr("heatmap.anomaly.ok") }
+    /// No cell stands out in the last {0} readings.
+    static func heatmapAnomalyOkDetail(_ a0: Any) -> String { tr("heatmap.anomaly.ok.detail", a0) }
     /// Clearly and lastingly off. A workshop can check the cell.
     static var heatmapAnomalyStrong: String { tr("heatmap.anomaly.strong") }
     /// Stands out in several readings

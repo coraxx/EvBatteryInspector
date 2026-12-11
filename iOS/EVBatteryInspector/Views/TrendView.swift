@@ -167,7 +167,8 @@ private struct Tile: View {
 }
 
 /// Cells that stood out in several sessions of this car, and one cell's distance from the median
-/// session by session: was it always a little off, or is it getting worse? Hidden when no cell stands out.
+/// session by session: was it always a little off, or is it getting worse? When none stands out, a
+/// short line says so, or that there are not enough readings yet. Hidden for cars without cell values.
 private struct CellAnomalyCard: View {
     let points: [LogPoint]
     let chemistry: String?
@@ -236,6 +237,23 @@ private struct CellAnomalyCard: View {
                         }
                     }
                     .frame(height: 150)
+                }
+            }
+        } else if cells > 0 {
+            let readings = CellAnomalies.readingCount(points, cells: cells)
+            let enough = readings >= CellAnomalies.minReadings
+            Card {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: enough ? "checkmark.circle.fill" : "hourglass")
+                        .foregroundStyle(enough ? Theme.accent : .secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(enough ? L.heatmapAnomalyOk : L.heatmapAnomalyFew).font(.subheadline.weight(.semibold))
+                        Text(enough ? L.heatmapAnomalyOkDetail(readings)
+                             : L.heatmapAnomalyFewDetail(readings, CellAnomalies.minReadings))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    InfoButton(text: L.heatmapAnomalyInfo(fmt(limit, 0)))
                 }
             }
         }
